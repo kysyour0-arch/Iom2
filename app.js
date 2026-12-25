@@ -79,6 +79,12 @@ function tst(m) {
   clearTimeout(tT); tT = setTimeout(function() { t.classList.remove("show"); }, 2500);
 }
 
+function defPre() {
+  var items = {};
+  ART_DEFS.forEach(function(a) { items[a.id] = { lvl: a.dl, max: a.m, cost: a.dc }; });
+  return { pp: "", pend: "", summon: { "1": 0, "2": 0, "3": 600000, "4": 0 }, items: items };
+}
+
 var st = {
   apiKey: ld("iom_api_key", ""),
   tavilyKey: ld("iom_tavily_key", ""),
@@ -654,7 +660,7 @@ function updFuelModule(p) {
 }
 
 function updOC(p) {
-  var g = $("gridObCalc");
+  var g = $("gObC");
   if (!p || p.error) { g.innerHTML = '<div class="st">Wklej JSON w zakładce Plan.</div>'; $("cFRes").textContent = ""; return; }
   var nx = p.ob + 1, ba = nx <= 60 ? Math.round(10 * Math.pow(2.8, nx - 1)) : 0, ra = ba * p.ar, md = p.dmg * 2;
   $("cOB").textContent = "OB " + nx;
@@ -717,7 +723,7 @@ function renTrk(p) {
 
 function renProf(raw) {
   var p = parsJ(raw);
-  var bg = $("jsonBadge"), gp = $("gridPickaxe"), gb = $("gridBombs"), gt = $("gridPets"), gn = $("gridBonus");
+  var bg = $("jBdg"), gp = $("gPk"), gb = $("gBm"), gt = $("gPt"), gn = $("gBn");
   if (!p) {
     bg.textContent = "Brak JSON";
     gp.innerHTML = '<div class="st">Wklej JSON w zakładce Plan.</div>';
@@ -746,7 +752,7 @@ function renProf(raw) {
     tile("⚡", "Rech/SC", p.bRe.toFixed(2) + "x | " + p.bSC + "%");
 
   var totPets = p.pets.Crab + p.pets.Dwarf + p.pets.Duck + p.pets.Rabbit;
-  $("petTotalBadge").textContent = totPets + " lvl";
+  $("ptTot").textContent = totPets + " lvl";
   gt.innerHTML = [
     ["Crab", p.pets.Crab, "🦀", "Basic Bomb (1/5000)"],
     ["Dwarf", p.pets.Dwarf, "🧔", "1. poz. Upgrades >25"],
