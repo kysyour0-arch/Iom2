@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
-<title>IOM Companion v7.0</title>
+<title>IOM Companion v7.1</title>
 <link rel="manifest" href="./manifest.json"/>
 <meta name="theme-color" content="#080a10"/>
 <link rel="icon" href="./icon.svg" type="image/svg+xml"/>
@@ -19,7 +19,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{
-  margin:0;padding:10px 10px 84px;font-family:"Inter",-apple-system,sans-serif;
+  margin:0;padding:10px 10px 92px;font-family:"Inter",-apple-system,sans-serif;
   background-color:var(--bg);
   background-image:linear-gradient(rgba(34,211,238,.03) 1px,transparent 1px),
     linear-gradient(90deg,rgba(34,211,238,.03) 1px,transparent 1px),
@@ -173,12 +173,13 @@ button.cmp{width:auto;padding:5px 9px;font-size:11.5px;margin:0}
 .bnav{
   position:fixed;left:0;right:0;bottom:0;z-index:900;
   background:rgba(14,18,29,.97);border-top:2px solid var(--bhi);
-  display:grid;grid-template-columns:repeat(5,1fr);padding:5px 4px 7px;gap:3px;
+  display:grid;grid-template-columns:repeat(5,1fr);
+  padding:6px 4px max(8px,env(safe-area-inset-bottom));gap:3px;
 }
 .nbtn{
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  padding:5px 2px;background:transparent;border:1.5px solid transparent;
-  border-radius:8px;box-shadow:none;margin:0;font-size:9.5px;font-weight:700;color:var(--mut);
+  padding:7px 2px;background:transparent;border:1.5px solid transparent;
+  border-radius:8px;box-shadow:none;margin:0;font-size:10px;font-weight:700;color:var(--mut);
 }
 .nbtn.active{background:#1d263b;border-color:var(--cyan);color:var(--cyan)}
 .nbtn.evt.active{background:#132a33;border-color:#38bdf8;color:#7dd3fc}
@@ -186,10 +187,11 @@ button.cmp{width:auto;padding:5px 9px;font-size:11.5px;margin:0}
 .mbd.open{display:flex}
 .mdl{width:100%;max-width:460px;background:var(--panel);border:2px solid var(--cyan);border-radius:12px;padding:13px}
 .toast{
-  position:fixed;left:50%;bottom:74px;transform:translateX(-50%) translateY(60px);
+  position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(140px);
   background:#1e293b;color:#fff;border:2px solid var(--em);
   padding:7px 15px;border-radius:20px;font-size:12.5px;font-weight:700;
-  transition:transform .22s,opacity .22s;opacity:0;z-index:1100;white-space:nowrap;
+  transition:transform .22s,opacity .22s;opacity:0;pointer-events:none;
+  z-index:1100;white-space:nowrap;
 }
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
 .spin{animation:sp 8s linear infinite}@keyframes sp{from{transform:rotate(0)}to{transform:rotate(360deg)}}
@@ -220,7 +222,7 @@ button.cmp{width:auto;padding:5px 9px;font-size:11.5px;margin:0}
           <rect x="7" y="9" width="2" height="2" fill="#10b981"/>
           <rect x="3" y="14" width="10" height="2" fill="#475569"/>
         </svg>
-        <h1 class="htitle pixel">OBELISK COMPANION v7.0</h1>
+        <h1 class="htitle pixel">OBELISK COMPANION v7.1</h1>
         <div class="hbadges">
           <span class="badge"><span class="dot"></span> <span id="hdrModel">gemini-4-hydrogen</span></span>
           <span class="badge" id="hdrWeb">🌐 Web ON</span>
@@ -568,7 +570,7 @@ var curMonth = new Date().toISOString().slice(0, 7);
 if (st.tavUse.month !== curMonth) { st.tavUse = { month: curMonth, count: 0 }; saveL("iom_tavily_use", JSON.stringify(st.tavUse)); }
 
 var mainImgs = [], evImgs = [], tTimer = null, lastReply = "", lastEvReply = "";
-if (!storOk) $("storageNotice").textContent = "Uwaga: podgląd pliku blokuje zapis lokalny. Używaj na Netlify.";
+if (!storOk) $("storageNotice").textContent = "Uwaga: podgląd pliku blokuje zapis lokalny. Używaj na GitHub Pages.";
 
 var SYS = [
   "Jesteś ekspertem gry mobilnej Idle Obelisk Miner (v2.2.66+).",
