@@ -79,12 +79,6 @@ function tst(m) {
   clearTimeout(tT); tT = setTimeout(function() { t.classList.remove("show"); }, 2500);
 }
 
-function defPre() {
-  var it = {};
-  ART_DEFS.forEach(function(a) { it[a.id] = { lvl: a.dl, max: a.m, cost: a.dc }; });
-  return { pp: "", pend: "", summon: { "1": 0, "2": 0, "3": 600000, "4": 0 }, items: it };
-}
-
 var st = {
   apiKey: ld("iom_api_key", ""),
   tavilyKey: ld("iom_tavily_key", ""),
@@ -99,6 +93,7 @@ var st = {
   prestige: sp(ld("iom_prestige", "null"), defPre()),
   cards: sp(ld("iom_cards", "{}"), {}),
   skillTree: sp(ld("iom_skill_tree", "null"), { sp: "", nodes: {} }),
+  fuelState: sp(ld("iom_fuel_state", "null"), { genLvl: 12, coalAmt: 35, fuelAmt: 37 }),
   tavUse: Object.assign({ month: "", count: 0 }, sp(ld("iom_tavily_use", "{}"), {})),
   runGoal: sp(ld("iom_run_goal", "null"), { ob: -1, title: "", reward: "", steps: [], done: [], custom: false })
 };
@@ -219,6 +214,40 @@ function dTag(c, p, pct) {
   if (p === undefined || p === null || c === p) return "";
   if (pct) { var d = Math.round((c - p) * 100); return d ? '<span class="dlt' + (d < 0 ? " n" : "") + '">' + (d > 0 ? "+" : "") + d + '%</span>' : ""; }
   var f = c - p; return '<span class="dlt' + (f < 0 ? " n" : "") + '">' + (f > 0 ? "↑+" : "↓") + fn(f) + '</span>';
+}
+
+// ---------- PALIWO & WĘGIEL (OB 18+) ----------
+function updFuelModule(p) {
+  var card = $("cardFuel");
+  if (!p || p.error || (p.ob < 18 && !p.hasF)) {
+    card.classList.add("hid");
+    return;
+  }
+  card.classList.remove("hid");
+  var lvl = Math.max(1, Number($("inGenLvl").value || 12));
+  var coal = Number($("inCoalAmt").value || 0);
+  var cap = lvl * 1000;
+  var coalPer90 = 12 + (lvl - 1);
+  var coalPerDay = (86400 / 90) * coalPer90;
+  var secToFull = coal < cap ? ((cap - coal) / (coalPer90 / 90)) : 0;
+  var hoursToFull = (secToFull / 3600).toFixed(1);
+
+  $("fuelGenBadge").textContent = "Gen Lvl " + lvl + " (Cap " + fn(cap) + ")";
+  $("gridFuelStats").innerHTML =
+    tile("🔥", "Produkcja węgla", coalPer90 + " / 90s") +
+    tile("⏳", "Czas do pełnego baku", coal >= cap ? "PEŁNY ✅" : (hoursToFull + " godz.")) +
+    tile("📊", "Prędkość dobowa", fn(coalPerDay) + " / dzień") +
+    tile("⛽", "Aktualny węgiel", fn(coal) + " / " + fn(cap));
+
+  var dronesList = [
+    { name: "Midas", exp: "0/3000", grade: 0 },
+    { name: "Frogger", exp: "31/3500", grade: 0 },
+    { name: "Bomb Bear", exp: "0/2000", grade: 0 },
+    { name: "Chain Bomber", exp: "0/2500", grade: 0 }
+  ];
+  $("gridFuelDrones").innerHTML = dronesList.map(function(dr) {
+    return '<div class="pc u"><div class="ptop"><b>🤖 ' + dr.name + '</b> <span style="color:var(--cy)">Gr ' + dr.grade + '/10</span></div><div class="st">Exp: ' + dr.exp + '</div><div class="pb"><div style="width:0%"></div></div></div>';
+  }).join("");
 }
 
 // ---------- DRZEWKO UMIEJĘTNOŚCI + PODŚWIETLENIE PRIORYTETÓW ----------
@@ -603,9 +632,30 @@ function renG(p) {
   });
 }
 
-// ---------- PROFIL & KALKULATORY ----------
+// ---------- PROFIL & KALKULATORY (W TYM MODUŁ PALIWA) ----------
+function updFuelModule(p) {
+  var genIn = Number($("inGenLvl").value || 12);
+  var coalAmt = Number($("inCoalAmt").value || 35);
+  var fuelAmt = Number($("inFuelAmt").value || 37);
+  var cap = genIn * 1000;
+  var coalPer90 = 12 + (genIn - 1);
+  var coalPerDay = (86400 / 90) * coalPer90;
+  var secToFull = coalAmt < cap ? ((cap - coalAmt) / (coalPer90 / 90)) : 0;
+  var hoursToFull = (secToFull / 3600).toFixed(1);
+
+  $("fuelGenBadge").textContent = "Gen Lvl " + genIn + " (Cap " + fn(cap) + ")";
+  $("gridFuelStats").innerHTML =
+    tile("🔥", "Produkcja węgla", coalPer90 + " / 90s") +
+    tile("⏳", "Do pełnego baku", coalAmt >= cap ? "PEŁNY ✅" : (hoursToFull + " godz.")) +
+    tile("📊", "Prędkość dobowa", fn(coalPerDay) + " / dzień") +
+    tile("⛽", "Aktualny węgiel", fn(coalAmt) + " / " + fn(cap)) +
+    tile("🛢️", "Kanistry w torbie", fn(fuelAmt)) +
+    tile("⚙️", "Czas trwania paliwa", (p ? (p.fS || 1) : 1) + "x");
+}
+
 function updOC(p) {
-  if (!p || p.error) { $("gObC").innerHTML = '<div class="st">Wklej JSON.</div>'; $("cFRes").textContent = ""; return; }
+  var g = $("gridObCalc");
+  if (!p || p.error) { g.innerHTML = '<div class="st">Wklej JSON w zakładce Plan.</div>'; $("cFRes").textContent = ""; return; }
   var nx = p.ob + 1, ba = nx <= 60 ? Math.round(10 * Math.pow(2.8, nx - 1)) : 0, ra = ba * p.ar, md = p.dmg * 2;
   $("cOB").textContent = "OB " + nx;
   $("gObC").innerHTML = tile("🛡️", "Pancerz OB " + nx, ba ? fn(ba) : "OB>60") + tile("🔻", "Po red. (" + Math.round((1 - p.ar) * 100) + "%)", ba ? fn(ra) : "-") + tile("⛏️", "Baza vs pancerz", ba ? (p.dmg > ra ? "+" + fn(p.dmg - ra) + " ✅" : "brak " + fn(ra - p.dmg)) : fn(p.dmg)) + tile("🍖", "Primal Meat", ba ? (md > ra ? "+" + fn(md - ra) + " ✅" : "brak " + fn(ra - md)) : fn(md));
@@ -624,11 +674,16 @@ function renTrk(p) {
   var w = $("wsL"); w.innerHTML = ""; var dw = 0;
   st.tracker.ws.forEach(function(it, idx) {
     if (it.done) dw++;
-    var r = document.createElement("div"); r.className = "chk" + (it.done ? " dn" : "");
-    r.innerHTML = '<div class="cl"><input type="checkbox"' + (it.done ? " checked" : "") + '/><span>' + esc(it.name) + '</span></div><input class="clv" type="text" placeholder="lvl" value="' + esc(it.lvl || "") + '"/>';
-    var ins = r.querySelectorAll("input");
-    ins[0].onchange = function() { it.done = ins[0].checked; sv("iom_tracker", JSON.stringify(st.tracker)); renTrk(p); };
-    ins[1].oninput = function() { it.lvl = ins[1].value; sv("iom_tracker", JSON.stringify(st.tracker)); };
+    var r = document.createElement("div");
+    r.className = "chk" + (it.done ? " dn" : "");
+    var left = document.createElement("div"); left.className = "cl";
+    var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!it.done;
+    cb.onchange = function() { it.done = cb.checked; sv("iom_tracker", JSON.stringify(st.tracker)); renTrk(p); };
+    var sp = document.createElement("span"); sp.textContent = it.name;
+    left.appendChild(cb); left.appendChild(sp);
+    var lv = document.createElement("input"); lv.type = "text"; lv.className = "clv"; lv.placeholder = "lvl"; lv.value = it.lvl || "";
+    lv.oninput = function() { it.lvl = lv.value; sv("iom_tracker", JSON.stringify(st.tracker)); };
+    r.appendChild(left); r.appendChild(lv);
     if (it.custom) {
       var dl = document.createElement("button"); dl.type = "button"; dl.className = "rd cmp"; dl.textContent = "×";
       dl.onclick = function() { st.tracker.ws.splice(idx, 1); sv("iom_tracker", JSON.stringify(st.tracker)); renTrk(p); };
@@ -662,26 +717,51 @@ function renTrk(p) {
 
 function renProf(raw) {
   var p = parsJ(raw);
+  var bg = $("jsonBadge"), gp = $("gridPickaxe"), gb = $("gridBombs"), gt = $("gridPets"), gn = $("gridBonus");
   if (!p) {
-    $("jBdg").textContent = "Brak JSON"; $("gPk").innerHTML = '<div class="st">Wklej JSON w Plan.</div>';
-    $("gBm").innerHTML = $("gPt").innerHTML = $("gBn").innerHTML = ""; $("cDyn").classList.add("hid");
+    bg.textContent = "Brak JSON";
+    gp.innerHTML = '<div class="st">Wklej JSON w zakładce Plan.</div>';
+    gb.innerHTML = ""; gt.innerHTML = ""; gn.innerHTML = ""; $("cDyn").classList.add("hid");
     $("hOb").textContent = $("hCap").textContent = $("hFl").textContent = "-";
-    updOC(null); renTrk(null); renG(null); return;
+    updOC(null); renTrk(null); renG(null); $("cardFuel").classList.add("hid"); return;
   }
-  if (p.error) { $("jBdg").textContent = "Błędny JSON"; return; }
+  if (p.error) { bg.textContent = "Błędny JSON"; return; }
   var pv = st.prevSnap;
-  $("jBdg").textContent = p.ver + " | OB " + p.ob; $("pVer").textContent = p.ver;
+  bg.textContent = p.ver + " | OB " + p.ob; $("pVer").textContent = p.ver;
   $("hOb").textContent = "#" + p.ob; $("hCap").textContent = p.cap; $("hFl").textContent = "F" + p.fl;
   $("hD1").textContent = p.eq[0] || "Dron 1"; $("hD2").textContent = p.eq[1] || "Dron 2";
-  $("ch3").value = Math.round(p.ch3 * 100); updCh(); updOC(p); renG(p); renTrk(p);
-  $("gPk").innerHTML = tile("⛏️", "Pickaxe Dmg", fn(p.dmg), pv ? dTag(p.dmg, pv.dmg) : "") + tile("🛡️", "Red. Pancerza", Math.round((1 - p.ar) * 100) + "%", pv ? dTag(pv.ar, p.ar, true) : "") + tile("💥", "Super/Ultra", p.sc + "% / " + p.uc + "%") + tile("💎", "Gem/Speed", p.gem.pk + "/10 | " + p.spd + "/s");
+  $("ch3").value = Math.round(p.ch3 * 100); updCh(); updOC(p); renG(p); renTrk(p); updFuelModule(p);
+
+  gp.innerHTML =
+    tile("⛏️", "Pickaxe Dmg", fn(p.dmg), pv ? dTag(p.dmg, pv.dmg) : "") +
+    tile("🛡️", "Red. Pancerza", Math.round((1 - p.ar) * 100) + "%", pv ? dTag(pv.ar, p.ar, true) : "") +
+    tile("💥", "Super/Ultra", p.sc + "% / " + p.uc + "%") +
+    tile("💎", "Gem/Speed", p.gem.pk + "/10 | " + p.spd + "/s");
   $("dSum").textContent = pv ? ("Porównano z poprzednim JSON (OB #" + pv.ob + ", F" + pv.fl + ").") : "Wklej kolejny JSON, aby zobaczyć delty przyrostu.";
-  $("gBm").innerHTML = tile("💣", "Bomb Cap", p.bCap, pv ? dTag(p.bCap, pv.cap) : "") + tile("🔋", "Battery+ Cap", "+" + p.bat, pv ? dTag(p.bat, pv.bat) : "") + tile("🍒", "3x Cherry", Math.round(p.ch3 * 100) + "%") + tile("⚡", "Rech/SC", p.bRe.toFixed(2) + "x | " + p.bSC + "%");
-  $("ptTot").textContent = (p.pets.Crab + p.pets.Dwarf + p.pets.Duck + p.pets.Rabbit) + " lvl";
-  $("gPt").innerHTML = [["Crab", p.pets.Crab, "🦀", "Basic Bomb (1/5000)"], ["Dwarf", p.pets.Dwarf, "🧔", "1. poz. Upgrades >25"], ["Duck", p.pets.Duck, "🦆", "Veins (OB 19)"], ["Rabbit", p.pets.Rabbit, "🐇", "Contracts"]].map(function(x) {
+
+  gb.innerHTML =
+    tile("💣", "Bomb Cap", p.bCap, pv ? dTag(p.bCap, pv.cap) : "") +
+    tile("🔋", "Battery+ Cap", "+" + p.bat, pv ? dTag(p.bat, pv.bat) : "") +
+    tile("🍒", "3x Cherry", Math.round(p.ch3 * 100) + "%") +
+    tile("⚡", "Rech/SC", p.bRe.toFixed(2) + "x | " + p.bSC + "%");
+
+  var totPets = p.pets.Crab + p.pets.Dwarf + p.pets.Duck + p.pets.Rabbit;
+  $("petTotalBadge").textContent = totPets + " lvl";
+  gt.innerHTML = [
+    ["Crab", p.pets.Crab, "🦀", "Basic Bomb (1/5000)"],
+    ["Dwarf", p.pets.Dwarf, "🧔", "1. poz. Upgrades >25"],
+    ["Duck", p.pets.Duck, "🦆", "Veins (OB 19)"],
+    ["Rabbit", p.pets.Rabbit, "🐇", "Contracts"]
+  ].map(function(x) {
     return '<div class="pc ' + (x[1] > 0 ? "u" : "l") + '"><b>' + x[2] + " " + x[0] + '</b> <span style="color:var(--cy)">' + x[1] + '/10</span><div class="st">' + x[3] + '</div><div class="pb"><div style="width:' + Math.min(100, x[1] * 10) + '%"></div></div></div>';
   }).join("");
-  $("gBn").innerHTML = tile("⭐", "PPx/XPx", p.ppx.toFixed(1) + "x / " + p.xpx.toFixed(1) + "x") + tile("🎁", "Freebies", "+" + p.fG + "g " + p.fS + "s cap " + p.fC) + tile("🤖", "Drony", p.dD + "% / " + p.dR + "%R / " + p.dT + "%3x") + tile("🌳", "Drzewko/Ch", p.sk + " węz. | " + p.ch + " | St " + p.st + "%");
+
+  gn.innerHTML =
+    tile("⭐", "PPx/XPx", p.ppx.toFixed(1) + "x / " + p.xpx.toFixed(1) + "x") +
+    tile("🎁", "Freebies", "+" + p.fG + "g " + p.fS + "s cap " + p.fC) +
+    tile("🤖", "Drony", p.dD + "% / " + p.dR + "%R / " + p.dT + "%3x") +
+    tile("🌳", "Drzewko/Ch", p.sk + " węz. | " + p.ch + " | St " + p.st + "%");
+
   var dy = [];
   if (p.hasF) dy.push(tile("⛽", "Fuel / Coal", p.coal + "s/węgiel"));
   if (p.hasV) dy.push(tile("💎", "Veins W" + p.w, "Multi " + p.vInc.toFixed(2) + "x"));
@@ -911,12 +991,14 @@ async function runA(ev) {
       try { var w = await wTav(sq, $("tavK").value); wc = w.t; wu = w.u; $("apiS").textContent = "🌐 Szukanie OK (" + wu.length + " źródeł)"; }
       catch (we) { $("apiS").textContent = "❌ " + we.message; lt.textContent = "Sprawdzam wiki.gg..."; try { var wk = await wWiki(sq); wc = wk.t; wu = wk.u; } catch (wke) {} }
     }
+    var fuelText = "PALIWO: Gen Lvl=" + $("inGenLvl").value + ", Węgiel=" + $("inCoalAmt").value + ", Kanistry=" + $("inFuelAmt").value;
     var ut = (ev ? ("TRYB EVENTOWY (Christmas Event v2.0):\nFala=" + ($("evW").value || "?") + " Corrupt=" + $("evC").checked + " AutoMine=" + $("evAM").checked + " AutoRefinery=" + $("evAS").checked + " AutoSnow=" + $("evAN").checked + "\nNotatki: " + ($("evN").value || "brak") + "\n") : "") +
       "PYTANIE: " + q + "\n" +
       (st.runGoal && st.runGoal.title ? ("AKTUALNY CEL RUNU: " + st.runGoal.title + "\n") : "") +
       preText() + "\n" +
       skillText() + "\n" +
       cardsText() + "\n" +
+      fuelText + "\n" +
       "WORKSHOP: " + (st.tracker.ws.filter(function(x) { return x.done; }).map(function(x) { return x.name + (x.lvl ? "(" + x.lvl + ")" : ""); }).join(", ") || "brak") + "\n" +
       "GEM UNLOCKS: " + (st.tracker.gems.filter(function(x) { return x.done; }).map(function(x) { return x.name; }).join(", ") || "brak") + "\n" +
       (ims.length ? ("DOŁĄCZONO SCREENÓW: " + ims.length + "\n") : "") +
@@ -941,6 +1023,15 @@ async function runA(ev) {
 // Init & Bindings
 $("apiK").value = st.apiKey; $("tavK").value = st.tavilyKey; $("modS").value = st.model; $("noFB").checked = st.noFallback; $("uWeb").checked = st.useWeb; $("rawJson").value = st.lastJson;
 $("evW").value = st.event.wave || ""; $("evC").checked = !!st.event.corrupted; $("evAM").checked = !!st.event.autoMine; $("evAS").checked = !!st.event.autoSmelt; $("evAN").checked = !!st.event.autoSnow; $("evN").value = st.event.notes || "";
+$("inGenLvl").value = st.fuelState.genLvl; $("inCoalAmt").value = st.fuelState.coalAmt; $("inFuelAmt").value = st.fuelState.fuelAmt;
+
+function svFuel() {
+  st.fuelState = { genLvl: Number($("inGenLvl").value || 12), coalAmt: Number($("inCoalAmt").value || 0), fuelAmt: Number($("inFuelAmt").value || 0) };
+  sv("iom_fuel_state", JSON.stringify(st.fuelState));
+  updFuelModule(parsJ($("rawJson").value));
+}
+["inGenLvl", "inCoalAmt", "inFuelAmt"].forEach(function(i) { $(i).oninput = $(i).onchange = svFuel; });
+
 function svEv() {
   st.event = { wave: $("evW").value, corrupted: $("evC").checked, autoMine: $("evAM").checked, autoSmelt: $("evAS").checked, autoSnow: $("evAN").checked, notes: $("evN").value };
   sv("iom_event_state", JSON.stringify(st.event));
@@ -1021,7 +1112,7 @@ $("bFMod").onclick = async function() {
 
 var mm = "in";
 $("bExM").onclick = async function() {
-  var o = { history: st.history, event: st.event, tracker: st.tracker, prevSnap: st.prevSnap, runGoal: st.runGoal, prestige: st.prestige, cards: st.cards, skillTree: st.skillTree };
+  var o = { history: st.history, event: st.event, tracker: st.tracker, prevSnap: st.prevSnap, runGoal: st.runGoal, prestige: st.prestige, cards: st.cards, skillTree: st.skillTree, fuelState: st.fuelState };
   if ($("exJ").checked) o.lastJson = $("rawJson").value;
   var d = JSON.stringify(o);
   try { await navigator.clipboard.writeText(d); tst("💾 Skopiowano (" + (Math.round(d.length / 1024 * 10) / 10) + " KB)"); }
@@ -1040,6 +1131,7 @@ $("mOk").onclick = function() {
     if (p.skillTree) { st.skillTree = p.skillTree; sv("iom_skill_tree", JSON.stringify(st.skillTree)); renderSkillTree(); }
     if (p.runGoal) { st.runGoal = p.runGoal; sv("iom_run_goal", JSON.stringify(st.runGoal)); }
     if (p.prevSnap) { st.prevSnap = p.prevSnap; sv("iom_prev_snap", JSON.stringify(st.prevSnap)); }
+    if (p.fuelState) { st.fuelState = p.fuelState; sv("iom_fuel_state", JSON.stringify(st.fuelState)); $("inGenLvl").value = st.fuelState.genLvl; $("inCoalAmt").value = st.fuelState.coalAmt; $("inFuelAmt").value = st.fuelState.fuelAmt; }
     if (p.event && typeof p.event === "object") { st.event = Object.assign(st.event, p.event); sv("iom_event_state", JSON.stringify(st.event)); svEv(); }
     if (p.lastJson) appJ(p.lastJson, false);
     renProf(st.lastJson); $("mM").classList.remove("open"); tst("📥 Wgrano!");
