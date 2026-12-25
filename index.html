@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
-<title>IOM Companion v8.0</title>
+<title>IOM Companion v8.1</title>
 <link rel="manifest" href="./manifest.json"/>
 <meta name="theme-color" content="#080a10"/>
 <link rel="icon" href="./icon.svg" type="image/svg+xml"/>
@@ -44,7 +44,7 @@
           <rect x="3" y="14" width="10" height="2" fill="#475569"/>
           <rect x="2" y="16" width="12" height="2" fill="#0f172a"/>
         </svg>
-        <div class="htitle px">OBELISK COMPANION v8.0</div>
+        <div class="htitle px">OBELISK COMPANION v8.1</div>
         <div class="hbadges">
           <span class="bdg"><span class="dot"></span><span id="hdrModel">gemini-4-hydrogen</span></span>
           <span class="bdg" id="hdrWeb">🌐 Live Web</span>
@@ -150,7 +150,7 @@
     <div class="card hid" id="cDyn"><div class="ch"><h2 class="ct px">🌍 NOWE SYSTEMY</h2></div><div class="sgrid" id="gDyn"></div></div>
   </div>
 
-  <!-- TAB 3: PRESTIŻ -->
+  <!-- TAB 3: PRESTIŻ + DORADCA ZAKUPÓW PP -->
   <div class="tab" id="t-pre">
     <div class="card gh">
       <div class="ch"><h2 class="ct px" style="color:var(--gd)">⭐ PRESTIGE &amp; SKANER</h2><span class="bdg gd" id="prTot">0/25</span></div>
@@ -169,13 +169,38 @@
       <div id="roiBox" class="ok"></div>
       <div id="stP" class="st"></div>
     </div>
+
+    <!-- NOWA KARTA: PLANER ZAKUPÓW PP -->
+    <div class="card gh">
+      <div class="ch"><h2 class="ct px" style="color:var(--gd)">🧮 KALKULATOR ZAKUPÓW PP</h2></div>
+      <label for="prBudget">Ile PP chcesz teraz wydać (np. 1.8m, 650k)</label>
+      <input type="text" id="prBudget" placeholder="np. 1.8m"/>
+      <div class="row">
+        <button class="sec cmp" id="bUseFreePP" type="button">📥 Użyj Wolne PP</button>
+        <button class="sec cmp" id="bUseAllPP" type="button">📥 Wolne + Czekające</button>
+      </div>
+      <label for="prMode">Priorytet wydawania PP</label>
+      <select id="prMode">
+        <option value="bal">⚖️ Zrównoważony (Obelisk + PP + Tempo)</option>
+        <option value="ob">🧱 Maks pod Obelisk (Kilof + Pancerz + Crit)</option>
+        <option value="pp">⭐ Farma PP &amp; Tempo (PP Gain + Piętra + XP)</option>
+        <option value="bomb">💣 Bomby &amp; AFK (Bomb Dmg + Cap + Crit)</option>
+      </select>
+      <div class="row" style="margin-top:4px">
+        <button class="grn" id="bPlanPreLocal" type="button">🧮 Oblicz plan (0 tokenów)</button>
+        <button class="gld" id="bPlanPreAi" type="button">🤖 Zaplanuj przez AI</button>
+      </div>
+      <div class="lw" id="lPrePlan"><div class="ltop"><span id="ltPrePlan">Liczę optymalne zakupy PP...</span></div><div class="pt"><div class="pb2"></div></div></div>
+      <div id="prePlanOut" class="out" style="margin-top:6px">Wpisz kwotę PP powyżej i kliknij <b>Oblicz plan</b>, żeby dostać dokładną listę ulepszeń pod Twoje aktualne poziomy i ceny.</div>
+    </div>
+
     <div id="preTiers"></div>
   </div>
 
   <!-- TAB 4: DRZEWKO UMIEJĘTNOŚCI -->
   <div class="tab" id="t-skl">
     <div class="card gh">
-      <div class="ch"><h2 class="ct px" style="color:var(--gd)">🌳 DRZEWKO UMIEJĘTNOŚCI</h2><span class="bdg gd" id="skTot">0/35</span></div>
+      <div class="ch"><h2 class="ct px" style="color:var(--gd)">🌳 DRZEWKO UMIEJĘTNOŚCI</h2><span class="bdg gd" id="skTot">0/45</span></div>
       <div class="row">
         <div><label>Wolne Skill Points (SP)</label><input type="number" id="skSP" min="0" placeholder="np. 5"/></div>
         <div style="display:flex;align-items:flex-end"><button class="sec" id="bSyncSkJ" type="button">🔄 Zsynchronizuj z JSON</button></div>
