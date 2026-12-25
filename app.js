@@ -85,6 +85,14 @@ function defPre() {
   return { pp: "", pend: "", summon: { "1": 0, "2": 0, "3": 600000, "4": 0 }, items: items };
 }
 
+function defFuel() {
+  return { genLvl: 14, coalAmt: 931, fuelAmt: 80, gems: 4827, up: [0, 0, 0, 0, 0], uc: [500, 750, 1000, 1500, 3000], dr: [
+    { n: "Midas", g: 0, x: 200, m: 3000, s: 200, fx: "Gold Value When Ore Destroyed", v: "+120% → +138%" },
+    { n: "Frogger", g: 0, x: 180, m: 3500, s: 180, fx: "Bombs Fired Without Using Charges", v: "5 → 6" },
+    { n: "Bomb Bear", g: 0, x: 0, m: 2000, s: 240, fx: "Lootbug Spawn Rate", v: "+30% → +33%" },
+    { n: "Chain", g: 0, x: 0, m: 2500, s: 220, fx: "Golden Floor Multiplier", v: "+50% → +60%" }] };
+}
+
 var st = {
   apiKey: ld("iom_api_key", ""),
   tavilyKey: ld("iom_tavily_key", ""),
@@ -94,15 +102,15 @@ var st = {
   lastJson: ld("iom_last_json", ""),
   prevSnap: sp(ld("iom_prev_snap", "null"), null),
   history: sp(ld("iom_history", "[]"), []),
-  event: Object.assign({ wave: "", corrupted: false, autoMine: false, autoSmelt: false, autoSnow: false, notes: "" }, sp(ld("iom_event_state", "{}"), {})),
   tracker: sp(ld("iom_tracker", "null"), { ws: D_WS, gems: D_GM }),
   prestige: sp(ld("iom_prestige", "null"), defPre()),
   cards: sp(ld("iom_cards", "{}"), {}),
   skillTree: sp(ld("iom_skill_tree", "null"), { sp: "", nodes: {} }),
-  fuelState: sp(ld("iom_fuel_state", "null"), { genLvl: 12, coalAmt: 35, fuelAmt: 37 }),
+  fuelState: sp(ld("iom_fuel_state", "null"), defFuel()),
   tavUse: Object.assign({ month: "", count: 0 }, sp(ld("iom_tavily_use", "{}"), {})),
   runGoal: sp(ld("iom_run_goal", "null"), { ob: -1, title: "", reward: "", steps: [], done: [], custom: false })
 };
+if (!st.fuelState.dr) st.fuelState = defFuel();
 if (!Array.isArray(st.history)) st.history = [];
 if (!st.prestige || !st.prestige.items) st.prestige = defPre();
 if (!st.prestige.summon) st.prestige.summon = { "1": 0, "2": 0, "3": 600000, "4": 0 };
@@ -125,11 +133,10 @@ var SYS = [
   "5. OB 18=Fuel (najpierw Coal/Fuel Generator, potem otwórz Gifts). OB 19=Tier 4/World 2/Veins/Construct. OB 23=Stargazing. OB 26=3. dron (40 SP).",
   "Pety: [0]=Crab, [1]=Dwarf, [2]=Duck, [3]=Rabbit. Gem Upg: [0]=Pickaxe 1.20x, [1]=Bomb Dmg/Cap.",
   "Drony: [0]=Bomb Bear, [1]=Chain, [2]=Midas, [3]=Frogger.",
-  "6. Christmas Event v2.0 (do 31.12.2026): Training(Coins), Boons, Refinery, Snowflakes, W100=Corrupt. NIGDY Auto Craft na Gem Bars; przed Corrupt wydaj Snowflakes na Auto-Catch."
 ].join("\n");
 
-var mImgs = [], eImgs = [], pImgs = [], cImgs = [], sImgsArr = [];
-var lRep = "", lEvRep = "", activeCardCat = "Ores", selectedSkillId = null;
+var mImgs = [], pImgs = [], cImgs = [], sImgsArr = [];
+var lRep = "", activeCardCat = "Ores", selectedSkillId = null;
 
 function goT(id) {
   document.querySelectorAll(".tab").forEach(function(e) { e.classList.remove("active"); });
@@ -143,11 +150,6 @@ document.querySelectorAll(".nb").forEach(function(b) { b.onclick = function(e) {
 $("bGoSet").onclick = function() { goT("t-set"); };
 $("bOpenG").onclick = function() { goT("t-upg"); };
 
-function updCd() {
-  var d = new Date("2026-12-31T23:59:59").getTime() - Date.now();
-  $("evCd").textContent = d <= 0 ? "Zakończony" : (Math.floor(d / 86400000) + " dni " + Math.floor((d % 86400000) / 3600000) + " godz.");
-}
-updCd(); setInterval(updCd, 60000);
 
 function refH() {
   $("hdrModel").textContent = $("modS").value;
@@ -223,38 +225,6 @@ function dTag(c, p, pct) {
 }
 
 // ---------- PALIWO & WĘGIEL (OB 18+) ----------
-function updFuelModule(p) {
-  var card = $("cardFuel");
-  if (!p || p.error || (p.ob < 18 && !p.hasF)) {
-    card.classList.add("hid");
-    return;
-  }
-  card.classList.remove("hid");
-  var lvl = Math.max(1, Number($("inGenLvl").value || 12));
-  var coal = Number($("inCoalAmt").value || 0);
-  var cap = lvl * 1000;
-  var coalPer90 = 12 + (lvl - 1);
-  var coalPerDay = (86400 / 90) * coalPer90;
-  var secToFull = coal < cap ? ((cap - coal) / (coalPer90 / 90)) : 0;
-  var hoursToFull = (secToFull / 3600).toFixed(1);
-
-  $("fuelGenBadge").textContent = "Gen Lvl " + lvl + " (Cap " + fn(cap) + ")";
-  $("gridFuelStats").innerHTML =
-    tile("🔥", "Produkcja węgla", coalPer90 + " / 90s") +
-    tile("⏳", "Czas do pełnego baku", coal >= cap ? "PEŁNY ✅" : (hoursToFull + " godz.")) +
-    tile("📊", "Prędkość dobowa", fn(coalPerDay) + " / dzień") +
-    tile("⛽", "Aktualny węgiel", fn(coal) + " / " + fn(cap));
-
-  var dronesList = [
-    { name: "Midas", exp: "0/3000", grade: 0 },
-    { name: "Frogger", exp: "31/3500", grade: 0 },
-    { name: "Bomb Bear", exp: "0/2000", grade: 0 },
-    { name: "Chain Bomber", exp: "0/2500", grade: 0 }
-  ];
-  $("gridFuelDrones").innerHTML = dronesList.map(function(dr) {
-    return '<div class="pc u"><div class="ptop"><b>🤖 ' + dr.name + '</b> <span style="color:var(--cy)">Gr ' + dr.grade + '/10</span></div><div class="st">Exp: ' + dr.exp + '</div><div class="pb"><div style="width:0%"></div></div></div>';
-  }).join("");
-}
 
 // ---------- DRZEWKO UMIEJĘTNOŚCI + PODŚWIETLENIE PRIORYTETÓW ----------
 function syncSkillFromJson(p) {
@@ -640,23 +610,40 @@ function renG(p) {
 
 // ---------- PROFIL & KALKULATORY (W TYM MODUŁ PALIWA) ----------
 function updFuelModule(p) {
-  var genIn = Number($("inGenLvl").value || 12);
-  var coalAmt = Number($("inCoalAmt").value || 35);
-  var fuelAmt = Number($("inFuelAmt").value || 37);
-  var cap = genIn * 1000;
-  var coalPer90 = 12 + (genIn - 1);
-  var coalPerDay = (86400 / 90) * coalPer90;
-  var secToFull = coalAmt < cap ? ((cap - coalAmt) / (coalPer90 / 90)) : 0;
-  var hoursToFull = (secToFull / 3600).toFixed(1);
-
-  $("fuelGenBadge").textContent = "Gen Lvl " + genIn + " (Cap " + fn(cap) + ")";
-  $("gridFuelStats").innerHTML =
-    tile("🔥", "Produkcja węgla", coalPer90 + " / 90s") +
-    tile("⏳", "Do pełnego baku", coalAmt >= cap ? "PEŁNY ✅" : (hoursToFull + " godz.")) +
-    tile("📊", "Prędkość dobowa", fn(coalPerDay) + " / dzień") +
-    tile("⛽", "Aktualny węgiel", fn(coalAmt) + " / " + fn(cap)) +
-    tile("🛢️", "Kanistry w torbie", fn(fuelAmt)) +
-    tile("⚙️", "Czas trwania paliwa", (p ? (p.fS || 1) : 1) + "x");
+  var f = st.fuelState, u = f.up, lvl = Math.max(1, f.genLvl), xpm = 1 + 0.05 * u[4];
+  var cap = Math.round(lvl * 1000 * (1 + 0.1 * u[2])), sec = (p && !p.error && p.coal) || (90 - u[0]);
+  var craft = Math.floor(Math.min(f.coalAmt / 50, f.gems / 5));
+  var inp = function(i, k, lb, v) { return '<div style="min-width:0"><label>' + lb + '</label><input type="number" min="0" data-i="' + i + '" data-k="' + k + '" value="' + Number(v) + '"/></div>'; };
+  var box = '<div class="pc u" style="margin-bottom:6px">';
+  $("fuelGenBadge").textContent = "Cap " + fn(cap);
+  $("hFu").textContent = fn(f.fuelAmt);
+  $("gridFuelStats").innerHTML = tile("🛢️", "Możesz stworzyć", craft + " fuel (" + craft * 5 + " 💎)") +
+    tile("⏳", "Pełny węgiel za", f.coalAmt >= cap ? "PEŁNY ✅" : ((cap - f.coalAmt) * sec / (11 + lvl) / 3600).toFixed(1) + " h (szac.)");
+  var need = f.dr.map(function(d) { return d.g >= 10 ? 0 : Math.ceil(Math.max(0, d.m - d.x) / (d.s * xpm)); });
+  var tot = need.reduce(function(a, b) { return a + b; }, 0);
+  var min = Math.min.apply(null, need.filter(function(n) { return n > 0; }));
+  $("fuelNeed").textContent = "Potrzeba " + tot + " / masz " + f.fuelAmt;
+  $("gridFuelDrones").innerHTML = f.dr.map(function(d, i) {
+    var t = Math.ceil(Math.max(0, d.m - d.x) / xpm);
+    return box + '<b>' + (need[i] === min ? "⭐ " : "") + esc(d.n) + '</b> <span style="color:var(--cy)">Grade ' + d.g + '/10</span><div class="st">' + esc(d.fx) + (d.g == 0 ? ": " + esc(d.v) : "") + '</div>' +
+      (d.g >= 10 ? "<div>MAX</div>" : '<div>Do G' + (d.g + 1) + ': <b>' + need[i] + ' fuel</b> (' + Math.floor(t / 60) + ":" + ("0" + t % 60).slice(-2) + ')</div>') +
+      '<div class="row">' + inp(i, "g", "Grade", d.g) + inp(i, "x", "Exp", d.x) + inp(i, "m", "Cel", d.m) + inp(i, "s", "Sek/fuel", d.s) + '</div></div>';
+  }).join("");
+  var gain = [100 / (89 - u[0]), 100 / (100 + u[1]), 0, 100 / (99 - u[3]), 500 / (100 + 5 * u[4])];
+  var val = gain.map(function(g, i) { return u[i] >= 20 ? 0 : g / f.uc[i] * 1000; });
+  var best = val.indexOf(Math.max.apply(null, val));
+  var names = ["Coal Production (-1s)", "Fuel Duration (+1%)", "Coal Capacity (+10%)", "Fuel Save Chance (+1%)", "Drone XP Gain (+5%)"];
+  $("gridCoalUp").innerHTML = names.map(function(n, i) {
+    var info = u[i] >= 20 ? "MAX" : (i === 2 ? "tylko magazyn" : "zysk " + val[i].toFixed(2) + "% / 1000 węgla") + (f.coalAmt >= f.uc[i] ? " • stać Cię ✅" : "");
+    return box + '<b>' + (i === best && val[i] ? "⭐ " : "") + n + '</b><div class="st">' + info + '</div><div class="row">' + inp(i, "u", "Poziom /20", u[i]) + inp(i, "c", "Cena", f.uc[i]) + '</div></div>';
+  }).join("") + '<div class="st">⭐ = największy przyrost za węgiel (uproszczenie). Kolejne ulepszenia: generator lvl 15, 22, 24.</div>';
+  document.querySelectorAll("#t-fuel [data-k]").forEach(function(el) {
+    el.onchange = function() {
+      var i = +el.dataset.i, k = el.dataset.k, v = Math.max(0, Number(el.value) || 0);
+      if (k === "u") u[i] = Math.min(20, v); else if (k === "c") f.uc[i] = v || 1; else f.dr[i][k] = (k === "s" || k === "m") ? v || 1 : v;
+      sv("iom_fuel_state", JSON.stringify(f)); updFuelModule(parsJ($("rawJson").value));
+    };
+  });
 }
 
 function updOC(p) {
@@ -729,7 +716,7 @@ function renProf(raw) {
     gp.innerHTML = '<div class="st">Wklej JSON w zakładce Plan.</div>';
     gb.innerHTML = ""; gt.innerHTML = ""; gn.innerHTML = ""; $("cDyn").classList.add("hid");
     $("hOb").textContent = $("hCap").textContent = $("hFl").textContent = "-";
-    updOC(null); renTrk(null); renG(null); $("cardFuel").classList.add("hid"); return;
+    updOC(null); renTrk(null); renG(null); updFuelModule(null); return;
   }
   if (p.error) { bg.textContent = "Błędny JSON"; return; }
   var pv = st.prevSnap;
@@ -839,7 +826,6 @@ function sImgs(pb, cb, inE, gr, cn, get, set) {
   $(cb).onclick = function() { set([]); $(inE).value = ""; rn(); };
 }
 sImgs("bPkM", "bClM", "inM", "grM", "cM", function() { return mImgs; }, function(v) { mImgs = v; });
-sImgs("bPkE", "bClE", "inE", "grE", "cE", function() { return eImgs; }, function(v) { eImgs = v; });
 sImgs("bPkP", "bClP", "inP", "grP", "cP", function() { return pImgs; }, function(v) { pImgs = v; });
 sImgs("bPkC", "bClC", "inC", "grC", "cC", function() { return cImgs; }, function(v) { cImgs = v; });
 sImgs("bPkS", "bClS", "inS", "grS", "cS", function() { return sImgsArr; }, function(v) { sImgsArr = v; });
@@ -988,8 +974,8 @@ function renHE() {
 
 async function runA(ev) {
   var k = $("apiK").value.trim(); if (!k) { goT("t-set"); tst("⚠️ Wklej klucz Gemini"); return; }
-  var p = parsJ($("rawJson").value), btn = $(ev ? "bAskE" : "bAsk"), ld = $(ev ? "lE" : "lM"), lt = $(ev ? "ltE" : "ltM"), stE = $(ev ? "stE" : "stM"), out = $(ev ? "outE" : "outM"), ims = ev ? eImgs : mImgs;
-  var q = ev ? ($("ePr").value.trim() || "Co teraz ulepszyć w Christmas Event v2.0?") : ($("uPr").value.trim() || "Co mam teraz zrobić krok po kroku?");
+  var p = parsJ($("rawJson").value), btn = $("bAsk"), ld = $("lM"), lt = $("ltM"), stE = $("stM"), out = $("outM"), ims = mImgs;
+  var q = ($("uPr").value.trim() || "Co mam teraz zrobić krok po kroku?");
   btn.disabled = true; ld.classList.add("act"); var wc = "", wu = [];
   try {
     if ($("uWeb").checked) {
@@ -997,9 +983,8 @@ async function runA(ev) {
       try { var w = await wTav(sq, $("tavK").value); wc = w.t; wu = w.u; $("apiS").textContent = "🌐 Szukanie OK (" + wu.length + " źródeł)"; }
       catch (we) { $("apiS").textContent = "❌ " + we.message; lt.textContent = "Sprawdzam wiki.gg..."; try { var wk = await wWiki(sq); wc = wk.t; wu = wk.u; } catch (wke) {} }
     }
-    var fuelText = "PALIWO: Gen Lvl=" + $("inGenLvl").value + ", Węgiel=" + $("inCoalAmt").value + ", Kanistry=" + $("inFuelAmt").value;
-    var ut = (ev ? ("TRYB EVENTOWY (Christmas Event v2.0):\nFala=" + ($("evW").value || "?") + " Corrupt=" + $("evC").checked + " AutoMine=" + $("evAM").checked + " AutoRefinery=" + $("evAS").checked + " AutoSnow=" + $("evAN").checked + "\nNotatki: " + ($("evN").value || "brak") + "\n") : "") +
-      "PYTANIE: " + q + "\n" +
+    var fuelText = "PALIWO: Gen Lvl=" + $("inGenLvl").value + ", Węgiel=" + $("inCoalAmt").value + ", Kanistry=" + $("inFuelAmt").value + ", drony: " + st.fuelState.dr.map(function(d) { return d.n + " G" + d.g + " " + d.x + "/" + d.m; }).join(", ") + ", coal upg (prod/dur/cap/save/xp): " + st.fuelState.up.join("/");
+    var ut = "PYTANIE: " + q + "\n" +
       (st.runGoal && st.runGoal.title ? ("AKTUALNY CEL RUNU: " + st.runGoal.title + "\n") : "") +
       preText() + "\n" +
       skillText() + "\n" +
@@ -1016,10 +1001,10 @@ async function runA(ev) {
     lt.textContent = ims.length ? ("Wysyłam " + ims.length + " zdj....") : "Wykuwam plan...";
     var res = await cFB({ system_instruction: { parts: [{ text: SYS }] }, contents: cts }, $("modS").value, k);
     var rep = ((res.data.candidates && res.data.candidates[0] && res.data.candidates[0].content && res.data.candidates[0].content.parts) || []).map(function(x) { return x.text || ""; }).join("\n").trim() || "Brak odpowiedzi.";
-    if (ev) lEvRep = rep; else lRep = rep;
+    lRep = rep;
     out.innerHTML = fmtMd(rep) + (wu.length ? '<div class="srcs">🌐 ' + wu.map(esc).join(" • ") + '</div>' : "");
     stE.textContent = "Gotowe (" + res.used + (wu.length ? " + Web" : "") + (ims.length ? ", " + ims.length + " zdj." : "") + (res.fb ? " | fb: " + res.fb : "") + ")";
-    st.history.push({ user: (ev ? "[EV] " : "") + q + (p && !p.error ? " | OB:" + p.ob : ""), model: rep });
+    st.history.push({ user: q + (p && !p.error ? " | OB:" + p.ob : ""), model: rep });
     if (st.history.length > 12) st.history = st.history.slice(-12);
     sv("iom_history", JSON.stringify(st.history)); renHE(); tst("✅ Gotowe!");
   } catch (e) { out.textContent = "Błąd: " + e.message; }
@@ -1028,23 +1013,16 @@ async function runA(ev) {
 
 // Init & Bindings
 $("apiK").value = st.apiKey; $("tavK").value = st.tavilyKey; $("modS").value = st.model; $("noFB").checked = st.noFallback; $("uWeb").checked = st.useWeb; $("rawJson").value = st.lastJson;
-$("evW").value = st.event.wave || ""; $("evC").checked = !!st.event.corrupted; $("evAM").checked = !!st.event.autoMine; $("evAS").checked = !!st.event.autoSmelt; $("evAN").checked = !!st.event.autoSnow; $("evN").value = st.event.notes || "";
-$("inGenLvl").value = st.fuelState.genLvl; $("inCoalAmt").value = st.fuelState.coalAmt; $("inFuelAmt").value = st.fuelState.fuelAmt;
+$("inGenLvl").value = st.fuelState.genLvl; $("inCoalAmt").value = st.fuelState.coalAmt; $("inFuelAmt").value = st.fuelState.fuelAmt; $("inGems").value = st.fuelState.gems;
 
 function svFuel() {
-  st.fuelState = { genLvl: Number($("inGenLvl").value || 12), coalAmt: Number($("inCoalAmt").value || 0), fuelAmt: Number($("inFuelAmt").value || 0) };
-  sv("iom_fuel_state", JSON.stringify(st.fuelState));
-  updFuelModule(parsJ($("rawJson").value));
+  var f = st.fuelState;
+  f.genLvl = Number($("inGenLvl").value || 1); f.coalAmt = Number($("inCoalAmt").value || 0);
+  f.fuelAmt = Number($("inFuelAmt").value || 0); f.gems = Number($("inGems").value || 0);
+  sv("iom_fuel_state", JSON.stringify(f)); updFuelModule(parsJ($("rawJson").value));
 }
-["inGenLvl", "inCoalAmt", "inFuelAmt"].forEach(function(i) { $(i).oninput = $(i).onchange = svFuel; });
+["inGenLvl", "inCoalAmt", "inFuelAmt", "inGems"].forEach(function(i) { $(i).oninput = $(i).onchange = svFuel; });
 
-function svEv() {
-  st.event = { wave: $("evW").value, corrupted: $("evC").checked, autoMine: $("evAM").checked, autoSmelt: $("evAS").checked, autoSnow: $("evAN").checked, notes: $("evN").value };
-  sv("iom_event_state", JSON.stringify(st.event));
-  $("hEv").textContent = st.event.wave ? ("W" + st.event.wave + (st.event.corrupted ? "💀" : "")) : "-";
-  $("evMB").textContent = st.event.corrupted ? "💀 Corrupt" : "Normal"; $("evMB").className = st.event.corrupted ? "bdg rd" : "bdg gr";
-}
-["evW", "evC", "evAM", "evAS", "evAN", "evN"].forEach(function(i) { $(i).oninput = $(i).onchange = svEv; });
 $("apiK").oninput = function() { sv("iom_api_key", $("apiK").value.trim()); refH(); };
 $("tavK").oninput = function() { sv("iom_tavily_key", $("tavK").value.replace(/\s+/g, "")); };
 $("modS").onchange = function() { sv("iom_model", $("modS").value); refH(); };
@@ -1085,7 +1063,6 @@ $("bSyncSkJ").onclick = function(e) { sparks(e); var p = parsJ($("rawJson").valu
 $("hpIn").oninput = function() { updOC(parsJ($("rawJson").value)); };
 $("chN").oninput = $("ch3").oninput = updCh;
 document.querySelectorAll(".chip:not(.ev-chip)").forEach(function(b) { b.onclick = function(e) { sparks(e); $("uPr").value = b.dataset.q; tst("Wybrano pytanie"); }; });
-document.querySelectorAll(".ev-chip").forEach(function(b) { b.onclick = function(e) { sparks(e); $("ePr").value = b.dataset.eq; tst("Wybrano pytanie eventowe"); }; });
 $("bPaste").onclick = async function(e) { sparks(e); try { var c = await navigator.clipboard.readText(); if (c) appJ(c, true); else tst("Pusty schowek"); } catch (er) { tst("Przytrzymaj i Wklej"); } };
 $("bParse").onclick = function(e) { sparks(e); appJ($("rawJson").value, true); };
 $("bClrJ").onclick = function(e) { sparks(e); $("rawJson").value = ""; appJ("", true); };
@@ -1093,9 +1070,7 @@ $("rawJson").addEventListener("paste", function(e) { var t = e.clipboardData && 
 var rT = null; $("rawJson").addEventListener("input", function() { clearTimeout(rT); rT = setTimeout(function() { var v = $("rawJson").value.trim(); if (!v) { appJ("", false); return; } var t = parsJ(extJ(v)); if (t && !t.error) appJ(v, true); }, 300); });
 $("bAddWs").onclick = function() { var n = $("nWs").value.trim(); if (!n) return; st.tracker.ws.push({ id: "c" + Date.now(), name: n, done: true, lvl: "", custom: true }); $("nWs").value = ""; sv("iom_tracker", JSON.stringify(st.tracker)); renTrk(parsJ($("rawJson").value)); tst("✅ Dodano"); };
 $("bCpM").onclick = async function() { if (lRep) try { await navigator.clipboard.writeText(lRep); tst("📋 Skopiowano plan!"); } catch (e) {} };
-$("bCpE").onclick = async function() { if (lEvRep) try { await navigator.clipboard.writeText(lEvRep); tst("📋 Skopiowano plan eventu!"); } catch (e) {} };
 $("bAsk").onclick = function(e) { sparks(e); runA(false); };
-$("bAskE").onclick = function(e) { sparks(e); runA(true); };
 $("bRstG").onclick = function() { var p = parsJ($("rawJson").value); if (p && !p.error) { ensG(p, true); renG(p); tst("↺ Auto-cel"); } };
 $("bGenG").onclick = async function() {
   var k = $("apiK").value.trim(), p = parsJ($("rawJson").value); if (!k || !p || p.error) return tst("Wklej klucz i JSON");
@@ -1118,7 +1093,7 @@ $("bFMod").onclick = async function() {
 
 var mm = "in";
 $("bExM").onclick = async function() {
-  var o = { history: st.history, event: st.event, tracker: st.tracker, prevSnap: st.prevSnap, runGoal: st.runGoal, prestige: st.prestige, cards: st.cards, skillTree: st.skillTree, fuelState: st.fuelState };
+  var o = { history: st.history, tracker: st.tracker, prevSnap: st.prevSnap, runGoal: st.runGoal, prestige: st.prestige, cards: st.cards, skillTree: st.skillTree, fuelState: st.fuelState };
   if ($("exJ").checked) o.lastJson = $("rawJson").value;
   var d = JSON.stringify(o);
   try { await navigator.clipboard.writeText(d); tst("💾 Skopiowano (" + (Math.round(d.length / 1024 * 10) / 10) + " KB)"); }
@@ -1137,8 +1112,7 @@ $("mOk").onclick = function() {
     if (p.skillTree) { st.skillTree = p.skillTree; sv("iom_skill_tree", JSON.stringify(st.skillTree)); renderSkillTree(); }
     if (p.runGoal) { st.runGoal = p.runGoal; sv("iom_run_goal", JSON.stringify(st.runGoal)); }
     if (p.prevSnap) { st.prevSnap = p.prevSnap; sv("iom_prev_snap", JSON.stringify(st.prevSnap)); }
-    if (p.fuelState) { st.fuelState = p.fuelState; sv("iom_fuel_state", JSON.stringify(st.fuelState)); $("inGenLvl").value = st.fuelState.genLvl; $("inCoalAmt").value = st.fuelState.coalAmt; $("inFuelAmt").value = st.fuelState.fuelAmt; }
-    if (p.event && typeof p.event === "object") { st.event = Object.assign(st.event, p.event); sv("iom_event_state", JSON.stringify(st.event)); svEv(); }
+    if (p.fuelState && p.fuelState.dr) { st.fuelState = p.fuelState; sv("iom_fuel_state", JSON.stringify(st.fuelState)); $("inGenLvl").value = st.fuelState.genLvl; $("inCoalAmt").value = st.fuelState.coalAmt; $("inFuelAmt").value = st.fuelState.fuelAmt; }
     if (p.lastJson) appJ(p.lastJson, false);
     renProf(st.lastJson); $("mM").classList.remove("open"); tst("📥 Wgrano!");
   } catch (e) { tst("❌ Błędny JSON"); }
@@ -1146,5 +1120,5 @@ $("mOk").onclick = function() {
 $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) { st.history = []; sv("iom_history", "[]"); renHE(); } };
 
 if (st.lastJson) syncSkillFromJson(parsJ(st.lastJson));
-refH(); svEv(); renderPre(); renderCards(); renderSkillTree(); renProf(st.lastJson); renHE(); updCh();
+refH(); renderPre(); renderCards(); renderSkillTree(); renProf(st.lastJson); renHE(); updCh();
 if ("serviceWorker" in navigator) window.addEventListener("load", function() { navigator.serviceWorker.register("./sw.js").catch(function() {}); });

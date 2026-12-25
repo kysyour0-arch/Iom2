@@ -67,7 +67,7 @@
     <div class="pill" id="pOb"><small>Obelisk</small><strong id="hOb">-</strong></div>
     <div class="pill" id="pCap"><small>Cap</small><strong id="hCap">-</strong></div>
     <div class="pill" id="pFl"><small>Piętro</small><strong id="hFl">-</strong></div>
-    <div class="pill" id="pEv"><small>Event</small><strong id="hEv">-</strong></div>
+    <div class="pill"><small>Paliwo</small><strong id="hFu">-</strong></div>
   </div>
 
   <div class="card gh" id="keyAl" style="display:none;border-color:var(--rd)">
@@ -129,22 +129,6 @@
 
   <!-- TAB 2: PROFIL -->
   <div class="tab" id="t-prof">
-    <!-- DEDYKOWANA KARTA PALIWA I GENERATORA (OB 18+) -->
-    <div class="card gh hid" id="cardFuel">
-      <div class="ch">
-        <h2 class="ct px" style="color:var(--gd)">⛽ PALIWO &amp; WĘGIEL (OB 18+)</h2>
-        <span class="bdg gd" id="fuelGenBadge">Gen Lvl 12</span>
-      </div>
-      <div class="row">
-        <div><label for="inGenLvl">Poziom Generatora</label><input type="number" id="inGenLvl" min="1" placeholder="np. 12" value="12"/></div>
-        <div><label for="inCoalAmt">Węgiel w baku</label><input type="number" id="inCoalAmt" min="0" placeholder="np. 35"/></div>
-        <div><label for="inFuelAmt">Kanistry (Fuel)</label><input type="number" id="inFuelAmt" min="0" placeholder="np. 37"/></div>
-      </div>
-      <div class="sgrid" id="gridFuelStats"></div>
-      <div class="st" style="margin:6px 0 3px;font-weight:700;color:var(--cy)">STOPIEŃ PALIWA DRONÓW (FUEL GRADES):</div>
-      <div class="petgrid" id="gridFuelDrones"></div>
-    </div>
-
     <div class="card">
       <div class="ch"><h2 class="ct px">⚔️ KALKULATOR OBELISKU</h2><span class="bdg gd" id="cOB">OB ?</span></div>
       <div class="sgrid" id="gObC"></div>
@@ -297,53 +281,17 @@
     <div class="card"><div class="ch"><h2 class="ct px">🏁 KAMIENIE MILOWE (OB 18–42)</h2></div><div id="msL"></div></div>
   </div>
 
-  <!-- TAB 7: EVENT -->
-  <div class="tab" id="t-ev">
-    <div class="card ev">
-      <div class="stage">
-        <svg class="spin" width="34" height="34" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="1" width="2" height="14" fill="#7dd3fc"/><rect x="1" y="7" width="14" height="2" fill="#7dd3fc"/><rect x="3" y="3" width="2" height="2" fill="#e0f2fe"/><rect x="11" y="11" width="2" height="2" fill="#e0f2fe"/></svg>
-        <div style="flex:1"><h2 class="ct px" style="color:#7dd3fc">CHRISTMAS EVENT v2.0</h2><div class="st">Do końca: <strong id="evCd" style="color:var(--gd)">...</strong> (31 gru)</div></div>
-        <span class="bdg gr" id="evMB">Normal</span>
-      </div>
+  <!-- TAB 7: PALIWO -->
+  <div class="tab" id="t-fuel">
+    <div class="card gh">
+      <div class="ch"><h2 class="ct px" style="color:var(--gd)">⛽ GENERATOR</h2><span class="bdg gd" id="fuelGenBadge"></span></div>
+      <div class="row"><div><label for="inGenLvl">Poziom</label><input type="number" id="inGenLvl" min="1"/></div><div><label for="inCoalAmt">Węgiel</label><input type="number" id="inCoalAmt" min="0"/></div></div>
+      <div class="row"><div><label for="inFuelAmt">Fuel</label><input type="number" id="inFuelAmt" min="0"/></div><div><label for="inGems">Gemy</label><input type="number" id="inGems" min="0"/></div></div>
+      <div class="sgrid" id="gridFuelStats"></div>
+      <div class="st">1 fuel = 50 węgla + 5 gemów</div>
     </div>
-    <div class="card">
-      <div class="row">
-        <div><label>Fala (Wave)</label><input type="number" id="evW" min="1" placeholder="np. 24"/></div>
-        <div style="display:flex;align-items:flex-end"><div class="crow" style="width:100%"><input type="checkbox" id="evC"/><label style="margin:0;color:var(--pu)">💀 Corrupt</label></div></div>
-      </div>
-      <div class="crow"><input type="checkbox" id="evAM"/><label style="margin:0">⛏️ Auto-kopanie rud</label></div>
-      <div class="crow"><input type="checkbox" id="evAS"/><label style="margin:0">🔥 Auto-przetapianie (Refinery)</label></div>
-      <div class="crow"><input type="checkbox" id="evAN"/><label style="margin:0">❄️ Auto-łapanie śnieżynek</label></div>
-      <textarea id="evN" style="min-height:48px;font-family:inherit" placeholder="Notatki / Boons / ceny..."></textarea>
-      <div class="row">
-        <button class="sec" id="bPkE" type="button">🖼️ Zdjęcia (<span id="cE">0</span>/6)</button>
-        <button class="sec" id="bClE" type="button" style="display:none">✖ Usuń</button>
-      </div>
-      <input type="file" id="inE" class="hid" accept="image/*" multiple/>
-      <div id="grE" class="pgrid"></div>
-    </div>
-    <div class="card">
-      <div class="ch"><h2 class="ct px">🎄 DORADCA EVENTOWY</h2><button class="sec cmp" id="bCpE" type="button">📋 Kopiuj</button></div>
-      <div class="chips">
-        <button class="chip ev-chip" data-eq="Co teraz najlepiej ulepszyć w Training, Refinery i Snowflakes?" type="button">🌲 Co ulepszyć?</button>
-        <button class="chip ev-chip" data-eq="Jakie Boons po bossach najlepiej teraz wybierać?" type="button">✨ Jakie Boons?</button>
-        <button class="chip ev-chip" data-eq="Na co wydawać Snowflakes i jak rozwijać Event Buddies?" type="button">❄️ Snowflakes</button>
-        <button class="chip ev-chip" data-eq="Kiedy robić Wave 100 i Corrupted Mode przed 31 grudnia?" type="button">💀 Wave 100</button>
-      </div>
-      <textarea id="ePr" style="min-height:48px;font-family:inherit" placeholder="Pytanie o event..."></textarea>
-      <button class="win px" id="bAskE" type="button">❄️ ANALIZUJ EVENT</button>
-      <div class="lw" id="lE"><div class="ltop"><span id="ltE">Analizuję...</span></div><div class="pt"><div class="pb2"></div></div></div>
-      <div id="stE" class="st"></div>
-      <div id="outE" class="out" style="margin-top:6px">Wybierz skrót lub wrzuć screeny z eventu.</div>
-    </div>
-    <div class="card dn">
-      <div class="ch"><h2 class="ct px" style="color:#fca5a5">⛔ PUŁAPKI EVENTOWE</h2></div>
-      <ul class="evlist">
-        <li><b>NIE włączaj Auto Craft na <code>Gem Bars</code>:</b> Spali prawdziwe gemy!</li>
-        <li><b>Przed resetem <code>Corrupt</code> (W100):</b> Wydaj Snowflakes na <i>Auto-Catch</i>.</li>
-        <li><b>Gifts z eventu:</b> Otwórz dopiero po <b>18. obelisku</b> (Fuel).</li>
-      </ul>
-    </div>
+    <div class="card"><div class="ch"><h2 class="ct px">🤖 DRONY</h2><span class="bdg" id="fuelNeed"></span></div><div id="gridFuelDrones"></div></div>
+    <div class="card"><div class="ch"><h2 class="ct px">⚙️ COAL UPGRADES</h2></div><div id="gridCoalUp"></div></div>
   </div>
 
   <!-- TAB 8: OPCJE -->
@@ -377,7 +325,7 @@
   <button class="nb" data-t="t-skl" type="button">🌳<span>Drzewko</span></button>
   <button class="nb" data-t="t-crd" type="button">🃏<span>Karty</span></button>
   <button class="nb" data-t="t-upg" type="button">✅<span>Ulepsz.</span></button>
-  <button class="nb ev" data-t="t-ev" type="button">❄️<span>Event</span></button>
+  <button class="nb" data-t="t-fuel" type="button">⛽<span>Paliwo</span></button>
   <button class="nb" data-t="t-set" type="button">⚙️<span>Opcje</span></button>
 </nav>
 
