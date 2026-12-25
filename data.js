@@ -3,7 +3,7 @@ var px = function(r) {
 };
 
 var AI = {
-  pk: px('<rect x="3" y="2" width="8" height="2" fill="#22d3ee"/><rect x="11" y="4" width="2" height="4" fill="#22d3ee"/><rect x="8" y="4" width="2" height="2" fill="#fbbf24"/><rect x="6" y="6" width="2" height="2" fill="#b45309"/>'),
+  pk: px('<rect x="3" y="2" width="8" height="2" fill="#22d3ee"/><rect x="11" y="4" width="2" height="4" fill="#22d3ee"/><rect x="8" y="4" width="2" height="2" fill="#fbbf24"/><rect x="6" y="6" width="2" height="2" fill="#b45309"/><rect x="4" y="8" width="2" height="2" fill="#b45309"/>'),
   bm: px('<rect x="9" y="2" width="3" height="2" fill="#fbbf24"/><rect x="4" y="6" width="8" height="8" fill="#475569"/><rect x="6" y="8" width="4" height="4" fill="#ef4444"/>'),
   xp: px('<rect x="2" y="5" width="12" height="6" fill="#10b981"/><rect x="4" y="7" width="8" height="2" fill="#a7f3d0"/>'),
   cr: px('<rect x="7" y="1" width="2" height="14" fill="#fbbf24"/><rect x="1" y="7" width="14" height="2" fill="#fbbf24"/><rect x="5" y="5" width="6" height="6" fill="#ef4444"/>'),
@@ -23,6 +23,7 @@ var AI = {
   wt: px('<rect x="4" y="3" width="8" height="10" fill="#fbbf24"/><rect x="5" y="5" width="6" height="6" fill="#0f172a"/><rect x="7" y="6" width="2" height="3" fill="#22d3ee"/>')
 };
 
+// 25 artefaktów Prestige (T1-T4)
 var ART_DEFS = [
   { id: "t1_pick", t: 1, n: "Pickaxe Damage", ic: "pk", b: 10, u: "%", m: 25, dl: 25, dc: 0 },
   { id: "t1_pcost", t: 1, n: "Pickaxe Cost", ic: "pk", b: -3, u: " Bar", m: 5, dl: 5, dc: 0 },
@@ -51,7 +52,13 @@ var ART_DEFS = [
   { id: "t4_vein", t: 4, n: "Vein Spawn Rate", ic: "or", b: 1, u: "%", m: 10, dl: 0, dc: 0 }
 ];
 
-// 100% ZWERYFIKOWANE DRZEWKO Z TWOICH SCREENÓW I WIKI.GG (v2.2.66)
+function defPre() {
+  var it = {};
+  ART_DEFS.forEach(function(a) { it[a.id] = { lvl: a.dl, max: a.m, cost: a.dc }; });
+  return { pp: "", pend: "", summon: { "1": 0, "2": 0, "3": 600000, "4": 0 }, items: it };
+}
+
+// Drzewko Umiejętności
 var SKILL_NODES = [
   { id: 0, n: "Lucky Strikes", c: 1, x: 50, y: 40, p: [], ic: "cr", d: "Pickaxe Crit Chance +5%, Crit Damage +15%" },
   { id: 1, n: "Bigger Blasts", c: 1, x: 26, y: 110, p: [0], ic: "bm", d: "Bomb Damage +25%" },
@@ -66,55 +73,39 @@ var SKILL_NODES = [
   { id: 10, n: "Gems & Chests", c: 2, x: 86, y: 320, p: [8], ic: "gt", d: "Freebie Pack Gives +1 Gem, +1% na Relic Chest" },
   { id: 11, n: "Super Damage", c: 4, x: 14, y: 390, p: [9], ic: "pk", d: "Pickaxe Damage +40%, Crit Dmg +20%, Radius +15%" },
   { id: 13, n: "Hefty Hammers", c: 3, x: 38, y: 390, p: [9], ic: "pk", d: "Triple Craft Chance +5%, 10x Craft Chance +1%" },
-  { id: 14, n: "Relic Rampage", c: 4, x: 62, y: 390, p: [10], ic: "gt", d: "+0.1% Pickaxe Damage za każdy otwarty Relic Chest" },
+  { id: 14, n: "Relic Rampage", c: 3, x: 62, y: 390, p: [10], ic: "gt", d: "+0.1% Pickaxe Damage za każdy otwarty Relic Chest" },
   { id: 12, n: "Just Wait Faster", c: 4, x: 86, y: 390, p: [10], ic: "wt", d: "Freebie Pack Timer -60s" },
   { id: 15, n: "Chronokeeper", c: 5, x: 38, y: 465, p: [13], ic: "wt", d: "2x Offline Itemy i Relikty, Freebie Cap +1, Bomb Cap +10" },
   { id: 16, n: "Gem Bomb", c: 5, x: 62, y: 465, p: [14], ic: "gm", d: "Odblokowuje Gem Bomb (obrażenia od gemów, 3% na drop gemów)" },
-  { id: 17, n: "Mech. Evolution", c: 7, x: 14, y: 465, p: [13], ic: "dr", d: "Drone Suit Upgrade Cap +3 (wymaga 7 SP)" },
-  { id: 18, n: "Treasure Hunter", c: 7, x: 86, y: 465, p: [14], ic: "gt", d: "Freebie Relic Chest Chance +1% (+1% na 250 skrzynek)" },
-  { id: 19, n: "Demolition Exp.", c: 5, x: 38, y: 540, p: [15], ic: "bm", d: "+0.5% Bomb Crit Dmg/Crit, Bomb Super Crit +20%, Free +3%" },
+  { id: 17, n: "Mech. Evolution", c: 7, x: 14, y: 465, p: [13], ic: "dr", d: "Drone Suit Upgrade Cap +3" },
+  { id: 18, n: "Treasure Hunter", c: 7, x: 86, y: 465, p: [14], ic: "gt", d: "Freebie Relic Chest Chance +1%" },
+  { id: 19, n: "Demolition Exp.", c: 5, x: 38, y: 540, p: [15], ic: "bm", d: "Bomb Crit Dmg/Crit, Super Crit +20%" },
   { id: 20, n: "Wait My Super Crits Can Crit?", c: 5, x: 62, y: 540, p: [16], ic: "cr", d: "Pickaxe Ultra Crit Chance +20%" },
   { id: 21, n: "Auto-Bomber", c: 10, x: 38, y: 615, p: [19], ic: "bt", d: "Automatycznie odpala wybraną bombę co 1.25s (działa offline)" },
   { id: 22, n: "Perfect Gold", c: 10, x: 62, y: 615, p: [20], ic: "st", d: "Golden Floor Ore Multiplier +2x" },
-  { id: 23, n: "Flamboyant Bombs", c: 12, x: 26, y: 690, p: [21], ic: "bm", d: "Bomb Damage +150%, Ultra Crit +10%, Bomb Cap +5" },
-  { id: 24, n: "More Ore More Problems", c: 12, x: 74, y: 690, p: [22], ic: "or", d: "Ores Per Screen +2, Bar Craft Costs -10%" },
-  { id: 25, n: "Free? Great Price!", c: 12, x: 16, y: 765, p: [23], ic: "gt", d: "Freebie Timer -60s, Relic Chance +2%, 5% instant refresh" },
-  { id: 26, n: "Wait My Ultra Crits Can Crit?", c: 12, x: 84, y: 765, p: [24], ic: "cr", d: "Pickaxe Damage +200%, Omega Crit Chance +10%" },
-  { id: 27, n: "Do Upgrades Ever End?", c: 15, x: 16, y: 840, p: [25], ic: "pk", d: "Podnosi limity ulepszeń i skalowanie" },
-  { id: 30, n: "Stonks", c: 22, x: 50, y: 840, p: [24], ic: "gm", d: "Szansa na Stonks z Freebie Packa (mnóstwo Gemów!) [OB 17+]" },
-  { id: 28, n: "Optical Phenom.", c: 18, x: 84, y: 840, p: [26], ic: "vn", d: "All Pets level up chance +15%, Golden/Rainbow boost" },
-  { id: 29, n: "Tried Luckier?", c: 15, x: 16, y: 915, p: [27], ic: "cr", d: "Dodatkowy rzut na rzadkie dropy i krytyki" },
-  { id: 31, n: "Gasoline Guzzler", c: 10, x: 38, y: 915, p: [29], ic: "dr", d: "Moc i oszczędność paliwa dronów (OB 18+)" },
-  { id: 33, n: "Got More Veins?", c: 20, x: 62, y: 915, p: [28], ic: "vn", d: "Zwiększa pojawianie się żył Veins (OB 19+)" },
-  { id: 32, n: "I Have Wares", c: 25, x: 84, y: 915, p: [30], ic: "gt", d: "Bonusy itemów ze sklepu i Golden Floor" },
+  { id: 23, n: "Flamboyant Bombs", c: 12, x: 26, y: 690, p: [21], ic: "bm", d: "Bomb Damage +150%" },
+  { id: 24, n: "More Ore More Problems", c: 12, x: 74, y: 690, p: [16, 20], ic: "or", d: "Ores Per Screen +2, Bar Craft Costs -10%" },
+  { id: 25, n: "Free? Great Price!", c: 12, x: 16, y: 765, p: [23], ic: "gt", d: "Freebie Timer -60s" },
+  { id: 26, n: "Wait My Ultra Crits Can Crit?", c: 12, x: 84, y: 765, p: [24], ic: "cr", d: "Pickaxe Damage +200%" },
+  { id: 27, n: "Do Upgrades Ever End?", c: 15, x: 16, y: 840, p: [25], ic: "pk", d: "Podnosi limity ulepszeń" },
+  { id: 30, n: "Stonks", c: 22, x: 50, y: 840, p: [24], ic: "gm", d: "Szansa na Stonks z Freebie Packa [OB 17+]" },
+  { id: 28, n: "Optical Phenom.", c: 18, x: 84, y: 840, p: [26], ic: "vn", d: "All Pets level up chance +15%" },
+  { id: 29, n: "Tried Luckier?", c: 15, x: 16, y: 915, p: [27], ic: "cr", d: "Dodatkowy rzut na rzadkie dropy" },
+  { id: 31, n: "Gasoline Guzzler", c: 10, x: 38, y: 915, p: [29], ic: "dr", d: "Moc i oszczędność paliwa dronów" },
+  { id: 33, n: "Got More Veins?", c: 20, x: 62, y: 915, p: [28], ic: "vn", d: "Zwiększa pojawianie się żył Veins" },
+  { id: 32, n: "I Have Wares", c: 25, x: 84, y: 915, p: [30], ic: "gt", d: "Bonusy itemów ze sklepu" },
   { id: 35, n: "Asking For Bars?", c: 30, x: 38, y: 990, p: [31], ic: "br", d: "Bar Output i oszczędność sztabek" },
-  { id: 36, n: "Out Of Names", c: 30, x: 62, y: 990, p: [33], ic: "pk", d: "Mocny boost Pickaxe Damage i Bar Costs" },
-  { id: 34, n: "Saving Rainy Day", c: 25, x: 84, y: 990, p: [32], ic: "gt", d: "Bank Lootbugów +1, Freebie Cap +1" },
+  { id: 36, n: "Out Of Names", c: 30, x: 62, y: 990, p: [33], ic: "pk", d: "Mocny boost Pickaxe Damage" },
+  { id: 34, n: "Saving Rainy Day", c: 25, x: 84, y: 990, p: [32], ic: "gt", d: "Bank Lootbugów +1" },
   { id: 37, n: "Tons Of Damage", c: 30, x: 84, y: 1065, p: [34], ic: "pk", d: "Ogromny mnożnik obrażeń kilofa" },
   { id: 38, n: "Three's A Crowd", c: 40, x: 38, y: 1065, p: [35, 36], ic: "dr", d: "Odblokowuje 3. stałego drona (po OB 26)" },
-  { id: 39, n: "Polychrome Power", c: 35, x: 62, y: 1065, p: [36, 37], ic: "st", d: "Wzmacnia karty Polychrome i Statues" },
-  { id: 43, n: "Friend T1 Items", c: 20, x: 50, y: 1140, p: [38, 39], ic: "xp", d: "Wzmacnia działanie itemów Tier 1" },
+  { id: 39, n: "Polychrome Power", c: 35, x: 62, y: 1065, p: [36, 37], ic: "st", d: "Wzmacnia karty Polychrome" },
+  { id: 43, n: "Friend T1 Items", c: 20, x: 50, y: 1140, p: [38, 39], ic: "xp", d: "Wzmacnia działanie itemów T1" },
   { id: 44, n: "Pick Up Pace", c: 20, x: 74, y: 1140, p: [39], ic: "wt", d: "Przyspiesza ticki gry" },
-  { id: 42, n: "Fishing Friends", c: 20, x: 26, y: 1140, p: [38], ic: "pt", d: "Bonusy do Fishing (po OB 37)" }
+  { id: 42, n: "Fishing Friends", c: 20, x: 26, y: 1140, p: [38], ic: "pt", d: "Bonusy do Fishing" }
 ];
 
-// Ścisła kolejność priorytetów wg poradnika wiki.gg (w stronę Gem Bomb -> Stonks / Chronokeeper)
-var SKILL_ORDER = [
-  16, // #1: Gem Bomb (5 SP)
-  15, // #2: Chronokeeper (5 SP)
-  7,  // #3: Easy Progressor (3 SP)
-  20, // #4: Wait My Super Crits (5 SP)
-  19, // #5: Demolition Expert (5 SP)
-  22, // #6: Perfect Gold (10 SP)
-  21, // #7: Auto-Bomber (10 SP)
-  24, // #8: More Ore More Problems (12 SP)
-  30, // #9: Stonks (22 SP)
-  23, // #10: Flamboyant Bombs (12 SP)
-  25, // #11: Free? That's A Great Price! (12 SP)
-  17, // Mech Evolution (7 SP)
-  18, // Treasure Hunter (7 SP)
-  6, 11, 26, 27, 28, 29, 31, 33, 32, 34, 35, 36, 37, 38, 39, 43, 44, 42
-];
+var SKILL_ORDER = [16, 15, 7, 20, 19, 22, 21, 24, 30, 23, 25, 17, 18, 6, 11, 26, 27, 28, 29, 31, 33, 32, 34, 35, 36, 37, 38, 39, 43, 44, 42];
 
 var CARD_CATS = ["Ores", "Bars", "Bombs", "Drones", "Pets", "Veins", "Stars", "Misc"];
 var CARD_DEFS = (function() {
