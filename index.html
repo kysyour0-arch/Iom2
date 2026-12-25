@@ -3,1485 +3,659 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
-<title>IOM Companion v7.2</title>
+<title>IOM Companion v7.3</title>
 <link rel="manifest" href="./manifest.json"/>
 <meta name="theme-color" content="#080a10"/>
 <link rel="icon" href="./icon.svg" type="image/svg+xml"/>
 <link rel="apple-touch-icon" href="./icon-192.png"/>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet"/>
 <style>
-:root{
-  --bg:#080a10;--panel:#141926;--dark:#0c0f18;--b:#2b354f;--bhi:#44537a;
-  --acc:#3b82f6;--acc2:#1d4ed8;--em:#10b981;--em2:#047857;
-  --red:#ef4444;--red2:#b91c1c;--gold:#fbbf24;--gold2:#b45309;
-  --cyan:#22d3ee;--purp:#c084fc;--txt:#f1f5f9;--mut:#94a3b8;
-}
+:root{--bg:#080a10;--p:#141926;--d:#0c0f18;--b:#2b354f;--bh:#44537a;--ac:#3b82f6;--em:#10b981;--rd:#ef4444;--gd:#fbbf24;--cy:#22d3ee;--pu:#c084fc;--tx:#f1f5f9;--mt:#94a3b8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{
-  margin:0;padding:10px 10px 92px;font-family:"Inter",-apple-system,sans-serif;
-  background-color:var(--bg);
-  background-image:linear-gradient(rgba(34,211,238,.03) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(34,211,238,.03) 1px,transparent 1px),
-    radial-gradient(circle at 50% 0%,rgba(16,185,129,.12),transparent 52%);
-  background-size:24px 24px,24px 24px,100% 100%;
-  color:var(--txt);font-size:14px;line-height:1.45;overflow-x:hidden;
-}
-.pixel{font-family:"Silkscreen",monospace}
-.wrap{position:relative;z-index:1;max-width:560px;margin:0 auto}
-#jsErrBox{
-  display:none;background:#450a0a;border:2px solid #ef4444;color:#fecaca;
-  padding:10px;border-radius:10px;margin-bottom:10px;font-size:12px;word-break:break-word;
-}
-.hero{
-  background:linear-gradient(180deg,#161d2e,#0e1320);border:2px solid var(--bhi);
-  border-radius:14px;padding:10px 12px;margin-bottom:9px;box-shadow:0 5px 0 #05070c;
-}
-.stage{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.dslot{width:54px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.db1{animation:bob 2.4s ease-in-out infinite}
-.db2{animation:bob 2.7s ease-in-out infinite reverse}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-.dtag{font-size:9.5px;color:var(--cyan);background:#080a10;border:1px solid var(--b);border-radius:4px;padding:1px 5px;white-space:nowrap}
-.obc{display:flex;flex-direction:column;align-items:center;flex:1}
+body{margin:0;padding:10px 10px 92px;font-family:"Inter",sans-serif;background:var(--bg);background-image:linear-gradient(rgba(34,211,238,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.03) 1px,transparent 1px);background-size:24px 24px;color:var(--tx);font-size:13.5px;line-height:1.4;overflow-x:hidden}
+.px{font-family:"Silkscreen",monospace}
+.wrap{max-width:560px;margin:0 auto}
+#jsErr{display:none;background:#450a0a;border:2px solid var(--rd);color:#fecaca;padding:9px;border-radius:9px;margin-bottom:9px;font-size:12px}
+.hero{background:linear-gradient(180deg,#161d2e,#0e1320);border:2px solid var(--bh);border-radius:13px;padding:9px 11px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .obf{animation:fl 2.8s ease-in-out infinite;filter:drop-shadow(0 0 8px rgba(34,211,238,.5))}
+.db1{animation:fl 2.4s ease-in-out infinite}.db2{animation:fl 2.7s ease-in-out infinite reverse}
 @keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-.htitle{margin:3px 0 2px;font-size:13.5px;color:var(--gold);text-align:center}
-.hbadges{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin-top:3px}
-.badge{
-  display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:6px;
-  font-size:11px;font-weight:700;background:#0a0d16;border:1px solid var(--b);color:var(--txt);
-}
-.badge.red{border-color:var(--red);color:#fecaca;background:rgba(127,29,29,.45)}
-.badge.green{border-color:var(--em);color:#a7f3d0;background:rgba(6,78,59,.45)}
-.badge.gold{border-color:var(--gold);color:#fef08a;background:rgba(180,83,9,.22)}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--em);box-shadow:0 0 6px var(--em)}
-.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
-.pill{
-  background:var(--panel);border:2px solid var(--b);border-radius:9px;
-  padding:5px 4px;text-align:center;box-shadow:0 3px 0 #05070c;
-}
-.pill.flash{border-color:var(--em);box-shadow:0 0 12px rgba(16,185,129,.55)}
-.pill small{display:block;font-size:9px;color:var(--mut);text-transform:uppercase;font-weight:700}
-.pill strong{display:block;font-size:12.5px;color:var(--gold)}
-.alrt{
-  display:none;align-items:center;justify-content:space-between;gap:8px;
-  background:rgba(239,68,68,.14);border:2px solid var(--red);
-  border-radius:10px;padding:9px 11px;margin-bottom:10px;font-size:12.5px;
-}
-.alrt.show{display:flex}
-.card{
-  background:var(--panel);border:2px solid var(--b);box-shadow:0 5px 0 #06080e;
-  border-radius:12px;padding:12px;margin-bottom:11px;
-}
-.card.goal-hero{
-  background:linear-gradient(135deg,#231c0d 0%,#141926 65%,#0e221d 100%);
-  border-color:var(--gold);
-  box-shadow:0 5px 0 #06080e,0 0 16px rgba(251,191,36,.15);
-}
-.card.evb{background:linear-gradient(135deg,#13222e,#1c162b 55%,#16221e);border-color:#38bdf8}
-.card.dng{background:rgba(127,29,29,.2);border-color:var(--red)}
-.goal-main{font-size:13.5px;font-weight:700;color:#fef3c7;margin:4px 0 6px}
-.goal-reward{font-size:11.5px;color:var(--cyan);margin-bottom:7px}
-.chead{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;gap:6px;flex-wrap:wrap}
-.ctitle{display:flex;align-items:center;gap:6px;margin:0;font-size:12.5px;color:var(--cyan)}
+.htitle{margin:2px 0;font-size:13px;color:var(--gd);text-align:center}
+.bdg{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:6px;font-size:10.5px;font-weight:700;background:#0a0d16;border:1px solid var(--b);color:var(--tx)}
+.bdg.gd{border-color:var(--gd);color:#fef08a}.bdg.gr{border-color:var(--em);color:#a7f3d0}.bdg.rd{border-color:var(--rd);color:#fecaca}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:9px}
+.pill{background:var(--p);border:2px solid var(--b);border-radius:8px;padding:5px 3px;text-align:center}
+.pill.fl{border-color:var(--em);box-shadow:0 0 10px rgba(16,185,129,.5)}
+.pill small{display:block;font-size:9px;color:var(--mt);text-transform:uppercase;font-weight:700}
+.pill strong{display:block;font-size:12px;color:var(--gd)}
+.card{background:var(--p);border:2px solid var(--b);border-radius:11px;padding:11px;margin-bottom:10px;box-shadow:0 4px 0 #05070c}
+.card.gh{background:linear-gradient(135deg,#231c0d,#141926 65%,#0e221d);border-color:var(--gd)}
+.card.t1{border-color:#92400e;background:linear-gradient(180deg,#1d1613,#12151f)}
+.card.t2{border-color:#be123c;background:linear-gradient(180deg,#20131b,#12151f)}
+.card.t3{border-color:#059669;background:linear-gradient(180deg,#10201b,#12151f)}
+.card.t4{border-color:#0284c7;background:linear-gradient(180deg,#0f1c29,#12151f)}
+.card.ev{background:linear-gradient(135deg,#13222e,#1c162b);border-color:#38bdf8}
+.card.dn{background:rgba(127,29,29,.22);border-color:var(--rd)}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.ct{margin:0;font-size:12px;color:var(--cy)}
 .tab{display:none}.tab.active{display:block}
-label{display:block;font-size:12px;color:var(--mut);margin:5px 0 3px;font-weight:600}
-input[type=text],input[type=number],input[type=password],select,textarea{
-  width:100%;background:var(--dark);color:var(--txt);
-  border:2px solid var(--b);border-radius:8px;padding:9px 10px;
-  font-size:13.5px;margin-bottom:7px;outline:none;
-}
-textarea{min-height:70px;font-family:monospace;font-size:12px}
-.row{display:flex;gap:7px;flex-wrap:wrap}.row>*{flex:1;min-width:90px}
-button{
-  width:100%;display:inline-flex;align-items:center;justify-content:center;gap:5px;
-  padding:10px;border:2px solid rgba(255,255,255,.12);border-radius:9px;
-  font-size:12.5px;font-weight:700;cursor:pointer;color:#fff;
-  background:var(--acc);box-shadow:0 3px 0 var(--acc2);margin-bottom:7px;
-}
-button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--acc2)}
+label{display:block;font-size:11.5px;color:var(--mt);margin:4px 0 2px;font-weight:600}
+input[type=text],input[type=number],input[type=password],select,textarea{width:100%;background:var(--d);color:var(--tx);border:2px solid var(--b);border-radius:8px;padding:8px 9px;font-size:13px;margin-bottom:6px;outline:none}
+textarea{min-height:64px;font-family:monospace;font-size:11.5px}
+.row{display:flex;gap:6px;flex-wrap:wrap}.row>*{flex:1;min-width:80px}
+button{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:9px;border:2px solid rgba(255,255,255,.12);border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;color:#fff;background:var(--ac);box-shadow:0 3px 0 #1d4ed8;margin-bottom:6px}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #1d4ed8}
 button.sec{background:#263047;box-shadow:0 3px 0 #151b29}
-button.grn{background:linear-gradient(180deg,#10b981,#059669);box-shadow:0 3px 0 var(--em2);font-size:13.5px;padding:12px}
-button.win{background:linear-gradient(180deg,#0ea5e9,#0284c7);box-shadow:0 3px 0 #0369a1;font-size:13.5px;padding:12px}
-button.gld{background:linear-gradient(180deg,#f59e0b,#d97706);box-shadow:0 3px 0 var(--gold2);color:#0b0d14}
-button.red{background:var(--red);box-shadow:0 3px 0 var(--red2)}
+button.grn{background:#059669;box-shadow:0 3px 0 #047857}
+button.gld{background:#d97706;box-shadow:0 3px 0 #92400e;color:#080a10}
+button.rd{background:var(--rd);box-shadow:0 3px 0 #991b1b}
+button.win{background:#0284c7;box-shadow:0 3px 0 #075985}
+button.cmp{width:auto;padding:4px 8px;font-size:11px;margin:0}
 button:disabled{opacity:.5}
-button.cmp{width:auto;padding:5px 9px;font-size:11.5px;margin:0}
-.chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
-.chip{
-  width:100%;padding:8px;font-size:11.5px;font-weight:600;
-  background:#1f273b;border:1.5px solid var(--bhi);box-shadow:0 2px 0 #101522;
-  margin:0;justify-content:flex-start;text-align:left;
-}
+.chips,.sgrid,.petgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.chip{width:100%;padding:8px;font-size:11.5px;background:#1f273b;border:1.5px solid var(--bh);box-shadow:0 2px 0 #101522;margin:0;justify-content:flex-start;text-align:left}
 .hid{display:none}
-.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
-.pgrid:empty{display:none}
-.tbox{position:relative;border:2px solid var(--bhi);border-radius:8px;overflow:hidden;aspect-ratio:9/14}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}.pgrid:empty{display:none}
+.tbox{position:relative;border:2px solid var(--bh);border-radius:7px;overflow:hidden;aspect-ratio:9/14}
 .tbox img{width:100%;height:100%;object-fit:cover;display:block}
-.tdel{
-  position:absolute;top:3px;right:3px;width:23px;height:23px;padding:0;margin:0;
-  border-radius:50%;background:rgba(185,28,28,.92);border:1.5px solid #fff;box-shadow:none;
-}
-.sgrid,.petgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.stile{
-  display:flex;align-items:center;gap:7px;background:var(--dark);
-  border:1.5px solid var(--b);border-radius:8px;padding:7px 8px;
-}
-.sico{font-size:17px;width:24px;text-align:center;flex-shrink:0}
-.sinfo span{display:block;font-size:9.5px;color:var(--mut);text-transform:uppercase;font-weight:700}
-.sinfo strong{font-size:12.5px}
-.delta{font-size:10.5px;color:#34d399;font-weight:700;margin-left:3px}
-.delta.neg{color:#f87171}
-.pcard{background:var(--dark);border:2px solid var(--b);border-radius:9px;padding:8px}
-.pcard.unl{border-color:var(--em2)}
-.pcard.lck{opacity:.55}
-.ptop{display:flex;align-items:center;gap:7px;margin-bottom:4px}
-.pname{font-weight:700;font-size:12.5px;color:var(--gold)}
-.plvl{font-size:10.5px;color:var(--cyan);font-weight:700}
-.pdesc{font-size:10.5px;color:var(--mut)}
-.pbar{height:5px;background:#1e293b;border-radius:3px;margin-top:5px;overflow:hidden}
-.pbar>div{height:100%;background:linear-gradient(90deg,var(--em),var(--cyan))}
-.chk-item{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  background:var(--dark);border:1.5px solid var(--b);border-radius:8px;
-  padding:7px 9px;margin-bottom:5px;font-size:12.5px;
-}
-.chk-item.done{border-color:var(--em2);background:rgba(16,185,129,.08)}
-.chk-left{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
-.chk-left input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--em);flex-shrink:0}
-.chk-lvl{width:58px!important;margin:0!important;padding:4px 6px!important;font-size:12px!important;text-align:center}
-.hist-item{
-  background:var(--dark);border:1.5px solid var(--b);border-radius:8px;
-  padding:7px 9px;margin-bottom:6px;font-size:12px;
-}
-.hist-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:3px;color:var(--gold);font-weight:700}
-.hist-body{color:var(--mut);max-height:48px;overflow:hidden}
-.evlist{list-style:none;padding:0;margin:0}
-.evlist li{background:var(--dark);border:1.5px solid var(--b);border-radius:8px;padding:7px 9px;margin-bottom:5px;font-size:12.5px}
-.evlist strong{color:var(--gold)}
-.lwrap{display:none;background:var(--dark);border:2px solid var(--cyan);border-radius:9px;padding:10px;margin-top:6px}
-.lwrap.act{display:block}
-.ptrack{height:7px;background:#1e293b;border-radius:4px;overflow:hidden;margin-top:7px}
-.pbar2{width:42%;height:100%;background:linear-gradient(90deg,var(--cyan),var(--em),var(--gold));animation:ms 1.05s ease-in-out infinite}
+.tdel{position:absolute;top:2px;right:2px;width:22px;height:22px;padding:0;margin:0;border-radius:50%;background:rgba(185,28,28,.95);border:1px solid #fff;box-shadow:none}
+.stile{display:flex;align-items:center;gap:6px;background:var(--d);border:1.5px solid var(--b);border-radius:8px;padding:6px 7px}
+.si span{display:block;font-size:9px;color:var(--mt);text-transform:uppercase;font-weight:700}
+.si strong{font-size:12px}.dlt{font-size:10px;color:#34d399;margin-left:3px}.dlt.n{color:#f87171}
+.pc{background:var(--d);border:2px solid var(--b);border-radius:8px;padding:7px}.pc.u{border-color:#047857}.pc.l{opacity:.55}
+.pb{height:5px;background:#1e293b;border-radius:3px;margin-top:4px;overflow:hidden}.pb>div{height:100%;background:linear-gradient(90deg,var(--em),var(--cy))}
+.arow{display:flex;align-items:center;gap:7px;background:var(--d);border:1.5px solid var(--b);border-radius:8px;padding:6px 7px;margin-bottom:5px}
+.arow.mx{border-color:var(--em);background:rgba(16,185,129,.08)}.arow.lk{opacity:.5}
+.aico{width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#182032;border:1px solid var(--b);border-radius:6px}
+.amid{flex:1;min-width:0}
+.aname{font-size:12px;font-weight:700;display:flex;justify-content:space-between;gap:4px}
+.abon{font-size:10.5px;color:var(--cy)}
+.ainp{display:flex;gap:4px;margin-top:4px;align-items:center}
+.ainp input{margin:0;padding:3px 5px;font-size:11px;text-align:center}
+.ainp input.lv{width:46px}.ainp input.mx{width:46px}.ainp input.co{flex:1;min-width:58px}
+.chk{display:flex;align-items:center;justify-content:space-between;gap:7px;background:var(--d);border:1.5px solid var(--b);border-radius:8px;padding:6px 8px;margin-bottom:5px;font-size:12px}
+.chk.dn{border-color:#047857;background:rgba(16,185,129,.08)}
+.cl{display:flex;align-items:center;gap:7px;flex:1;min-width:0}
+.cl input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--em);flex-shrink:0}
+.clv{width:54px!important;margin:0!important;padding:3px 5px!important;font-size:11.5px!important;text-align:center}
+.lw{display:none;background:var(--d);border:2px solid var(--cy);border-radius:8px;padding:9px;margin-top:5px}.lw.act{display:block}
+.pt{height:7px;background:#1e293b;border-radius:4px;overflow:hidden;margin-top:6px}
+.pb2{width:42%;height:100%;background:linear-gradient(90deg,var(--cy),var(--em),var(--gd));animation:ms 1s infinite}
 @keyframes ms{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
-.out{background:var(--dark);border:1.5px solid var(--b);border-radius:9px;padding:12px;min-height:86px;word-wrap:break-word}
-.out h3{color:var(--gold);margin:10px 0 5px;font-size:13.5px;border-left:3px solid var(--gold);padding-left:7px}
-.out h3:first-child{margin-top:0}
-.out ul{padding-left:18px;margin:4px 0 8px}
-.out li{margin-bottom:4px}
-.out code{background:#1e2536;color:var(--cyan);padding:1px 5px;border-radius:4px;font-size:12px}
-.srcs{margin-top:10px;padding-top:8px;border-top:1px dashed var(--bhi);font-size:11px;color:var(--mut)}
-.crow{display:flex;align-items:center;gap:8px;background:var(--dark);border:1.5px solid var(--b);border-radius:8px;padding:7px 9px;margin:5px 0;font-size:12.5px}
-.crow input{width:17px;height:17px;margin:0;accent-color:var(--em)}
-.st{font-size:12px;color:var(--mut);margin-top:4px}
-.wrn{color:var(--gold);font-size:12px;margin:4px 0 6px}
-.oktxt{color:#34d399;font-size:12px;margin:4px 0}
-.bnav{
-  position:fixed;left:0;right:0;bottom:0;z-index:900;
-  background:rgba(14,18,29,.97);border-top:2px solid var(--bhi);
-  display:grid;grid-template-columns:repeat(5,1fr);
-  padding:6px 4px max(8px,env(safe-area-inset-bottom));gap:3px;
-}
-.nbtn{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  padding:7px 2px;background:transparent;border:1.5px solid transparent;
-  border-radius:8px;box-shadow:none;margin:0;font-size:10px;font-weight:700;color:var(--mut);
-}
-.nbtn.active{background:#1d263b;border-color:var(--cyan);color:var(--cyan)}
-.nbtn.evt.active{background:#132a33;border-color:#38bdf8;color:#7dd3fc}
-.mbd{position:fixed;inset:0;background:rgba(5,7,12,.85);display:none;align-items:center;justify-content:center;padding:14px;z-index:999}
-.mbd.open{display:flex}
-.mdl{width:100%;max-width:460px;background:var(--panel);border:2px solid var(--cyan);border-radius:12px;padding:13px}
-.toast{
-  position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(140px);
-  background:#1e293b;color:#fff;border:2px solid var(--em);
-  padding:7px 15px;border-radius:20px;font-size:12.5px;font-weight:700;
-  transition:transform .22s,opacity .22s;opacity:0;pointer-events:none;
-  z-index:1100;white-space:nowrap;
-}
+.out{background:var(--d);border:1.5px solid var(--b);border-radius:8px;padding:11px;min-height:80px;word-wrap:break-word}
+.out h3{color:var(--gd);margin:9px 0 4px;font-size:13px;border-left:3px solid var(--gd);padding-left:6px}.out ul{padding-left:17px;margin:4px 0}
+.out code{background:#1e2536;color:var(--cy);padding:1px 4px;border-radius:4px;font-size:11.5px}
+.srcs{margin-top:9px;padding-top:7px;border-top:1px dashed var(--bh);font-size:11px;color:var(--mt)}
+.crow{display:flex;align-items:center;gap:8px;background:var(--d);border:1.5px solid var(--b);border-radius:8px;padding:6px 9px;margin:4px 0;font-size:12px}
+.crow input{width:16px;height:16px;margin:0;accent-color:var(--em)}
+.st{font-size:11.5px;color:var(--mt);margin-top:3px}.wr{color:var(--gd);font-size:11.5px;margin:3px 0}.ok{color:#34d399;font-size:11.5px;margin:3px 0}
+.hi{background:var(--d);border:1.5px solid var(--b);border-radius:8px;padding:6px 8px;margin-bottom:5px;font-size:11.5px}
+.hh{display:flex;justify-content:space-between;align-items:center;gap:5px;color:var(--gd);font-weight:700}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:900;background:rgba(14,18,29,.97);border-top:2px solid var(--bh);display:grid;grid-template-columns:repeat(6,1fr);padding:5px 3px max(8px,env(safe-area-inset-bottom));gap:2px}
+.nb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 1px;background:transparent;border:1.5px solid transparent;border-radius:7px;box-shadow:none;margin:0;font-size:9px;font-weight:700;color:var(--mt)}
+.nb.active{background:#1d263b;border-color:var(--cy);color:var(--cy)}.nb.ev.active{border-color:#38bdf8;color:#7dd3fc}
+.mbd{position:fixed;inset:0;background:rgba(5,7,12,.85);display:none;align-items:center;justify-content:center;padding:12px;z-index:999}.mbd.open{display:flex}
+.mdl{width:100%;max-width:460px;background:var(--p);border:2px solid var(--cy);border-radius:11px;padding:12px}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(140px);background:#1e293b;color:#fff;border:2px solid var(--em);padding:7px 14px;border-radius:20px;font-size:12px;font-weight:700;transition:transform .22s,opacity .22s;opacity:0;pointer-events:none;z-index:1100;white-space:nowrap}
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
 .spin{animation:sp 8s linear infinite}@keyframes sp{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div id="jsErrBox"></div>
+  <div id="jsErr"></div>
 
   <div class="hero">
-    <div class="stage">
-      <div class="dslot">
-        <svg class="db1" width="36" height="32" viewBox="0 0 16 14" shape-rendering="crispEdges">
-          <rect x="2" y="2" width="4" height="2" fill="#94a3b8"/>
-          <rect x="10" y="2" width="4" height="2" fill="#94a3b8"/>
-          <rect x="4" y="4" width="8" height="6" fill="#10b981"/>
-          <rect x="5" y="5" width="2" height="2" fill="#fef08a"/>
-          <rect x="9" y="5" width="2" height="2" fill="#fef08a"/>
-        </svg>
-        <span class="dtag" id="hdrDrone1">Dron 1</span>
-      </div>
-      <div class="obc">
-        <svg class="obf" width="40" height="42" viewBox="0 0 16 18" shape-rendering="crispEdges">
-          <rect x="7" y="0" width="2" height="2" fill="#67e8f9"/>
-          <rect x="6" y="2" width="4" height="3" fill="#06b6d4"/>
-          <rect x="5" y="5" width="6" height="9" fill="#1e293b"/>
-          <rect x="7" y="6" width="2" height="2" fill="#22d3ee"/>
-          <rect x="7" y="9" width="2" height="2" fill="#10b981"/>
-          <rect x="3" y="14" width="10" height="2" fill="#475569"/>
-        </svg>
-        <h1 class="htitle pixel">OBELISK COMPANION v7.2</h1>
-        <div class="hbadges">
-          <span class="badge"><span class="dot"></span> <span id="hdrModel">gemini-4-hydrogen</span></span>
-          <span class="badge" id="hdrWeb">🌐 Web ON</span>
-        </div>
-      </div>
-      <div class="dslot">
-        <svg class="db2" width="36" height="32" viewBox="0 0 16 14" shape-rendering="crispEdges">
-          <rect x="2" y="2" width="4" height="2" fill="#94a3b8"/>
-          <rect x="10" y="2" width="4" height="2" fill="#94a3b8"/>
-          <rect x="4" y="4" width="8" height="6" fill="#f59e0b"/>
-          <rect x="5" y="5" width="6" height="3" fill="#fef08a"/>
-          <rect x="7" y="6" width="2" height="2" fill="#ef4444"/>
-        </svg>
-        <span class="dtag" id="hdrDrone2">Dron 2</span>
+    <svg class="db1" width="32" height="28" viewBox="0 0 16 14" shape-rendering="crispEdges"><rect x="2" y="2" width="4" height="2" fill="#94a3b8"/><rect x="10" y="2" width="4" height="2" fill="#94a3b8"/><rect x="4" y="4" width="8" height="6" fill="#10b981"/><rect x="5" y="5" width="2" height="2" fill="#fef08a"/><rect x="9" y="5" width="2" height="2" fill="#fef08a"/></svg>
+    <div style="flex:1;text-align:center">
+      <div class="htitle px">OBELISK COMPANION v7.3</div>
+      <div style="display:flex;justify-content:center;gap:4px;flex-wrap:wrap">
+        <span class="bdg"><span class="dot"></span><span id="hdrModel">gemini-4-hydrogen</span></span>
+        <span class="bdg" id="hdrWeb">🌐 Web</span>
       </div>
     </div>
+    <svg class="db2" width="32" height="28" viewBox="0 0 16 14" shape-rendering="crispEdges"><rect x="2" y="2" width="4" height="2" fill="#94a3b8"/><rect x="10" y="2" width="4" height="2" fill="#94a3b8"/><rect x="4" y="4" width="8" height="6" fill="#f59e0b"/><rect x="5" y="5" width="6" height="3" fill="#fef08a"/><rect x="7" y="6" width="2" height="2" fill="#ef4444"/></svg>
   </div>
 
   <div class="hud">
-    <div class="pill" id="pillOb"><small>Obelisk</small><strong id="hudOb">-</strong></div>
-    <div class="pill" id="pillCap"><small>Lvl Cap</small><strong id="hudCap">-</strong></div>
-    <div class="pill" id="pillFloor"><small>Piętro</small><strong id="hudFloor">-</strong></div>
-    <div class="pill" id="pillEvent"><small>Event</small><strong id="hudEvent">-</strong></div>
+    <div class="pill" id="pOb"><small>Obelisk</small><strong id="hOb">-</strong></div>
+    <div class="pill" id="pCap"><small>Cap</small><strong id="hCap">-</strong></div>
+    <div class="pill" id="pFl"><small>Piętro</small><strong id="hFl">-</strong></div>
+    <div class="pill" id="pEv"><small>Event</small><strong id="hEv">-</strong></div>
   </div>
 
-  <div class="alrt" id="keyAlert">
-    <span>⚠️ Wklej klucz <strong>Gemini API</strong> w zakładce Opcje.</span>
-    <button class="gld cmp" type="button" id="btnGoSettings">Opcje</button>
+  <div class="card gh" id="keyAl" style="display:none;border-color:var(--rd)">
+    <div class="ch" style="margin:0"><span>⚠️ Wklej klucz <b>Gemini API</b> w Opcjach.</span><button class="gld cmp" id="bGoSet" type="button">Opcje</button></div>
   </div>
 
   <!-- TAB 1: PLAN -->
-  <div class="tab active" id="tab-ask">
-    <!-- Skrót aktualnego celu runu -->
-    <div class="card goal-hero">
-      <div class="chead">
-        <h2 class="ctitle pixel" style="color:var(--gold)">🎯 CEL NA TEN RUN</h2>
-        <span class="badge gold" id="miniGoalBadge">OB ?</span>
-      </div>
-      <div class="goal-main" id="miniGoalTitle">Wklej JSON z gry, aby wygenerować cel na ten run.</div>
-      <div class="goal-reward" id="miniGoalSub"></div>
-      <button class="gld" id="btnOpenGoalTab" type="button" style="margin-bottom:0;padding:8px">Szczegóły celu i kroki →</button>
+  <div class="tab active" id="t-ask">
+    <div class="card gh">
+      <div class="ch"><h2 class="ct px" style="color:var(--gd)">🎯 CEL NA TEN RUN</h2><span class="bdg gd" id="mGB">OB ?</span></div>
+      <div style="font-weight:700;color:#fef3c7;margin-bottom:3px" id="mGT">Wklej JSON z gry, aby ustawić cel runu.</div>
+      <div style="font-size:11px;color:var(--cy);margin-bottom:6px" id="mGS"></div>
+      <button class="gld cmp" id="bOpenG" type="button">Szczegóły celu →</button>
     </div>
 
     <div class="card">
-      <div class="chead"><h2 class="ctitle pixel">📦 DANE Z GRY (JSON)</h2><span class="badge" id="jsonBadge">Brak JSON</span></div>
+      <div class="ch"><h2 class="ct px">📦 DANE Z GRY (JSON)</h2><span class="bdg" id="jBdg">Brak JSON</span></div>
       <div class="row">
-        <button class="sec" id="btnPaste" type="button">📋 Wklej</button>
-        <button class="sec" id="btnParse" type="button">🔍 Przelicz</button>
-        <button class="sec" id="btnClearJson" type="button">🧹 Wyczyść</button>
+        <button class="sec" id="bPaste" type="button">📋 Wklej</button>
+        <button class="sec" id="bParse" type="button">🔍 Przelicz</button>
+        <button class="sec" id="bClrJ" type="button">🧹 Wyczyść</button>
       </div>
-      <textarea id="rawJson" placeholder="Wklej JSON z Export w Stats (zastąpi stary i zaktualizuje cel runu)..."></textarea>
-      <label for="walletInput">Portfel / Ceny (brak w JSON-ie)</label>
-      <input type="text" id="walletInput" placeholder="np. Gemy: 1108, PP: 420k (+950k), SP: 2"/>
+      <textarea id="rawJson" placeholder="Wklej JSON z Export w Stats..."></textarea>
+      <label>Portfel / Ceny (PP, Gemy, SP)</label>
+      <input type="text" id="walIn" placeholder="np. PP: 1.2m (+500k), Gemy: 900, SP: 3"/>
       <div class="row">
-        <button class="sec" id="btnPickMainImgs" type="button">🖼️ Dodaj zdjęcia (<span id="mainImgCount">0</span>/6)</button>
-        <button class="sec" id="btnClearImg" type="button" style="display:none">✖ Usuń</button>
+        <button class="sec" id="bPkM" type="button">🖼️ Zdjęcia (<span id="cM">0</span>/6)</button>
+        <button class="sec" id="bClM" type="button" style="display:none">✖ Usuń</button>
       </div>
-      <input type="file" id="screenshotInput" class="hid" accept="image/*" multiple/>
-      <div id="previewGrid" class="pgrid"></div>
+      <input type="file" id="inM" class="hid" accept="image/*" multiple/>
+      <div id="grM" class="pgrid"></div>
     </div>
 
     <div class="card">
-      <div class="chead"><h2 class="ctitle pixel">⛏️ TWÓJ RUCH</h2></div>
+      <div class="ch"><h2 class="ct px">⛏️ TWÓJ RUCH</h2></div>
       <div class="chips">
-        <button class="chip" type="button" data-q="Pokonałem kolejny obelisk. Co robić dalej krok po kroku?">🏆 Pokonałem obelisk</button>
-        <button class="chip" type="button" data-q="Zrobiłem Prestige. Jak optymalnie rozdać PP, DP i Gemy?">⭐ Rozdanie PP</button>
-        <button class="chip" type="button" data-q="Utknąłem przed obeliskiem. Jak przebić pancerz?">🧱 Ściana na OB</button>
-        <button class="chip" type="button" data-q="Co ulepszyć w Petach, Dronach, Workshopie i Drzewku?">🐾 Pety / Workshop</button>
+        <button class="chip" data-q="Pokonałem kolejny obelisk. Co robić dalej krok po kroku?" type="button">🏆 Nowy obelisk</button>
+        <button class="chip" data-q="Zrobiłem Prestige. Jak optymalnie rozdać PP według mojej zakładki Prestige?" type="button">⭐ Rozdanie PP</button>
+        <button class="chip" data-q="Utknąłem przed obeliskiem. Jak przebić pancerz?" type="button">🧱 Ściana na OB</button>
+        <button class="chip" data-q="Co ulepszyć w Petach, Workshopie i Drzewku?" type="button">🐾 Pety / Workshop</button>
       </div>
-      <textarea id="userPrompt" style="min-height:58px;font-family:inherit;font-size:14px" placeholder="Wpisz pytanie lub kliknij skrót..."></textarea>
-      <button class="grn pixel" id="btnAsk" type="button">⛏️ ANALIZUJ I KOP PLAN</button>
-      <div class="lwrap" id="loaderWrap"><div id="loaderText" style="color:var(--cyan);font-size:12.5px;font-weight:700">Kopie...</div><div class="ptrack"><div class="pbar2"></div></div></div>
-      <div id="statusText" class="st"></div>
+      <textarea id="uPr" style="min-height:52px;font-family:inherit" placeholder="Wpisz pytanie lub kliknij skrót..."></textarea>
+      <button class="grn px" id="bAsk" type="button">⛏️ ANALIZUJ I KOP PLAN</button>
+      <div class="lw" id="lM"><div id="ltM" class="st" style="color:var(--cy);font-weight:700">Kopie...</div><div class="pt"><div class="pb2"></div></div></div>
+      <div id="stM" class="st"></div>
     </div>
 
     <div class="card">
-      <div class="chead">
-        <h2 class="ctitle pixel">💎 PLAN OD ASYSTENTA</h2>
-        <button class="sec cmp" id="btnCopyPlan" type="button">📋 Kopiuj plan</button>
-      </div>
-      <div id="output" class="out">Wklej JSON lub zadaj pytanie powyżej.</div>
+      <div class="ch"><h2 class="ct px">💎 PLAN</h2><button class="sec cmp" id="bCpM" type="button">📋 Kopiuj</button></div>
+      <div id="outM" class="out">Wklej JSON lub zadaj pytanie powyżej.</div>
     </div>
   </div>
 
-  <!-- TAB 2: PROFIL + KALKULATORY -->
-  <div class="tab" id="tab-profile">
+  <!-- TAB 2: PROFIL -->
+  <div class="tab" id="t-prof">
     <div class="card">
-      <div class="chead"><h2 class="ctitle pixel">⚔️ KALKULATOR OBELISKU</h2><span class="badge gold" id="calcObBadge">OB ?</span></div>
-      <div class="sgrid" id="gridObCalc"></div>
-      <label for="calcHpInput">Opcjonalnie: wpisz HP następnego obelisku (np. 120b), policzy liczbę walk</label>
-      <input type="text" id="calcHpInput" placeholder="np. 65b, 400b, 1.2t"/>
-      <div id="calcFightsResult" class="st"></div>
+      <div class="ch"><h2 class="ct px">⚔️ KALKULATOR OBELISKU</h2><span class="bdg gd" id="cOB">OB ?</span></div>
+      <div class="sgrid" id="gObC"></div>
+      <input type="text" id="hpIn" placeholder="HP następnego OB (np. 65b, 400b, 1.2t)"/>
+      <div id="cFRes" class="st"></div>
     </div>
-
     <div class="card">
-      <div class="chead"><h2 class="ctitle pixel">🍒 KALKULATOR CHERRY → BATTERY</h2></div>
+      <div class="ch"><h2 class="ct px">🍒 CHERRY → BATTERY</h2></div>
+      <div class="row"><div><label>Strzały Cherry</label><input type="number" id="chN" value="100"/></div><div><label>3x (%)</label><input type="number" id="ch3" value="50"/></div></div>
+      <div id="chRes" class="ok"></div>
+    </div>
+    <div class="card"><div class="ch"><h2 class="ct px">⛏️ KILOF</h2><span class="bdg" id="pVer">v?</span></div><div class="sgrid" id="gPk"></div><div id="dSum" class="st"></div></div>
+    <div class="card"><div class="ch"><h2 class="ct px">💣 BOMBY</h2></div><div class="sgrid" id="gBm"></div></div>
+    <div class="card"><div class="ch"><h2 class="ct px">🐾 PETY</h2><span class="bdg" id="ptTot">0 lvl</span></div><div class="petgrid" id="gPt"></div></div>
+    <div class="card"><div class="ch"><h2 class="ct px">🤖 DRONY &amp; BONUSY</h2></div><div class="sgrid" id="gBn"></div></div>
+    <div class="card hid" id="cDyn"><div class="ch"><h2 class="ct px">🌍 NOWE SYSTEMY</h2></div><div class="sgrid" id="gDyn"></div></div>
+  </div>
+
+  <!-- TAB 3: PRESTIŻ (ALL 25 ARTIFACTS + AI SCREEN SCANNER) -->
+  <div class="tab" id="t-pre">
+    <div class="card gh">
+      <div class="ch"><h2 class="ct px" style="color:var(--gd)">⭐ PRESTIGE &amp; SKANER</h2><span class="bdg gd" id="prTot">0/25</span></div>
       <div class="row">
-        <div><label for="cherryCount">Liczba strzałów Cherry Bomb</label><input type="number" id="cherryCount" min="0" value="100"/></div>
-        <div><label for="cherry3x">Szansa 3x (%)</label><input type="number" id="cherry3x" min="0" max="100" value="50"/></div>
+        <div><label>Wolne PP</label><input type="text" id="prPP" placeholder="np. 1.16m"/></div>
+        <div><label>Czekające (+PP)</label><input type="text" id="prPend" placeholder="np. 677k"/></div>
       </div>
-      <div id="cherryResult" class="oktxt"></div>
+      <div class="row">
+        <button class="sec" id="bPkP" type="button">📷 Screeny (<span id="cP">0</span>/6)</button>
+        <button class="sec" id="bClP" type="button" style="display:none">✖ Usuń</button>
+      </div>
+      <input type="file" id="inP" class="hid" accept="image/*" multiple/>
+      <div id="grP" class="pgrid"></div>
+      <button class="gld px" id="bScanP" type="button">🤖 ODCZYTAJ ZE ZDJĘĆ</button>
+      <div class="lw" id="lP"><div id="ltP" class="st" style="color:var(--gd);font-weight:700">Skanuję screeny...</div><div class="pt"><div class="pb2"></div></div></div>
+      <div id="roiBox" class="ok"></div>
+      <div id="stP" class="st"></div>
     </div>
-
-    <div class="card">
-      <div class="chead"><h2 class="ctitle pixel">⛏️ KILOF &amp; POSTĘP</h2><span class="badge" id="profVer">v?</span></div>
-      <div class="sgrid" id="gridPickaxe"></div>
-      <div id="deltaSummary" class="st" style="margin-top:7px"></div>
-    </div>
-
-    <div class="card">
-      <div class="chead"><h2 class="ctitle pixel">💣 BOMBY &amp; AFK</h2></div>
-      <div class="sgrid" id="gridBombs"></div>
-    </div>
-
-    <div class="card">
-      <div class="chead"><h2 class="ctitle pixel">🐾 PETY</h2><span class="badge" id="petTotalBadge">0 lvl</span></div>
-      <div class="petgrid" id="gridPets"></div>
-    </div>
-
-    <div class="card">
-      <div class="chead"><h2 class="ctitle pixel">🤖 DRONY &amp; BONUSY</h2></div>
-      <div class="sgrid" id="gridBonus"></div>
-    </div>
-
-    <div class="card hid" id="cardDynamic">
-      <div class="chead"><h2 class="ctitle pixel">🌍 ODBLOKOWANE NOWE SYSTEMY</h2></div>
-      <div class="sgrid" id="gridDynamic"></div>
-    </div>
+    <div id="preTiers"></div>
   </div>
 
-  <!-- TAB 3: ULEPSZENIA + CEL RUNU -->
-  <div class="tab" id="tab-upg">
-    <div class="card goal-hero">
-      <div class="chead">
-        <h2 class="ctitle pixel" style="color:var(--gold)">🎯 AKTUALNY CEL RUNU</h2>
-        <span class="badge gold" id="goalStageBadge">OB ?</span>
-      </div>
-      <div class="goal-main" id="goalTitle">Wklej JSON z gry w zakładce Plan.</div>
-      <div class="goal-reward" id="goalReward"></div>
-      <div id="goalStepsList"></div>
+  <!-- TAB 4: ULEPSZENIA -->
+  <div class="tab" id="t-upg">
+    <div class="card gh">
+      <div class="ch"><h2 class="ct px" style="color:var(--gd)">🎯 AKTUALNY CEL RUNU</h2><span class="bdg gd" id="gSB">OB ?</span></div>
+      <div style="font-weight:700;color:#fef3c7;margin-bottom:3px" id="gTit">Wklej JSON w Plan.</div>
+      <div style="font-size:11px;color:var(--cy);margin-bottom:6px" id="gRew"></div>
+      <div id="gStp"></div>
       <div class="row" style="margin-top:6px">
-        <button class="gld" id="btnGenGoalAi" type="button">🤖 Doprecyzuj przez AI</button>
-        <button class="sec" id="btnResetGoalAuto" type="button">↺ Auto-cel</button>
+        <button class="gld" id="bGenG" type="button">🤖 Doprecyzuj przez AI</button>
+        <button class="sec" id="bRstG" type="button">↺ Auto-cel</button>
       </div>
-      <div id="goalAiStatus" class="st"></div>
+      <div id="gAiS" class="st"></div>
     </div>
-
     <div class="card">
-      <div class="chead"><h2 class="ctitle pixel">🛠️ WORKSHOP (ZAPISYWANY)</h2><span class="badge" id="wsBadge">0</span></div>
-      <div id="workshopList"></div>
-      <div class="row" style="margin-top:6px">
-        <input type="text" id="newWsName" placeholder="Dodaj własne ulepszenie Workshop..."/>
-        <button class="sec cmp" id="btnAddWs" type="button">+ Dodaj</button>
-      </div>
+      <div class="ch"><h2 class="ct px">🛠️ WORKSHOP</h2><span class="bdg" id="wsB">0</span></div>
+      <div id="wsL"></div>
+      <div class="row" style="margin-top:5px"><input type="text" id="nWs" placeholder="Nowe ulepszenie..."/><button class="sec cmp" id="bAddWs" type="button">+ Dodaj</button></div>
     </div>
-
-    <div class="card">
-      <div class="chead"><h2 class="ctitle pixel">💎 GEM UNLOCKS &amp; SKLEP</h2></div>
-      <div id="gemSyncInfo" class="st" style="margin-bottom:6px"></div>
-      <div id="gemList"></div>
-    </div>
-
-    <div class="card">
-      <div class="chead"><h2 class="ctitle pixel">🏁 KAMIENIE MILOWE (OB 18–42)</h2></div>
-      <div id="goalList"></div>
-    </div>
+    <div class="card"><div class="ch"><h2 class="ct px">💎 GEM UNLOCKS</h2></div><div id="gmInfo" class="st"></div><div id="gmL"></div></div>
+    <div class="card"><div class="ch"><h2 class="ct px">🏁 KAMIENIE MILOWE</h2></div><div id="msL"></div></div>
   </div>
 
-  <!-- TAB 4: EVENT -->
-  <div class="tab" id="tab-event">
-    <div class="card evb">
-      <div class="stage">
-        <svg class="spin" width="34" height="34" viewBox="0 0 16 16" shape-rendering="crispEdges">
-          <rect x="7" y="1" width="2" height="14" fill="#7dd3fc"/>
-          <rect x="1" y="7" width="14" height="2" fill="#7dd3fc"/>
-          <rect x="3" y="3" width="2" height="2" fill="#e0f2fe"/>
-          <rect x="11" y="11" width="2" height="2" fill="#e0f2fe"/>
-        </svg>
-        <div style="flex:1">
-          <h2 class="ctitle pixel" style="color:#7dd3fc">CHRISTMAS EVENT v2.0</h2>
-          <div style="font-size:12px;color:#cbd5e1">Do końca: <strong id="evCountdown" style="color:var(--gold)">liczę...</strong> (31 gru)</div>
-        </div>
+  <!-- TAB 5: EVENT -->
+  <div class="tab" id="t-ev">
+    <div class="card ev">
+      <div class="ch" style="margin:0">
+        <div><h2 class="ct px" style="color:#7dd3fc">CHRISTMAS EVENT v2.0</h2><div class="st">Do końca: <strong id="evCd" style="color:var(--gd)">...</strong> (31 gru)</div></div>
+        <span class="bdg gr" id="evMB">Normal</span>
       </div>
     </div>
-
     <div class="card">
-      <div class="chead"><h2 class="ctitle pixel">📊 STAN EVENTU</h2><span class="badge green" id="evModeBadge">Normal</span></div>
       <div class="row">
-        <div><label for="evWave">Fala (Wave)</label><input type="number" id="evWave" min="1" placeholder="np. 24"/></div>
-        <div style="display:flex;align-items:flex-end">
-          <div class="crow" style="width:100%;margin-bottom:7px">
-            <input type="checkbox" id="evCorrupted"/><label for="evCorrupted" style="margin:0;color:var(--purp)">💀 Corrupted</label>
-          </div>
-        </div>
+        <div><label>Fala (Wave)</label><input type="number" id="evW" min="1" placeholder="np. 24"/></div>
+        <div style="display:flex;align-items:flex-end"><div class="crow" style="width:100%"><input type="checkbox" id="evC"/><label style="margin:0;color:var(--pu)">💀 Corrupt</label></div></div>
       </div>
-      <div class="crow"><input type="checkbox" id="evAutoMine"/><label for="evAutoMine" style="margin:0;color:var(--txt)">⛏️ Auto-kopanie rud</label></div>
-      <div class="crow"><input type="checkbox" id="evAutoSmelt"/><label for="evAutoSmelt" style="margin:0;color:var(--txt)">🔥 Auto-przetapianie (Refinery)</label></div>
-      <div class="crow"><input type="checkbox" id="evAutoSnow"/><label for="evAutoSnow" style="margin:0;color:var(--txt)">❄️ Auto-łapanie śnieżynek</label></div>
-      <textarea id="evNotes" style="min-height:50px;font-family:inherit" placeholder="Notatki / Boons / ceny..."></textarea>
+      <div class="crow"><input type="checkbox" id="evAM"/><label style="margin:0">⛏️ Auto-kopanie</label></div>
+      <div class="crow"><input type="checkbox" id="evAS"/><label style="margin:0">🔥 Auto-Refinery</label></div>
+      <div class="crow"><input type="checkbox" id="evAN"/><label style="margin:0">❄️ Auto-Snowflakes</label></div>
+      <textarea id="evN" style="min-height:46px;font-family:inherit" placeholder="Notatki / Boons / ceny..."></textarea>
       <div class="row">
-        <button class="sec" id="btnPickEvImgs" type="button">🖼️ Dodaj zdjęcia (<span id="evImgCount">0</span>/6)</button>
-        <button class="sec" id="evClearImg" type="button" style="display:none">✖ Usuń</button>
+        <button class="sec" id="bPkE" type="button">🖼️ Zdjęcia (<span id="cE">0</span>/6)</button>
+        <button class="sec" id="bClE" type="button" style="display:none">✖ Usuń</button>
       </div>
-      <input type="file" id="evScreenshot" class="hid" accept="image/*" multiple/>
-      <div id="evPreviewGrid" class="pgrid"></div>
+      <input type="file" id="inE" class="hid" accept="image/*" multiple/>
+      <div id="grE" class="pgrid"></div>
+      <textarea id="ePr" style="min-height:46px;font-family:inherit" placeholder="Pytanie o event..."></textarea>
+      <button class="win px" id="bAskE" type="button">❄️ ANALIZUJ EVENT</button>
+      <div class="lw" id="lE"><div id="ltE" class="st" style="color:var(--cy)">Analizuję...</div><div class="pt"><div class="pb2"></div></div></div>
+      <div id="stE" class="st"></div>
+      <div id="outE" class="out" style="margin-top:6px">Wybierz pytanie lub wrzuć screeny z eventu.</div>
     </div>
-
-    <div class="card">
-      <div class="chead">
-        <h2 class="ctitle pixel">🎄 DORADCA EVENTOWY</h2>
-        <button class="sec cmp" id="btnCopyEvPlan" type="button">📋 Kopiuj</button>
-      </div>
-      <div class="chips">
-        <button class="chip ev-chip" type="button" data-eq="Co teraz najlepiej ulepszyć w Training, Refinery i Snowflakes?">🌲 Co ulepszyć?</button>
-        <button class="chip ev-chip" type="button" data-eq="Jakie Boons po bossach teraz wybierać?">✨ Boons</button>
-        <button class="chip ev-chip" type="button" data-eq="Na co wydawać Snowflakes i jak rozwijać Buddies?">❄️ Snowflakes</button>
-        <button class="chip ev-chip" type="button" data-eq="Kiedy robić Wave 100 i Corrupted Mode przed 31 grudnia?">💀 Corrupt</button>
-      </div>
-      <textarea id="evPrompt" style="min-height:48px;font-family:inherit;font-size:13.5px" placeholder="Pytanie o event..."></textarea>
-      <button class="win pixel" id="btnAskEvent" type="button">❄️ ANALIZUJ EVENT</button>
-      <div class="lwrap" id="evLoaderWrap"><div id="evLoaderText" style="color:var(--cyan);font-size:12.5px;font-weight:700">Analizuję...</div><div class="ptrack"><div class="pbar2"></div></div></div>
-      <div id="evStatusText" class="st"></div>
-      <div id="evOutput" class="out" style="margin-top:7px">Wybierz skrót lub wrzuć screeny z eventu.</div>
-    </div>
-
-    <div class="card dng">
-      <div class="chead"><h2 class="ctitle pixel" style="color:#fca5a5">⛔ PUŁAPKI</h2></div>
-      <ul class="evlist">
-        <li><strong>NIE włączaj Auto Craft na <code>Gem Bars</code></strong> (spala prawdziwe gemy).</li>
-        <li><strong>Przed <code>Corrupt</code> (W100):</strong> wydaj Snowflakes na <em>Auto-Catch</em>.</li>
-        <li><strong>Gifts z eventu:</strong> otwórz dopiero po <strong>18. obelisku</strong> (Fuel).</li>
-      </ul>
-    </div>
+    <div class="card dn"><div class="ch"><h2 class="ct px" style="color:#fca5a5">⛔ PUŁAPKI</h2></div><div class="st" style="color:#fecaca">• NIE włączaj Auto Craft na <b>Gem Bars</b>!<br>• Przed <b>Corrupt (W100)</b> wydaj Snowflakes na Auto-Catch.<br>• Gifts otwieraj dopiero po <b>OB 18</b> (Fuel).</div></div>
   </div>
 
-  <!-- TAB 5: OPCJE & PAMIĘĆ -->
-  <div class="tab" id="tab-settings">
+  <!-- TAB 6: OPCJE -->
+  <div class="tab" id="t-set">
     <div class="card">
-      <div class="chead"><h2 class="ctitle pixel">⚙️ SILNIK &amp; INTERNET</h2></div>
-      <label for="apiKey">Klucz Gemini API (Google AI Studio)</label>
-      <input type="password" id="apiKey" placeholder="Wklej AIza..."/>
+      <div class="ch"><h2 class="ct px">⚙️ SILNIK &amp; INTERNET</h2></div>
+      <label>Klucz Gemini API</label><input type="password" id="apiK" placeholder="AIza..."/>
       <div class="row">
-        <div>
-          <label for="modelSelect">Model Gemini</label>
-          <select id="modelSelect">
-            <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
-            <option value="gemini-helium">gemini-helium</option>
-            <option value="gemini-3.8-flash">gemini-3.8-flash</option>
-            <option value="gemini-3.6-flash">gemini-3.6-flash</option>
-          </select>
-        </div>
-        <div style="display:flex;align-items:flex-end">
-          <button class="sec" id="btnFetchModels" type="button">Odśwież modele</button>
-        </div>
+        <div><label>Model</label><select id="modS"><option value="gemini-4-hydrogen">gemini-4-hydrogen</option><option value="gemini-helium">gemini-helium</option><option value="gemini-3.8-flash">gemini-3.8-flash</option><option value="gemini-3.6-flash">gemini-3.6-flash</option></select></div>
+        <div style="display:flex;align-items:flex-end"><button class="sec" id="bFMod" type="button">Odśwież</button></div>
       </div>
-      <div class="crow">
-        <input type="checkbox" id="noFallback"/>
-        <label for="noFallback" style="margin:0;color:var(--txt)">🔒 Tylko wybrany model (bez przełączania awaryjnego)</label>
-      </div>
-      <label for="tavilyKey">Klucz Tavily Search (tvly-...)</label>
-      <input type="password" id="tavilyKey" placeholder="Puste = tryb bez konta (lub tvly-...)"/>
-      <div class="row">
-        <button class="sec" id="btnTestWeb" type="button">🧪 Testuj internet</button>
-        <div class="badge" id="tavilyUsageBadge" style="justify-content:center">Tavily: 0/1000</div>
-      </div>
-      <div class="crow">
-        <input type="checkbox" id="useWeb" checked/>
-        <label for="useWeb" style="margin:0;color:var(--txt)">🌐 Szukaj w internecie (wiki.gg / patch notes)</label>
-      </div>
-      <div id="apiStatus" class="wrn"></div>
-      <div id="storageNotice" class="wrn"></div>
+      <div class="crow"><input type="checkbox" id="noFB"/><label style="margin:0">🔒 Tylko wybrany model (bez fallbacku)</label></div>
+      <label>Klucz Tavily Search (tvly-...)</label><input type="password" id="tavK" placeholder="tvly-..."/>
+      <div class="row"><button class="sec" id="bTW" type="button">🧪 Testuj Web</button><span class="bdg" id="tavU" style="justify-content:center">0/1000</span></div>
+      <div class="crow"><input type="checkbox" id="uWeb" checked/><label style="margin:0">🌐 Live Web (wiki.gg / patch notes)</label></div>
+      <div id="apiS" class="wr"></div><div id="stN" class="wr"></div>
     </div>
-
     <div class="card">
-      <div class="chead"><h2 class="ctitle pixel">💾 PAMIĘĆ POSTĘPÓW</h2><span class="badge" id="historyCount">0 tur</span></div>
-      <div class="crow">
-        <input type="checkbox" id="exportWithJson"/>
-        <label for="exportWithJson" style="margin:0;color:var(--txt)">Dołącz surowy JSON gry (większy eksport)</label>
-      </div>
-      <div class="row">
-        <button class="sec" id="btnExportMem" type="button">📤 Eksportuj</button>
-        <button class="sec" id="btnImportMem" type="button">📥 Wgraj pamięć</button>
-        <button class="red" id="btnClearMem" type="button">🗑️ Wyczyść</button>
-      </div>
-      <div id="historyEditor" style="margin-top:8px"></div>
+      <div class="ch"><h2 class="ct px">💾 PAMIĘĆ</h2><span class="bdg" id="hCnt">0 tur</span></div>
+      <div class="crow"><input type="checkbox" id="exJ"/><label style="margin:0">Dołącz surowy JSON gry (większy eksport)</label></div>
+      <div class="row"><button class="sec" id="bExM" type="button">📤 Eksport</button><button class="sec" id="bImM" type="button">📥 Wgraj</button><button class="rd" id="bClM2" type="button">🗑️ Czyść</button></div>
+      <div id="hEd" style="margin-top:6px"></div>
     </div>
   </div>
 </div>
 
 <nav class="bnav">
-  <button class="nbtn active" data-tab="tab-ask" type="button">⛏️<span>Plan</span></button>
-  <button class="nbtn" data-tab="tab-profile" type="button">📊<span>Profil</span></button>
-  <button class="nbtn" data-tab="tab-upg" type="button">✅<span>Ulepsz.</span></button>
-  <button class="nbtn evt" data-tab="tab-event" type="button">❄️<span>Event</span></button>
-  <button class="nbtn" data-tab="tab-settings" type="button">⚙️<span>Opcje</span></button>
+  <button class="nb active" data-t="t-ask" type="button">⛏️<span>Plan</span></button>
+  <button class="nb" data-t="t-prof" type="button">📊<span>Profil</span></button>
+  <button class="nb" data-t="t-pre" type="button">⭐<span>Prest.</span></button>
+  <button class="nb" data-t="t-upg" type="button">✅<span>Ulepsz.</span></button>
+  <button class="nb ev" data-t="t-ev" type="button">❄️<span>Event</span></button>
+  <button class="nb" data-t="t-set" type="button">⚙️<span>Opcje</span></button>
 </nav>
 
-<div class="mbd" id="memModal">
-  <div class="mdl">
-    <h2 class="ctitle pixel" id="modalTitle" style="margin-bottom:8px">Pamięć</h2>
-    <textarea id="modalText" style="min-height:150px" placeholder="Wklej JSON pamięci..."></textarea>
-    <div class="row">
-      <button class="grn" id="btnModalConfirm" type="button">Zatwierdź</button>
-      <button class="sec" id="btnModalClose" type="button">Zamknij</button>
-    </div>
-  </div>
-</div>
-<div class="toast" id="toast"></div>
+<div class="mbd" id="mM"><div class="mdl"><h2 class="ct px" id="mTi" style="margin-bottom:6px">Pamięć</h2><textarea id="mTx" style="min-height:140px"></textarea><div class="row"><button class="grn" id="mOk" type="button">OK</button><button class="sec" id="mNo" type="button">Zamknij</button></div></div></div>
+<div class="toast" id="tst"></div>
 
 <script>
-window.onerror = function(msg, src, line) {
-  var b = document.getElementById("jsErrBox");
-  if (b) { b.style.display = "block"; b.textContent = "Błąd JS (linia " + line + "): " + msg; }
-};
-window.addEventListener("unhandledrejection", function(ev) {
-  var b = document.getElementById("jsErrBox");
-  if (b) { b.style.display = "block"; b.textContent = "Błąd async: " + (ev.reason && ev.reason.message ? ev.reason.message : ev.reason); }
-});
+window.onerror=function(m,s,l){var b=document.getElementById("jsErr");if(b){b.style.display="block";b.textContent="JS err (L"+l+"): "+m}};
+window.addEventListener("unhandledrejection",function(e){var b=document.getElementById("jsErr");if(b){b.style.display="block";b.textContent="Async err: "+(e.reason&&e.reason.message||e.reason)}});
+var $=function(id){return document.getElementById(id)};
+var mem={},sOk=true;try{localStorage.setItem("__t","1");localStorage.removeItem("__t")}catch(e){sOk=false}
+function sv(k,v){mem[k]=v;if(sOk)try{localStorage.setItem(k,v)}catch(e){}}
+function ld(k,d){if(sOk)try{var v=localStorage.getItem(k);if(v!==null)return v}catch(e){}return mem[k]!==undefined?mem[k]:d}
+function sp(r,f){try{return JSON.parse(r)||f}catch(e){return f}}
+function esc(s){return String(s).replace(/[&<>"']/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]})}
+function fn(n){n=Number(n);if(!isFinite(n))return"?";var a=Math.abs(n);if(a>=1e12)return(n/1e12).toFixed(2)+"t";if(a>=1e9)return(n/1e9).toFixed(2)+"b";if(a>=1e6)return(n/1e6).toFixed(2)+"m";if(a>=1e3)return(n/1e3).toFixed(1)+"k";return Math.round(n)+""}
+function pNum(s){var m=String(s||"").trim().toLowerCase().replace(",",".").match(/^([\d.]+)\s*([kmbtq]?)$/);if(!m)return 0;return parseFloat(m[1])*({"":1,k:1e3,m:1e6,b:1e9,t:1e12,q:1e15}[m[2]]||1)}
+var tT=null;function tst(m){var t=$("tst");t.textContent=m;t.classList.add("show");clearTimeout(tT);tT=setTimeout(function(){t.classList.remove("show")},2400)}
 
-function $(id) { return document.getElementById(id); }
-var mem = {};
-var storOk = true;
-try { localStorage.setItem("__iom_t", "1"); localStorage.removeItem("__iom_t"); }
-catch (e) { storOk = false; }
-function saveL(k, v) { mem[k] = v; if (storOk) { try { localStorage.setItem(k, v); } catch (e) {} } }
-function loadL(k, d) {
-  if (storOk) { try { var v = localStorage.getItem(k); if (v !== null) return v; } catch (e) {} }
-  return mem[k] !== undefined ? mem[k] : d;
-}
-
-var DEFAULT_WS = [
-  { id: "ws_exp", name: "Experience Bomb + Bonus", done: true, lvl: "" },
-  { id: "ws_inf", name: "Infinity Bomb", done: true, lvl: "" },
-  { id: "ws_cherry", name: "Cherry Bomb", done: true, lvl: "" },
-  { id: "ws_ch3x", name: "Chance for 3x Cherry Charges", done: true, lvl: "50%" },
-  { id: "ws_mega", name: "Megabomb Damage (OB 9)", done: false, lvl: "" },
-  { id: "ws_bcap", name: "Bomb Capacity / Recharge", done: false, lvl: "" },
-  { id: "ws_bar", name: "Bar Output / Craft Speed", done: false, lvl: "" },
-  { id: "ws_coal", name: "Coal / Fuel Generator (OB 18)", done: false, lvl: "" },
-  { id: "ws_vein", name: "Veins / World 2 (OB 19)", done: false, lvl: "" }
-];
-var DEFAULT_GEM = [
-  { id: "gm_drone2", name: "Permanent Drone (2/2 sloty)", done: true },
-  { id: "gm_trans", name: "Transmuter Bomb (750)", done: true },
-  { id: "gm_mega", name: "Megabomb (500)", done: true },
-  { id: "gm_bat", name: "Battery Bomb (1000)", done: true },
-  { id: "gm_oresell", name: "Ore Sell Price (+100%, 850)", done: false },
-  { id: "gm_skins", name: "Pet Skins (później, nie przed petami)", done: false }
-];
-
-var st = {
-  apiKey: loadL("iom_api_key", ""),
-  tavilyKey: loadL("iom_tavily_key", ""),
-  model: loadL("iom_model", "gemini-4-hydrogen"),
-  noFallback: loadL("iom_no_fb", "0") === "1",
-  useWeb: loadL("iom_web_search", "1") === "1",
-  lastJson: loadL("iom_last_json", ""),
-  prevSnap: null,
-  history: [],
-  event: { wave: "", corrupted: false, autoMine: false, autoSmelt: false, autoSnow: false, notes: "" },
-  tracker: { ws: DEFAULT_WS, gems: DEFAULT_GEM },
-  tavUse: { month: "", count: 0 },
-  runGoal: { ob: -1, title: "", reward: "", steps: [], done: [], custom: false }
+var px=function(r){return'<svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges">'+r+'</svg>'};
+var AI={
+  pk:px('<rect x="3" y="2" width="8" height="2" fill="#22d3ee"/><rect x="11" y="4" width="2" height="4" fill="#22d3ee"/><rect x="8" y="4" width="2" height="2" fill="#fbbf24"/><rect x="6" y="6" width="2" height="2" fill="#b45309"/>'),
+  bm:px('<rect x="9" y="2" width="3" height="2" fill="#fbbf24"/><rect x="4" y="6" width="8" height="8" fill="#475569"/><rect x="6" y="8" width="4" height="4" fill="#ef4444"/>'),
+  xp:px('<rect x="2" y="5" width="12" height="6" fill="#10b981"/><rect x="4" y="7" width="8" height="2" fill="#a7f3d0"/>'),
+  cr:px('<rect x="7" y="1" width="2" height="14" fill="#fbbf24"/><rect x="1" y="7" width="14" height="2" fill="#fbbf24"/><rect x="5" y="5" width="6" height="6" fill="#ef4444"/>'),
+  or:px('<rect x="3" y="5" width="10" height="8" fill="#64748b"/><rect x="6" y="7" width="4" height="4" fill="#fbbf24"/>'),
+  pp:px('<rect x="7" y="2" width="2" height="12" fill="#10b981"/><rect x="4" y="5" width="8" height="6" fill="#34d399"/>'),
+  sh:px('<rect x="3" y="2" width="10" height="7" fill="#38bdf8"/><rect x="5" y="9" width="6" height="4" fill="#0284c7"/>'),
+  fl:px('<rect x="3" y="2" width="10" height="12" fill="#b45309"/><rect x="5" y="4" width="6" height="8" fill="#fbbf24"/>'),
+  bt:px('<rect x="6" y="1" width="4" height="2" fill="#94a3b8"/><rect x="4" y="3" width="8" height="11" fill="#3b82f6"/>'),
+  st:px('<rect x="4" y="2" width="8" height="12" fill="#c084fc"/><rect x="6" y="4" width="4" height="4" fill="#f5d0fe"/>')
 };
 
-function safeParse(raw, fb) { try { var v = JSON.parse(raw); return v || fb; } catch (e) { return fb; } }
-st.history = safeParse(loadL("iom_history", "[]"), []);
-if (!Array.isArray(st.history)) st.history = [];
-st.event = Object.assign(st.event, safeParse(loadL("iom_event_state", "{}"), {}));
-st.prevSnap = safeParse(loadL("iom_prev_snap", "null"), null);
-var loadedTrk = safeParse(loadL("iom_tracker", "null"), null);
-if (loadedTrk && Array.isArray(loadedTrk.ws) && Array.isArray(loadedTrk.gems)) st.tracker = loadedTrk;
-st.tavUse = Object.assign(st.tavUse, safeParse(loadL("iom_tavily_use", "{}"), {}));
-var loadedGoal = safeParse(loadL("iom_run_goal", "null"), null);
-if (loadedGoal && typeof loadedGoal === "object" && Array.isArray(loadedGoal.steps)) st.runGoal = loadedGoal;
+// Wszystkie 25 prawdziwych artefaktów z wiki.gg (grudzień 2026)
+var ART_DEFS=[
+  {id:"t1_pick",t:1,n:"Pickaxe Damage",ic:"pk",b:10,u:"%",m:25,dl:25,dc:0},
+  {id:"t1_pcost",t:1,n:"Pickaxe Cost",ic:"pk",b:-3,u:" Bar",m:5,dl:5,dc:0},
+  {id:"t1_exp",t:1,n:"Experience Gain",ic:"xp",b:10,u:"%",m:20,dl:20,dc:0},
+  {id:"t1_free",t:1,n:"Free Craft Chance",ic:"cr",b:2,u:"%",m:10,dl:10,dc:0},
+  {id:"t1_tri",t:1,n:"Triple Craft Chance",ic:"cr",b:2,u:"%",m:10,dl:10,dc:0},
+  {id:"t1_rad",t:1,n:"Pickaxe Radius",ic:"pk",b:12,u:"%",m:5,dl:5,dc:0},
+  {id:"t1_ore",t:1,n:"Ore Sell Price",ic:"or",b:12,u:"%",m:10,dl:10,dc:0},
+  {id:"t1_dur",t:1,n:"Item Duration",ic:"xp",b:6,u:"%",m:10,dl:10,dc:0},
+  {id:"t1_bomb",t:1,n:"Bomb Damage",ic:"bm",b:30,u:"%",m:25,dl:25,dc:0},
+  {id:"t1_cd",t:1,n:"Obelisk Cooldown",ic:"sh",b:-3,u:"%",m:10,dl:10,dc:0},
+  {id:"t2_pick",t:2,n:"Pickaxe Damage",ic:"pk",b:25,u:"%",m:25,dl:22,dc:74119},
+  {id:"t2_bomb",t:2,n:"Bomb Damage",ic:"bm",b:50,u:"%",m:25,dl:6,dc:1114},
+  {id:"t2_pp",t:2,n:"Prestige Point Gain",ic:"pp",b:5,u:"%",m:10,dl:10,dc:0},
+  {id:"t2_sc",t:2,n:"Pickaxe Super Crit",ic:"cr",b:1,u:"%",m:10,dl:10,dc:0},
+  {id:"t2_fl",t:2,n:"Floor Clear Req.",ic:"fl",b:-5,u:"%",m:10,dl:10,dc:0},
+  {id:"t3_pick",t:3,n:"Pickaxe Damage",ic:"pk",b:60,u:"%",m:25,dl:12,dc:116000},
+  {id:"t3_bomb",t:3,n:"Bomb Damage",ic:"bm",b:80,u:"%",m:25,dl:0,dc:0},
+  {id:"t3_bsc",t:3,n:"Bomb Super Crit",ic:"cr",b:2,u:"%",m:10,dl:1,dc:200000},
+  {id:"t3_arm",t:3,n:"Obelisk Armor",ic:"sh",b:-2,u:"%",m:10,dl:0,dc:0},
+  {id:"t3_bcap",t:3,n:"Bomb Capacity",ic:"bt",b:3,u:"",m:10,dl:0,dc:0},
+  {id:"t4_pick",t:4,n:"Pickaxe/Statue",ic:"st",b:10,u:"%",m:25,dl:0,dc:0},
+  {id:"t4_bomb",t:4,n:"Bomb/Statue",ic:"bm",b:15,u:"%",m:25,dl:0,dc:0},
+  {id:"t4_oc",t:4,n:"Pickaxe Omega Crit",ic:"cr",b:1,u:"%",m:10,dl:0,dc:0},
+  {id:"t4_bar",t:4,n:"Bar Output Multi",ic:"or",b:0.4,u:"%",m:10,dl:0,dc:0},
+  {id:"t4_vein",t:4,n:"Vein Spawn Rate",ic:"or",b:1,u:"%",m:10,dl:0,dc:0}
+];
+function defPre(){var it={};ART_DEFS.forEach(function(a){it[a.id]={lvl:a.dl,max:a.m,cost:a.dc}});return{pp:"",pend:"",summon:{"1":0,"2":0,"3":600000,"4":0},items:it}}
 
-var curMonth = new Date().toISOString().slice(0, 7);
-if (st.tavUse.month !== curMonth) { st.tavUse = { month: curMonth, count: 0 }; saveL("iom_tavily_use", JSON.stringify(st.tavUse)); }
+var D_WS=[
+  {id:"w1",name:"Experience Bomb + Bonus",done:true,lvl:""},
+  {id:"w2",name:"Infinity Bomb",done:true,lvl:""},
+  {id:"w3",name:"Cherry Bomb",done:true,lvl:""},
+  {id:"w4",name:"3x Cherry Charges",done:true,lvl:"50%"},
+  {id:"w5",name:"Megabomb Damage (OB 9)",done:false,lvl:""},
+  {id:"w6",name:"Coal / Fuel Generator (OB 18)",done:false,lvl:""},
+  {id:"w7",name:"Veins / World 2 (OB 19)",done:false,lvl:""}
+];
+var D_GM=[
+  {id:"g1",name:"Permanent Drone (2/2)",done:true},
+  {id:"g2",name:"Transmuter Bomb (750)",done:true},
+  {id:"g3",name:"Megabomb (500)",done:true},
+  {id:"g4",name:"Battery Bomb (1000)",done:true}
+];
 
-var mainImgs = [], evImgs = [], tTimer = null, lastReply = "", lastEvReply = "";
-if (!storOk) $("storageNotice").textContent = "Uwaga: podgląd pliku blokuje zapis lokalny. Używaj na GitHub Pages.";
+var st={
+  apiKey:ld("iom_api_key",""),tavilyKey:ld("iom_tavily_key",""),
+  model:ld("iom_model","gemini-4-hydrogen"),noFallback:ld("iom_no_fb","0")==="1",
+  useWeb:ld("iom_web_search","1")==="1",lastJson:ld("iom_last_json",""),
+  prevSnap:sp(ld("iom_prev_snap","null"),null),
+  history:sp(ld("iom_history","[]"),[]),
+  event:Object.assign({wave:"",corrupted:false,autoMine:false,autoSmelt:false,autoSnow:false,notes:""},sp(ld("iom_event_state","{}"),{})),
+  tracker:sp(ld("iom_tracker","null"),{ws:D_WS,gems:D_GM}),
+  prestige:sp(ld("iom_prestige","null"),defPre()),
+  tavUse:Object.assign({month:"",count:0},sp(ld("iom_tavily_use","{}"),{})),
+  runGoal:sp(ld("iom_run_goal","null"),{ob:-1,title:"",reward:"",steps:[],done:[],custom:false})
+};
+if(!Array.isArray(st.history))st.history=[];
+if(!st.prestige||!st.prestige.items)st.prestige=defPre();
+ART_DEFS.forEach(function(a){if(!st.prestige.items[a.id])st.prestige.items[a.id]={lvl:0,max:a.m,cost:0}});
+var cm=new Date().toISOString().slice(0,7);if(st.tavUse.month!==cm){st.tavUse={month:cm,count:0};sv("iom_tavily_use",JSON.stringify(st.tavUse))}
+if(!sOk)$("stN").textContent="Brak localStorage — używaj na GitHub Pages.";
 
-var SYS = [
-  "Jesteś ekspertem gry mobilnej Idle Obelisk Miner (v2.2.66+).",
-  "ZASADY FORMATOWANIA: Odpowiadaj po polsku, krótko, konkretnie i w punktach.",
-  "NIGDY nie używaj zapisu LaTeX ($, $$, \\text, \\times, \\mathbf). Pisz zwykły tekst i znak ×.",
-  "ZASADY GRY:",
-  "1. Drony i bomby NIE zadają obrażeń obeliskom i są wyłączone podczas walki z obeliskiem.",
-  "NIGDY nie radź zmiany dronów ani bomb pod bicie obeliska! Obelisk bije wyłącznie kilof.",
-  "2. Zero zewnętrznych autoclickerów (AFK przez wbudowany Auto-Bomber: Cherry -> Battery -> Gem Bomb).",
-  "3. Zakładaj, że wcześniejsze zalecenia zostały wykonane, chyba że JSON/screen/lista ulepszeń mówią inaczej.",
-  "4. Nie zgaduj cen. Jeśli jest sekcja AKTUALNE DANE Z INTERNETU, oprzyj na niej odpowiedź.",
-  "5. OB 18=Fuel (ulepszyć Coal/Fuel Generator przed spalaniem i otworzyć zachowane Gifts).",
-  "OB 19=Tier 4/World 2/Veins/Construct. OB 23=Stargazing. OB 26=3. dron (40 SP).",
-  "Pety: [0]=Crab, [1]=Dwarf, [2]=Duck, [3]=Rabbit. Gem Upg: [0]=Pickaxe 1.20x, [1]=Bomb Dmg/Cap.",
-  "Drony: [0]=Bomb Bear, [1]=Chain, [2]=Midas, [3]=Frogger.",
-  "6. Christmas Event v2.0 (do 31.12.2026): Training(Coins), Boons, Refinery, Snowflakes, W100=Corrupt.",
-  "NIGDY Auto Craft na Gem Bars. Przed Corrupt wydać Snowflakes na Auto-Catch."
+var SYS=[
+  "Jesteś ekspertem gry Idle Obelisk Miner (v2.2.66+). Odpowiadaj po polsku, krótko i w punktach.",
+  "NIGDY nie używaj LaTeX ($, $$, \\text, \\times, \\mathbf). Pisz zwykły tekst i ×.",
+  "1. Drony i bomby NIE biją obelisków i są wyłączone podczas walki — obelisk bije wyłącznie kilof.",
+  "2. Zero autoclickerów (AFK: Auto-Bomber Cherry -> Battery -> Gem Bomb).",
+  "3. Zakładaj, że wcześniejsze zalecenia zostały wykonane, chyba że JSON/screen mówią inaczej.",
+  "4. Nie zgaduj cen. Odrębnie używaj sekcji AKTUALNE DANE Z INTERNETU jeśli obecna.",
+  "5. OB 18=Fuel (najpierw Coal/Fuel Generator, potem otwórz Gifts). OB 19=Tier 4/World 2/Veins. OB 23=Stargazing. OB 26=3. dron (40 SP).",
+  "6. Christmas Event v2.0 (do 31.12.2026): NIGDY Auto Craft na Gem Bars; przed Corrupt (W100) wydaj Snowflakes na Auto-Catch."
 ].join("\n");
 
-function toast(m) {
-  var t = $("toast"); t.textContent = m; t.classList.add("show");
-  clearTimeout(tTimer); tTimer = setTimeout(function() { t.classList.remove("show"); }, 2500);
-}
-function fmtNum(n) {
-  n = Number(n);
-  if (!isFinite(n)) return "?";
-  var a = Math.abs(n);
-  if (a >= 1e12) return (n / 1e12).toFixed(2) + "t";
-  if (a >= 1e9) return (n / 1e9).toFixed(2) + "b";
-  if (a >= 1e6) return (n / 1e6).toFixed(2) + "m";
-  if (a >= 1e3) return (n / 1e3).toFixed(1) + "k";
-  return Math.round(n).toString();
-}
-function parseSuffixNum(s) {
-  var m = String(s || "").trim().toLowerCase().replace(",", ".").match(/^([\d.]+)\s*([kmbtq]?)$/);
-  if (!m) return 0;
-  var mult = { "": 1, k: 1e3, m: 1e6, b: 1e9, t: 1e12, q: 1e15 }[m[2]] || 1;
-  return parseFloat(m[1]) * mult;
-}
-function escH(s) {
-  return String(s).replace(/[&<>"']/g, function(m) {
-    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[m];
-  });
-}
-function tile(ico, lb, vl, dlt) {
-  return '<div class="stile"><div class="sico">' + ico + '</div><div class="sinfo"><span>' +
-    escH(lb) + '</span><strong>' + escH(vl) + (dlt || "") + '</strong></div></div>';
-}
-function goTab(id) {
-  document.querySelectorAll(".tab").forEach(function(p) { p.classList.remove("active"); });
-  document.querySelectorAll(".nbtn").forEach(function(b) { b.classList.remove("active"); });
-  $(id).classList.add("active");
-  var a = document.querySelector('.nbtn[data-tab="' + id + '"]');
-  if (a) a.classList.add("active");
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-document.querySelectorAll(".nbtn").forEach(function(b) {
-  b.addEventListener("click", function() { goTab(b.dataset.tab); });
-});
-$("btnGoSettings").onclick = function() { goTab("tab-settings"); };
-$("btnOpenGoalTab").onclick = function() { goTab("tab-upg"); };
+var mImgs=[],eImgs=[],pImgs=[],lRep="";
+function goT(id){document.querySelectorAll(".tab").forEach(function(e){e.classList.remove("active")});document.querySelectorAll(".nb").forEach(function(b){b.classList.remove("active")});$(id).classList.add("active");var a=document.querySelector('.nb[data-t="'+id+'"]');if(a)a.classList.add("active");window.scrollTo({top:0,behavior:"smooth"})}
+document.querySelectorAll(".nb").forEach(function(b){b.onclick=function(){goT(b.dataset.t)}});
+$("bGoSet").onclick=function(){goT("t-set")};$("bOpenG").onclick=function(){goT("t-upg")};
 
-function updEvCd() {
-  var diff = new Date("2026-12-31T23:59:59").getTime() - Date.now();
-  $("evCountdown").textContent = diff <= 0 ? "Zakończony" :
-    (Math.floor(diff / 86400000) + " dni " + Math.floor((diff % 86400000) / 3600000) + " godz.");
-}
-updEvCd(); setInterval(updEvCd, 60000);
+function updCd(){var d=new Date("2026-12-31T23:59:59").getTime()-Date.now();$("evCd").textContent=d<=0?"Koniec":(Math.floor(d/864e5)+"d "+Math.floor(d%864e5/36e5)+"h")}
+updCd();setInterval(updCd,6e4);
+function refH(){$("hdrModel").textContent=$("modS").value;$("hdrWeb").textContent=$("uWeb").checked?"🌐 Web":"⚡ Off";$("keyAl").style.display=$("apiK").value.trim()?"none":"block";$("tavU").textContent=st.tavUse.count+"/1000"}
+function extJ(r){if(!r)return"";var c=[],d=0,s=-1,iS=false,es=false;for(var i=0;i<r.length;i++){var ch=r[i];if(es){es=false;continue}if(ch==="\\"){if(iS)es=true;continue}if(ch==='"'){iS=!iS;continue}if(iS)continue;if(ch==="{"){if(!d)s=i;d++}else if(ch==="}"&&d>0){d--;if(!d&&s!==-1){c.push(r.slice(s,i+1));s=-1}}}for(var j=c.length-1;j>=0;j--)try{JSON.parse(c[j]);return c[j]}catch(e){}var a=r.indexOf("{"),b=r.lastIndexOf("}");return a!==-1&&b>a?r.slice(a,b+1):r.trim()}
 
-function refHdr() {
-  $("hdrModel").textContent = $("modelSelect").value;
-  $("hdrWeb").textContent = $("useWeb").checked ? "🌐 Web ON" : "⚡ Offline";
-  $("keyAlert").classList.toggle("show", !$("apiKey").value.trim());
-  $("tavilyUsageBadge").textContent = "Tavily: " + st.tavUse.count + "/1000";
-}
-function updEvHud() {
-  var w = $("evWave").value.trim(), c = $("evCorrupted").checked;
-  $("hudEvent").textContent = w ? ("W" + w + (c ? "💀" : "")) : "-";
-  var b = $("evModeBadge"); b.textContent = c ? "💀 Corrupted" : "Normal";
-  b.className = c ? "badge red" : "badge green";
-}
-function syncEv() {
-  $("evWave").value = st.event.wave || "";
-  $("evCorrupted").checked = !!st.event.corrupted;
-  $("evAutoMine").checked = !!st.event.autoMine;
-  $("evAutoSmelt").checked = !!st.event.autoSmelt;
-  $("evAutoSnow").checked = !!st.event.autoSnow;
-  $("evNotes").value = st.event.notes || "";
-  updEvHud();
-}
-function saveEv() {
-  st.event = {
-    wave: $("evWave").value.trim(), corrupted: $("evCorrupted").checked,
-    autoMine: $("evAutoMine").checked, autoSmelt: $("evAutoSmelt").checked,
-    autoSnow: $("evAutoSnow").checked, notes: $("evNotes").value
-  };
-  saveL("iom_event_state", JSON.stringify(st.event)); updEvHud();
-}
-
-function extractJson(raw) {
-  if (!raw) return "";
-  var cand = [], d = 0, s = -1, inS = false, esc = false;
-  for (var i = 0; i < raw.length; i++) {
-    var c = raw[i];
-    if (esc) { esc = false; continue; }
-    if (c === "\\") { if (inS) esc = true; continue; }
-    if (c === '"') { inS = !inS; continue; }
-    if (inS) continue;
-    if (c === "{") { if (d === 0) s = i; d++; }
-    else if (c === "}" && d > 0) { d--; if (d === 0 && s !== -1) { cand.push(raw.slice(s, i + 1)); s = -1; } }
-  }
-  for (var j = cand.length - 1; j >= 0; j--) { try { JSON.parse(cand[j]); return cand[j]; } catch (e) {} }
-  var a = raw.indexOf("{"), b = raw.lastIndexOf("}");
-  return (a !== -1 && b > a) ? raw.slice(a, b + 1) : raw.trim();
-}
-
-function parseJson(raw) {
-  var cl = extractJson(raw);
-  if (!cl) return null;
-  try {
-    var d = JSON.parse(cl), s = d.stats || d;
-    var p = s.pet_array || [], gu = s.gem_upgrades_array || [], so = s.drones_suit_owned_array || [];
-    var eq = [];
-    if (s.is_drone_basic_equipped) eq.push("Basic");
-    if (s.is_drone_bear_equipped) eq.push("Bomb Bear");
-    if (s.is_drone_chain_equipped) eq.push("Chain");
-    if (s.is_drone_midas_equipped) eq.push("Midas");
-    if (s.is_drone_frogger_equipped) eq.push("Frogger");
-    if (s.is_drone_elixir_equipped) eq.push("Elixir");
-    if (s.is_drone_veinseeker_equipped) eq.push("Veinseeker");
-    var hasStatue = Object.keys(s).some(function(k) { return k.indexOf("statue_") === 0 && s[k] > 0; });
-    var hasFuel = (s.coal_generation_seconds && s.coal_generation_seconds < 90) ||
-      Object.keys(s).some(function(k) { return k.indexOf("_fuel_grade") !== -1 && s[k] > 0; });
-    return {
-      version: d.version || "?",
-      obelisk_level: Number(s.obelisk_level || 0),
-      xp_level_cap: Number(s.xp_level_cap || 0),
-      current_floor: Number(s.current_floor || 0),
-      worlds_unlocked: Number(s.worlds_unlocked || 1),
-      pickaxe_damage: Number(s.pickaxe_damage || 0),
-      pickaxe_speed: Number(s.pickaxe_attack_speed_per_second || 1),
-      pickaxe_crit: Number(s.pickaxe_crit_chance || 0),
-      pickaxe_crit_dmg: Number(s.pickaxe_crit_damage || 2),
-      pickaxe_super_crit: Number(s.pickaxe_super_crit_chance || 0),
-      pickaxe_super_dmg: Number(s.pickaxe_super_crit_damage || 2),
-      pickaxe_ultra_crit: Number(s.pickaxe_ultra_crit_chance || 0),
-      pickaxe_ultra_dmg: Number(s.pickaxe_ultra_crit_damage || 3),
-      obelisk_armor_reduction: Number(s.obelisk_armor_reduction !== undefined ? s.obelisk_armor_reduction : 1),
-      obelisk_timer_add: Number(s.obelisk_timer_add || 0),
-      bomb_capacity: Number(s.bomb_capacity || 0),
-      bomb_recharge: Number(s.bomb_recharge_speed || 1),
-      bomb_super_crit: Number(s.bomb_super_crit_chance || 0),
-      bomb_battery_cap_increases: Number(s.bomb_battery_cap_increases || 0),
-      bomb_cherry3x_chance: Number(s.bomb_cherry3x_chance || 0),
-      freebie_gems_bonus: Number(s.freebie_gems_bonus || 0),
-      freebie_cooldown_seconds: Number(s.freebie_cooldown_seconds || 0),
-      freebie_bank_cap: Number(s.freebie_bank_cap || 0),
-      stonks_chance: Number(s.stonks_chance || 0),
-      prestige_point_multi: Number(s.prestige_point_multi || 1),
-      experience_multi: Number(s.experience_multi || 1),
-      drone_dmg: Number(s.drone_damage_percent || 0),
-      drone_rapid: Number(s.drone_rapid_fire_chance || 0),
-      drone_triple: Number(s.drone_triple_damage_chance || 0),
-      eqList: eq, suitsCount: so.filter(function(x) { return x > 0; }).length,
-      pets: { Crab: Number(p[0] || 0), Dwarf: Number(p[1] || 0), Duck: Number(p[2] || 0), Rabbit: Number(p[3] || 0) },
-      gemUpgrades: { pick: Number(gu[0] || 0), bomb: Number(gu[1] || 0), raw: gu },
-      chall: (s.challenge_upgrades_array || []).filter(function(x) { return x > 0; }).length,
-      skill: (s.skill_tree_nodes_array || []).filter(function(x) { return x > 0; }).length,
-      coal_gen_s: Number(s.coal_generation_seconds || 90),
-      vein_income: Number(s.vein_income_multi || 1),
-      star_spawn: Number(s.star_spawn_rate || 1),
-      fish_power: Number(s.fishing_rod_power || 10),
-      hasFuel: hasFuel, hasStatue: hasStatue,
-      hasVeins: s.vein_researched_array > 0 || s.vein_income_multi > 1.05 || s.worlds_unlocked >= 2,
-      hasStars: (s.star_spawn_rate || 1) > 1 || (s.star_auto_catch_chance || 0) > 0,
-      hasFish: (s.fishing_upgrades_array || []).some(function(x) { return x > 0; })
+function parsJ(r){
+  var cl=extJ(r);if(!cl)return null;
+  try{
+    var d=JSON.parse(cl),s=d.stats||d,p=s.pet_array||[],gu=s.gem_upgrades_array||[];
+    var hasF=(s.coal_generation_seconds||90)<90||Object.keys(s).some(function(k){return k.indexOf("_fuel_grade")!==-1&&s[k]>0});
+    return{
+      ver:d.version||"?",ob:Number(s.obelisk_level||0),cap:Number(s.xp_level_cap||0),fl:Number(s.current_floor||0),w:Number(s.worlds_unlocked||1),
+      dmg:Number(s.pickaxe_damage||0),spd:Number(s.pickaxe_attack_speed_per_second||1),
+      cc:Number(s.pickaxe_crit_chance||0),cd:Number(s.pickaxe_crit_damage||2),
+      sc:Number(s.pickaxe_super_crit_chance||0),sd:Number(s.pickaxe_super_crit_damage||2),
+      uc:Number(s.pickaxe_ultra_crit_chance||0),ud:Number(s.pickaxe_ultra_crit_damage||3),
+      ar:Number(s.obelisk_armor_reduction!==undefined?s.obelisk_armor_reduction:1),tm:Number(s.obelisk_timer_add||0),
+      bCap:Number(s.bomb_capacity||0),bRe:Number(s.bomb_recharge_speed||1),bSC:Number(s.bomb_super_crit_chance||0),
+      bat:Number(s.bomb_battery_cap_increases||0),ch3:Number(s.bomb_cherry3x_chance||0),
+      fG:Number(s.freebie_gems_bonus||0),fS:Number(s.freebie_cooldown_seconds||0),fC:Number(s.freebie_bank_cap||0),
+      st:Number(s.stonks_chance||0),ppx:Number(s.prestige_point_multi||1),xpx:Number(s.experience_multi||1),
+      dD:Number(s.drone_damage_percent||0),dR:Number(s.drone_rapid_fire_chance||0),dT:Number(s.drone_triple_damage_chance||0),
+      pets:{Crab:Number(p[0]||0),Dwarf:Number(p[1]||0),Duck:Number(p[2]||0),Rabbit:Number(p[3]||0)},
+      gem:{pk:Number(gu[0]||0),bm:Number(gu[1]||0)},
+      ch:(s.challenge_upgrades_array||[]).filter(function(x){return x>0}).length,
+      sk:(s.skill_tree_nodes_array||[]).filter(function(x){return x>0}).length,
+      hasF:hasF,coal:Number(s.coal_generation_seconds||90),vInc:Number(s.vein_income_multi||1),
+      hasV:s.worlds_unlocked>=2||s.vein_income_multi>1.05,
+      hasSt:Object.keys(s).some(function(k){return k.indexOf("statue_")===0&&s[k]>0}),
+      hasSr:(s.star_spawn_rate||1)>1
     };
-  } catch (e) { return { error: true }; }
+  }catch(e){return{error:true}}
 }
 
-function buildAutoGoal(p) {
-  var ob = p.obelisk_level;
-  var nextOb = ob + 1;
-  var baseArmor = nextOb <= 60 ? Math.round(10 * Math.pow(2.8, nextOb - 1)) : 0;
-  var realArmor = baseArmor * p.obelisk_armor_reduction;
-  var meatDmg = p.pickaxe_damage * 2.0;
-  var missing = realArmor > 0 && meatDmg < realArmor ? fmtNum(realArmor - meatDmg) : null;
+function tile(ic,lb,vl,dl){return'<div class="stile"><div class="sico">'+ic+'</div><div class="si"><span>'+esc(lb)+'</span><strong>'+esc(vl)+(dl||"")+'</strong></div></div>'}
+function dTag(c,p,pct){if(p===undefined||p===null||c===p)return"";if(pct){var d=Math.round((c-p)*100);return d?'<span class="dlt'+(d<0?" n":"")+'">'+(d>0?"+":"")+d+'%</span>':""}var f=c-p;return'<span class="dlt'+(f<0?" n":"")+'">'+(f>0?"↑+":"↓")+fn(f)+'</span>'}
 
-  var title = "Przebij OB " + nextOb + " i przygotuj kolejny Prestige";
-  var reward = "Poziom cap +5 i kolejne nagrody OB " + nextOb;
-  var steps = [];
-
-  if (ob === 17) {
-    title = "Zbij OB 18, żeby odblokować Drone Fuel i otworzyć Gifts";
-    reward = "Nagroda OB 18: 240 Gemów, 100x Fuel, 30x Blue Cow, Drone Fuel, Transmuter Bar Multi";
-    steps = [
-      missing ? ("Podbij kilof w Prestige/Tier 3 — z Primal Meat brakuje ~" + missing + " do pancerza " + fmtNum(realArmor)) : ("Masz już przebicie z Primal Meat — atakuj OB 18 pełnym zestawem itemów!"),
-      p.pets.Dwarf < 3 ? ("Leveluj Dwarfa (aktualnie Lvl " + p.pets.Dwarf + ") klikając 1. poz. Upgrades powyżej 25 lvl") : ("Dwarf gotowy (Lvl " + p.pets.Dwarf + ") — rozwijaj też Craba pod Bomb Cap"),
-      p.stonks_chance <= 0 ? ("W Drzewku kieruj kolejne SP na Gem Bomb → Stonks") : ("Stonks aktywne — zostawiaj Cherry Bomb w Auto-Bomberze na noc → Battery")
-    ];
-  } else if (ob === 18) {
-    title = "Ulepsz Coal Generator (OB 18) i szykuj się na ścianę OB 19";
-    reward = "Nagroda OB 19: 250 Gemów, 1x Divine Chest, 1x Freebie Sticker, Construct (World 2/Veins), Tier 4, Veinseeker Suit";
-    steps = [
-      "Najpierw ulepsz Coal / Fuel Generator (do ok. 16 lvl) zanim spalisz paliwo — i otwórz zachowane Gifts!",
-      p.gemUpgrades.pick < 10 ? ("Wymaksuj Pickaxe Damage 1.20x w sklepie (masz " + p.gemUpgrades.pick + "/10)") : (missing ? ("Podbij T3 Pickaxe / Armor — z Primal Meat brakuje ~" + missing + " do pancerza OB 19") : "Atakuj OB 19 z pełnym zestawem itemów (Meat + Cake + Coffee + Apple + Pike)"),
-      p.pets.Dwarf < 4 ? ("Dociągnij Dwarfa powyżej Lvl " + p.pets.Dwarf + " (kluczowy pod OB 19)") : "Dopychaj Challenges w dół do Obelisk Armor -12% (~20. Challenge)"
-    ];
-  } else if (ob === 19) {
-    title = "Rozbuduj Construct (World 2): Veins, Statues i pierwsze karty rud/sztabek";
-    reward = "Nagroda OB 20: 275 Gemów, 20x Gifts, Ore Income 2x (4h)";
-    steps = [
-      "Odblokuj Veins (zacznie levelować pet Duck!) i stawiaj pierwsze Statues w Construct",
-      "Zbieraj i złoc (gild) najpierw karty rud (Ore Cards), potem karty sztabek (Bar Cards)",
-      "Zdobądź 1. artefakt Tier 4 i zbieraj DP pod Veinseeker Suit"
-    ];
-  } else if (ob === 20) {
-    title = "Wzmacniaj Statues i Veins pod szybki OB 21";
-    reward = "Nagroda OB 21: 300 Gemów, 80x Relic Chests, Bar Output Multi 1.05x";
-    steps = [
-      "Wykorzystaj Ore Income 2x (4h) na pchnięcie Statues i ulepszeń Tier 4",
-      "Rozwijaj dalej pet Duck (Veins) i Rabbit (Contracts)",
-      missing ? ("Pod OB 21 brakuje ~" + missing + " dmg z Primal Meat") : "Domknij OB 21 po kolejnym resecie"
-    ];
-  } else if (ob >= 21 && ob < 23) {
-    title = "Ozłóć wszystkie Statues i szykuj wejście w Stargazing (OB 23)";
-    reward = "OB 23 odblokowuje: Stargazing, Starburst / Elixir / Void Suits";
-    steps = [
-      "Priorytet: złocenie (gild) wszystkich Statues zanim zaczniesz mocno farmić gwiazdy",
-      "Podbijaj Vein Spawn Rate w Tier 4 i na petach",
-      missing ? ("Pod OB " + nextOb + " brakuje ~" + missing + " dmg z Primal Meat") : ("Atakuj OB " + nextOb + " z itemami")
-    ];
-  } else if (ob >= 23 && ob < 26) {
-    title = "Dociągnij Stargazing i leć po 3. drona (OB 26)";
-    reward = "OB 26 odblokowuje: Three's A Crowd w Drzewku (3. dron za 40 SP)";
-    steps = [
-      "Odblokuj pierwszą gwiazdę w Stargazing i pilnuj buffów z Lootbugów",
-      "Odkładaj Skill Points pod Three's A Crowd (40 SP po OB 26)",
-      missing ? ("Pod OB " + nextOb + " brakuje ~" + missing + " dmg z Primal Meat") : ("Pchaj OB " + nextOb + "!")
-    ];
-  } else {
-    title = "Rozwijaj wszystkie menu równolegle i przebij OB " + nextOb;
-    reward = ob < 30 ? "Kolejny duży próg: OB 30 (Archaeology)" : (ob < 35 ? "Kolejny duży próg: OB 35 (Platinized Statues)" : (ob < 37 ? "Kolejny duży próg: OB 37 (Fishing)" : "Kolejny duży próg: OB 42 (World 3 Monument)"));
-    steps = [
-      missing ? ("Pod OB " + nextOb + " brakuje ~" + missing + " dmg z Primal Meat — inwestuj w artefakty / Armor") : ("Przebijasz pancerz OB " + nextOb + " z Primal Meat — bij z pełnym zestawem itemów!"),
-      "Utrzymuj Auto-Bombera (Cherry → Battery / Gem Bomb) i ulepszaj paliwo dronów",
-      "Rób kolejne Challenges i leveluj wszystkie odblokowane Pety"
-    ];
-  }
-
-  return { ob: ob, title: title, reward: reward, steps: steps, done: steps.map(function() { return false; }), custom: false };
-}
-
-function ensureRunGoal(p, forceReset) {
-  if (!p || p.error) return;
-  if (forceReset || st.runGoal.ob !== p.obelisk_level || !st.runGoal.title) {
-    st.runGoal = buildAutoGoal(p);
-    saveL("iom_run_goal", JSON.stringify(st.runGoal));
-  }
-}
-
-function renderRunGoal(p) {
-  if (!p || p.error) {
-    $("miniGoalBadge").textContent = "OB ?";
-    $("miniGoalTitle").textContent = "Wklej JSON z gry, aby wygenerować cel na ten run.";
-    $("miniGoalSub").textContent = "";
-    $("goalStageBadge").textContent = "OB ?";
-    $("goalTitle").textContent = "Wklej JSON z gry w zakładce Plan.";
-    $("goalReward").textContent = "";
-    $("goalStepsList").innerHTML = "";
-    return;
-  }
-  ensureRunGoal(p, false);
-  var g = st.runGoal;
-  var stageTxt = "OB " + g.ob + " → " + (g.ob + 1) + (g.custom ? " (AI)" : "");
-  $("miniGoalBadge").textContent = stageTxt;
-  $("miniGoalTitle").textContent = g.title;
-  $("miniGoalSub").textContent = g.reward;
-  $("goalStageBadge").textContent = stageTxt;
-  $("goalTitle").textContent = g.title;
-  $("goalReward").textContent = g.reward;
-
-  var box = $("goalStepsList");
-  box.innerHTML = "";
-  g.steps.forEach(function(txt, idx) {
-    var isDone = !!(g.done && g.done[idx]);
-    var row = document.createElement("div");
-    row.className = "chk-item" + (isDone ? " done" : "");
-    var left = document.createElement("div"); left.className = "chk-left";
-    var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = isDone;
-    cb.onchange = function() {
-      if (!Array.isArray(st.runGoal.done)) st.runGoal.done = [];
-      st.runGoal.done[idx] = cb.checked;
-      saveL("iom_run_goal", JSON.stringify(st.runGoal));
-      renderRunGoal(parseJson($("rawJson").value));
-    };
-    var sp = document.createElement("span"); sp.textContent = txt;
-    left.appendChild(cb); left.appendChild(sp);
-    row.appendChild(left);
-    box.appendChild(row);
-  });
-}
-
-function makeSnap(p) {
-  return {
-    ob: p.obelisk_level, fl: p.current_floor, dmg: p.pickaxe_damage,
-    cap: p.bomb_capacity, bat: p.bomb_battery_cap_increases,
-    ar: p.obelisk_armor_reduction, ppx: p.prestige_point_multi,
-    xpx: p.experience_multi, pets: p.pets.Crab + p.pets.Dwarf + p.pets.Duck + p.pets.Rabbit
-  };
-}
-function deltaTag(cur, prev, isPct) {
-  if (prev === undefined || prev === null || cur === prev) return "";
-  if (isPct) {
-    var diff = Math.round((cur - prev) * 100);
-    if (!diff) return "";
-    return '<span class="delta ' + (diff < 0 ? 'neg' : '') + '">' + (diff > 0 ? '+' : '') + diff + '%</span>';
-  }
-  var df = cur - prev;
-  return '<span class="delta ' + (df < 0 ? 'neg' : '') + '">' + (df > 0 ? '↑+' : '↓') + fmtNum(df) + '</span>';
-}
-
-function updObCalc(p) {
-  var g = $("gridObCalc");
-  if (!p || p.error) { g.innerHTML = '<div class="st">Wklej JSON w zakładce Plan.</div>'; $("calcFightsResult").textContent = ""; return; }
-  var nextOb = p.obelisk_level + 1;
-  $("calcObBadge").textContent = "OB " + nextOb;
-  var baseArmor = nextOb <= 60 ? Math.round(10 * Math.pow(2.8, nextOb - 1)) : 0;
-  var realArmor = baseArmor * p.obelisk_armor_reduction;
-  var meatDmg = p.pickaxe_damage * 2.0;
-  var comboDmg = p.pickaxe_damage * 2.3;
-  var statusBase = p.pickaxe_damage > realArmor ? ("+" + fmtNum(p.pickaxe_damage - realArmor) + " ✅") : ("brak " + fmtNum(realArmor - p.pickaxe_damage));
-  var statusMeat = meatDmg > realArmor ? ("+" + fmtNum(meatDmg - realArmor) + " ✅") : ("brak " + fmtNum(realArmor - meatDmg));
-  g.innerHTML =
-    tile("🛡️", "Pancerz OB " + nextOb + " (baz.)", baseArmor ? fmtNum(baseArmor) : "OB>60") +
-    tile("🔻", "Po Twojej red. (" + Math.round((1 - p.obelisk_armor_reduction) * 100) + "%)", baseArmor ? fmtNum(realArmor) : "-") +
-    tile("⛏️", "Kilof baza vs pancerz", baseArmor ? statusBase : fmtNum(p.pickaxe_damage)) +
-    tile("🍖", "Z Primal Meat (~2x)", baseArmor ? statusMeat : fmtNum(meatDmg));
-  var hpVal = parseSuffixNum($("calcHpInput").value);
-  var eff = comboDmg - realArmor;
-  if (hpVal > 0 && baseArmor > 0) {
-    if (eff <= 0) {
-      $("calcFightsResult").textContent = "Nawet z Primal Meat + Rock Cake (~" + fmtNum(comboDmg) + ") nie przebijasz pancerza " + fmtNum(realArmor) + ".";
-    } else {
-      var critMul = 1 + (p.pickaxe_crit / 100) * (p.pickaxe_crit_dmg - 1);
-      var scMul = 1 + (p.pickaxe_super_crit / 100) * (p.pickaxe_super_dmg - 1);
-      var ucMul = 1 + (p.pickaxe_ultra_crit / 100) * (p.pickaxe_ultra_dmg - 1);
-      var fightSec = 30 + p.obelisk_timer_add;
-      var dmgPerFight = eff * critMul * scMul * ucMul * p.pickaxe_speed * fightSec;
-      var fights = Math.ceil(hpVal / Math.max(1, dmgPerFight));
-      $("calcFightsResult").textContent = "Szac. (Meat+Cake+krytyki): ~" + fmtNum(dmgPerFight) + " HP / walkę → ok. " + fights + " walk.";
-    }
-  } else {
-    $("calcFightsResult").textContent = "Wpisz HP obelisku z gry powyżej, aby policzyć przybliżoną liczbę walk.";
-  }
-}
-
-function updCherryCalc() {
-  var n = Math.max(0, Number($("cherryCount").value || 0));
-  var p3 = Math.max(0, Math.min(100, Number($("cherry3x").value || 0))) / 100;
-  var expCharges = n * (1 + 2 * p3);
-  var expCap = expCharges * 0.001;
-  $("cherryResult").textContent = "Średnio " + expCharges.toFixed(1) + " ładunków Cherry → ~" + expCap.toFixed(2) + " stałego +1 Bomb Cap z Battery Bomb.";
-}
-
-function renderTracker(p) {
-  var wsEl = $("workshopList"), gmEl = $("gemList"), glEl = $("goalList");
-  wsEl.innerHTML = "";
-  var doneWs = 0;
-  st.tracker.ws.forEach(function(it, idx) {
-    if (it.done) doneWs++;
-    var row = document.createElement("div"); row.className = "chk-item" + (it.done ? " done" : "");
-    var left = document.createElement("div"); left.className = "chk-left";
-    var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!it.done;
-    cb.onchange = function() { st.tracker.ws[idx].done = cb.checked; saveL("iom_tracker", JSON.stringify(st.tracker)); renderTracker(parseJson($("rawJson").value)); };
-    var sp = document.createElement("span"); sp.textContent = it.name;
-    left.appendChild(cb); left.appendChild(sp);
-    var lv = document.createElement("input"); lv.type = "text"; lv.className = "chk-lvl"; lv.placeholder = "lvl"; lv.value = it.lvl || "";
-    lv.oninput = function() { st.tracker.ws[idx].lvl = lv.value; saveL("iom_tracker", JSON.stringify(st.tracker)); };
-    row.appendChild(left); row.appendChild(lv);
-    if (it.custom) {
-      var dl = document.createElement("button"); dl.type = "button"; dl.className = "red cmp"; dl.textContent = "×";
-      dl.onclick = function() { st.tracker.ws.splice(idx, 1); saveL("iom_tracker", JSON.stringify(st.tracker)); renderTracker(parseJson($("rawJson").value)); };
-      row.appendChild(dl);
-    }
-    wsEl.appendChild(row);
-  });
-  $("wsBadge").textContent = doneWs + "/" + st.tracker.ws.length;
-
-  gmEl.innerHTML = "";
-  $("gemSyncInfo").textContent = (p && !p.error)
-    ? ("Z JSON-a: Pickaxe 1.20x = " + p.gemUpgrades.pick + "/10 | Bomb Dmg/Cap = " + p.gemUpgrades.bomb + "/10")
-    : "Wklej JSON, aby zobaczyć poziomy Gem Upgrades.";
-  st.tracker.gems.forEach(function(it, idx) {
-    var row = document.createElement("div"); row.className = "chk-item" + (it.done ? " done" : "");
-    var left = document.createElement("div"); left.className = "chk-left";
-    var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!it.done;
-    cb.onchange = function() { st.tracker.gems[idx].done = cb.checked; saveL("iom_tracker", JSON.stringify(st.tracker)); renderTracker(parseJson($("rawJson").value)); };
-    var sp = document.createElement("span"); sp.textContent = it.name;
-    left.appendChild(cb); left.appendChild(sp); row.appendChild(left); gmEl.appendChild(row);
-  });
-
-  var goals = [
-    ["Pickaxe Gem 10/10", p && !p.error && p.gemUpgrades.pick >= 10],
-    ["OB 18: Drone Fuel + otworzyć Gifts!", p && !p.error && p.obelisk_level >= 18],
-    ["OB 19: World 2, Construct, Tier 4, Veins", p && !p.error && p.obelisk_level >= 19],
-    ["Odblokować peta Duck (5+ total pet lvl)", p && !p.error && p.pets.Duck > 0],
-    ["Odblokować peta Rabbit (Contracts)", p && !p.error && p.pets.Rabbit > 0],
-    ["Odblokować Stonks w Drzewku", p && !p.error && p.stonks_chance > 0],
-    ["OB 23: Stargazing & nowe skafandry", p && !p.error && p.obelisk_level >= 23],
-    ["OB 26: 3. dron (Three's A Crowd, 40 SP)", p && !p.error && p.obelisk_level >= 26],
-    ["OB 30: Archaeology", p && !p.error && p.obelisk_level >= 30],
-    ["OB 37: Fishing", p && !p.error && p.obelisk_level >= 37],
-    ["OB 42: World 3 Monument", p && !p.error && p.obelisk_level >= 42]
-  ];
-  glEl.innerHTML = goals.map(function(g) {
-    return '<div class="chk-item' + (g[1] ? ' done' : '') + '"><span>' + (g[1] ? '✅ ' : '⬜ ') + escH(g[0]) + '</span></div>';
-  }).join("");
-}
-
-function renderProf(raw) {
-  var p = parseJson(raw);
-  var bg = $("jsonBadge"), gp = $("gridPickaxe"), gb = $("gridBombs"), gt = $("gridPets"), gn = $("gridBonus");
-  if (!p) {
-    bg.textContent = "Brak JSON";
-    gp.innerHTML = '<div class="st">Wklej JSON w zakładce Plan.</div>';
-    gb.innerHTML = ""; gt.innerHTML = ""; gn.innerHTML = ""; $("cardDynamic").classList.add("hid");
-    $("hudOb").textContent = "-"; $("hudCap").textContent = "-"; $("hudFloor").textContent = "-";
-    updObCalc(null); renderTracker(null); renderRunGoal(null); return;
-  }
-  if (p.error) { bg.textContent = "Błędny JSON"; return; }
-  var pv = st.prevSnap;
-  bg.textContent = p.version + " | OB " + p.obelisk_level;
-  $("profVer").textContent = p.version;
-  $("hudOb").textContent = "#" + p.obelisk_level;
-  $("hudCap").textContent = p.xp_level_cap;
-  $("hudFloor").textContent = "F" + p.current_floor;
-  $("hdrDrone1").textContent = p.eqList[0] || "Dron 1";
-  $("hdrDrone2").textContent = p.eqList[1] || "Dron 2";
-  $("cherry3x").value = Math.round(p.bomb_cherry3x_chance * 100);
-  updCherryCalc(); updObCalc(p); renderRunGoal(p);
-
-  gp.innerHTML =
-    tile("⛏️", "Pickaxe Dmg", fmtNum(p.pickaxe_damage), pv ? deltaTag(p.pickaxe_damage, pv.dmg) : "") +
-    tile("🛡️", "Red. Pancerza", Math.round((1 - p.obelisk_armor_reduction) * 100) + "%", pv ? deltaTag(pv.ar, p.obelisk_armor_reduction, true) : "") +
-    tile("💥", "Super / Ultra", p.pickaxe_super_crit + "% / " + p.pickaxe_ultra_crit + "%") +
-    tile("💎", "Gem Kilof / Spd", p.gemUpgrades.pick + "/10 | " + p.pickaxe_speed + "/s");
-  $("deltaSummary").textContent = pv ? ("Porównano z poprzednim snapshotem (OB #" + pv.ob + ", F" + pv.fl + ").") : "Wklej kolejny JSON później, aby zobaczyć strzałki przyrostu.";
-
-  gb.innerHTML =
-    tile("💣", "Bomb Cap", p.bomb_capacity, pv ? deltaTag(p.bomb_capacity, pv.cap) : "") +
-    tile("🔋", "Battery+ Cap", "+" + p.bomb_battery_cap_increases, pv ? deltaTag(p.bomb_battery_cap_increases, pv.bat) : "") +
-    tile("🍒", "3x Cherry %", Math.round(p.bomb_cherry3x_chance * 100) + "%") +
-    tile("⚡", "Rech / Crit", p.bomb_recharge.toFixed(2) + "x | " + p.bomb_super_crit + "%");
-
-  var totPets = p.pets.Crab + p.pets.Dwarf + p.pets.Duck + p.pets.Rabbit;
-  $("petTotalBadge").textContent = totPets + " lvl";
-  gt.innerHTML = [
-    ["Crab", p.pets.Crab, "🦀", "Basic Bomb (1/5000)"],
-    ["Dwarf", p.pets.Dwarf, "🧔", "1. poz. Upgrades >25"],
-    ["Duck", p.pets.Duck, "🦆", "Veins (OB 19)"],
-    ["Rabbit", p.pets.Rabbit, "🐇", "Contracts"]
-  ].map(function(x) {
-    return '<div class="pcard ' + (x[1] > 0 ? "unl" : "lck") + '"><div class="ptop"><span style="font-size:20px">' + x[2] +
-      '</span><div><div class="pname">' + x[0] + '</div><div class="plvl">Lvl ' + x[1] + '/10</div></div></div>' +
-      '<div class="pdesc">' + x[3] + '</div><div class="pbar"><div style="width:' + Math.min(100, x[1] * 10) + '%"></div></div></div>';
-  }).join("");
-
-  gn.innerHTML =
-    tile("⭐", "PPx / XPx", p.prestige_point_multi.toFixed(2) + "x / " + p.experience_multi.toFixed(2) + "x") +
-    tile("🎁", "Freebies", "+" + p.freebie_gems_bonus + "g | " + p.freebie_cooldown_seconds + "s | " + p.freebie_bank_cap) +
-    tile("🤖", "Drony", p.drone_dmg + "% | " + p.drone_rapid + "% Rap | " + p.drone_triple + "% 3x") +
-    tile("🌳", "Drzewko / Chall", p.skill + " węz. | " + p.chall + " rzęd. | Stonks " + p.stonks_chance + "%");
-
-  var dyn = [];
-  if (p.hasFuel) dyn.push(tile("⛽", "Fuel / Coal", p.coal_gen_s + "s/węgiel"));
-  if (p.hasVeins) dyn.push(tile("💎", "Veins / W" + p.worlds_unlocked, "Multi " + p.vein_income.toFixed(2) + "x"));
-  if (p.hasStatue) dyn.push(tile("🗿", "Statues", "Aktywne!"));
-  if (p.hasStars) dyn.push(tile("🌟", "Stars", p.star_spawn.toFixed(2) + "x"));
-  if (p.hasFish) dyn.push(tile("🎣", "Fishing", "Moc " + p.fish_power));
-  $("cardDynamic").classList.toggle("hid", dyn.length === 0);
-  $("gridDynamic").innerHTML = dyn.join("");
-
-  renderTracker(p);
-}
-
-function applyJson(raw, noti) {
-  var cl = extractJson(raw);
-  if (!cl) { saveL("iom_last_json", ""); renderProf(""); if (noti) toast("🧹 Wyczyszczono JSON"); return false; }
-  var p = parseJson(cl);
-  if (p && !p.error) {
-    var oldP = parseJson(st.lastJson);
-    var beatOb = oldP && !oldP.error && p.obelisk_level > oldP.obelisk_level;
-    if (oldP && !oldP.error && (oldP.pickaxe_damage !== p.pickaxe_damage || oldP.current_floor !== p.current_floor || oldP.obelisk_level !== p.obelisk_level)) {
-      st.prevSnap = makeSnap(oldP);
-      saveL("iom_prev_snap", JSON.stringify(st.prevSnap));
-    }
-    st.lastJson = cl;
-    $("rawJson").value = cl;
-    saveL("iom_last_json", cl);
-    if (beatOb) ensureRunGoal(p, true);
-    renderProf(cl);
-    ["pillOb", "pillCap", "pillFloor"].forEach(function(id) {
-      var e = $(id); e.classList.remove("flash"); void e.offsetWidth; e.classList.add("flash");
-      setTimeout(function() { e.classList.remove("flash"); }, 700);
+function renderPre(){
+  $("prPP").value=st.prestige.pp||"";$("prPend").value=st.prestige.pend||"";
+  var box=$("preTiers");box.innerHTML="";var totU=0;
+  var tiers=[{t:1,lb:"TIER 1 (Podstawowy)",c:"t1"},{t:2,lb:"TIER 2 (OB 8)",c:"t2"},{t:3,lb:"TIER 3 (OB 14)",c:"t3"},{t:4,lb:"TIER 4 (OB 19)",c:"t4"}];
+  tiers.forEach(function(td){
+    var list=ART_DEFS.filter(function(a){return a.t===td.t});
+    var unl=0,lvS=0,mxS=0;
+    list.forEach(function(a){var x=st.prestige.items[a.id];if(x.lvl>0)unl++;lvS+=Number(x.lvl||0);mxS+=Number(x.max||a.m)});
+    totU+=unl;
+    var sc=st.prestige.summon[td.t]||0;
+    var card=document.createElement("div");card.className="card "+td.c;
+    card.innerHTML='<div class="ch"><h2 class="ct px">'+td.lb+'</h2><span class="bdg">'+unl+'/'+list.length+' • '+lvS+'/'+mxS+(sc>0?' • +'+fn(sc)+'PP':'')+'</span></div>';
+    list.forEach(function(a){
+      var x=st.prestige.items[a.id];
+      var isMx=x.lvl>=x.max&&x.max>0,isLk=!x.lvl;
+      var bonVal=(Math.round(a.b*x.lvl*100)/100);
+      var bonTxt=(bonVal>0?"+":"")+bonVal+a.u;
+      var row=document.createElement("div");row.className="arow"+(isMx?" mx":isLk?" lk":"");
+      row.innerHTML='<div class="aico">'+AI[a.ic]+'</div><div class="amid"><div class="aname"><span>'+esc(a.n)+'</span><span class="abon">'+esc(bonTxt)+'</span></div><div class="pb"><div style="width:'+Math.min(100,x.max?x.lvl/x.max*100:0)+'%"></div></div><div class="ainp"><small>lvl</small><input class="lv" type="number" min="0" value="'+x.lvl+'"/><small>/</small><input class="mx" type="number" min="1" value="'+x.max+'"/><small>PP</small><input class="co" type="number" min="0" placeholder="cena" value="'+(x.cost||"")+'"/></div></div>';
+      var ins=row.querySelectorAll("input");
+      ins[0].onchange=function(){x.lvl=Math.max(0,Number(ins[0].value||0));sv("iom_prestige",JSON.stringify(st.prestige));renderPre()};
+      ins[1].onchange=function(){x.max=Math.max(1,Number(ins[1].value||a.m));sv("iom_prestige",JSON.stringify(st.prestige));renderPre()};
+      ins[2].onchange=function(){x.cost=Math.max(0,Number(ins[2].value||0));sv("iom_prestige",JSON.stringify(st.prestige));updRoi()};
+      card.appendChild(row);
     });
-    if (noti) toast(beatOb ? ("🏆 Nowy cel runu dla OB #" + p.obelisk_level + "!") : ("✅ OB #" + p.obelisk_level + " | F" + p.current_floor + " | " + fmtNum(p.pickaxe_damage)));
-    return true;
-  }
-  renderProf(cl); if (noti) toast("❌ Niepoprawny JSON"); return false;
-}
-
-function renderHistoryEditor() {
-  $("historyCount").textContent = st.history.length + " tur";
-  var ed = $("historyEditor");
-  if (!st.history.length) { ed.innerHTML = '<div class="st">Brak zapisanych tur.</div>'; return; }
-  ed.innerHTML = "";
-  st.history.forEach(function(t, idx) {
-    var div = document.createElement("div"); div.className = "hist-item";
-    var hd = document.createElement("div"); hd.className = "hist-head";
-    var title = document.createElement("span"); title.textContent = "#" + (idx + 1) + " " + String(t.user || "").slice(0, 38);
-    var del = document.createElement("button"); del.type = "button"; del.className = "red cmp"; del.textContent = "Usuń";
-    del.onclick = function() { st.history.splice(idx, 1); saveL("iom_history", JSON.stringify(st.history)); renderHistoryEditor(); toast("🗑️ Usunięto turę #" + (idx + 1)); };
-    hd.appendChild(title); hd.appendChild(del);
-    var bd = document.createElement("div"); bd.className = "hist-body"; bd.textContent = String(t.model || "").slice(0, 120);
-    div.appendChild(hd); div.appendChild(bd); ed.appendChild(div);
+    box.appendChild(card);
   });
+  $("prTot").textContent=totU+"/25";
+  updRoi();
 }
-
-function procImg(f) {
-  return new Promise(function(res) {
-    var r = new FileReader();
-    r.onload = function() {
-      var du = r.result;
-      if (f.size <= 2097152) { res({ base64: du.split(",")[1], mime: f.type || "image/jpeg", dataUrl: du }); return; }
-      var im = new Image();
-      im.onload = function() {
-        var w = im.width, h = im.height;
-        if (w > 2000 || h > 2000) { var k = Math.min(2000 / w, 2000 / h); w = Math.round(w * k); h = Math.round(h * k); }
-        var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
-        cv.getContext("2d").drawImage(im, 0, 0, w, h);
-        var cp = cv.toDataURL("image/jpeg", 0.9);
-        res({ base64: cp.split(",")[1], mime: "image/jpeg", dataUrl: cp });
-      };
-      im.onerror = function() { res({ base64: du.split(",")[1], mime: f.type || "image/jpeg", dataUrl: du }); };
-      im.src = du;
-    };
-    r.readAsDataURL(f);
-  });
-}
-
-function setupImgs(pId, cId, iId, gId, cntId, getL, setL) {
-  var pb = $(pId), cb = $(cId), inp = $(iId), gr = $(gId), cnt = $(cntId);
-  function ren() {
-    var l = getL(); cnt.textContent = l.length; cb.style.display = l.length ? "inline-flex" : "none"; gr.innerHTML = "";
-    l.forEach(function(it, idx) {
-      var bx = document.createElement("div"); bx.className = "tbox";
-      var im = document.createElement("img"); im.src = it.dataUrl;
-      var dl = document.createElement("button"); dl.type = "button"; dl.className = "tdel"; dl.textContent = "×";
-      dl.onclick = function() { setL(getL().filter(function(_, i) { return i !== idx; })); ren(); };
-      bx.appendChild(im); bx.appendChild(dl); gr.appendChild(bx);
-    });
-  }
-  pb.onclick = function() { inp.click(); };
-  inp.onchange = async function() {
-    var fs = Array.prototype.slice.call(inp.files || []); if (!fs.length) return;
-    var cur = getL().slice(), sp = 6 - cur.length;
-    if (sp <= 0) { toast("⚠️ Maks. 6 zdjęć"); inp.value = ""; return; }
-    var tp = fs.slice(0, sp);
-    for (var i = 0; i < tp.length; i++) cur.push(await procImg(tp[i]));
-    setL(cur); ren(); inp.value = ""; toast("📷 Dodano " + tp.length + " (" + cur.length + "/6)");
-  };
-  cb.onclick = function() { setL([]); inp.value = ""; ren(); };
-}
-setupImgs("btnPickMainImgs", "btnClearImg", "screenshotInput", "previewGrid", "mainImgCount", function() { return mainImgs; }, function(v) { mainImgs = v; });
-setupImgs("btnPickEvImgs", "evClearImg", "evScreenshot", "evPreviewGrid", "evImgCount", function() { return evImgs; }, function(v) { evImgs = v; });
-
-function fmtMd(md) {
-  var s = String(md)
-    .replace(/\$\$([\s\S]*?)\$\$/g, "$1").replace(/\$([^$]+)\$/g, "$1")
-    .replace(/\\text\{([^}]*)\}/g, "$1").replace(/\\mathbf\{([^}]*)\}/g, "$1")
-    .replace(/\\times/g, "×").replace(/\\cdot/g, "·").replace(/\\approx/g, "≈")
-    .replace(/\\leq/g, "≤").replace(/\\geq/g, "≥");
-  var h = escH(s)
-    .replace(/^### (.*)$/gm, "<h3>$1</h3>").replace(/^## (.*)$/gm, "<h3>$1</h3>")
-    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>").replace(/`([^`]+)`/g, "<code>$1</code>")
-    .replace(/^\* (.*)$/gm, "<li>$1</li>").replace(/^- (.*)$/gm, "<li>$1</li>");
-  return h.replace(/(<li>.*<\/li>\n?)+/g, function(m) { return "<ul>" + m + "</ul>"; }).replace(/\n/g, "<br>");
-}
-
-$("apiKey").value = st.apiKey;
-$("tavilyKey").value = st.tavilyKey;
-for (var oi = 0; oi < $("modelSelect").options.length; oi++) {
-  if ($("modelSelect").options[oi].value === st.model) $("modelSelect").value = st.model;
-}
-$("noFallback").checked = st.noFallback;
-$("useWeb").checked = st.useWeb;
-$("rawJson").value = st.lastJson;
-syncEv(); refHdr(); renderProf(st.lastJson); renderHistoryEditor(); updCherryCalc();
-
-$("apiKey").addEventListener("input", function() { saveL("iom_api_key", $("apiKey").value.trim()); refHdr(); });
-$("tavilyKey").addEventListener("input", function() { saveL("iom_tavily_key", $("tavilyKey").value.replace(/\s+/g, "")); });
-$("modelSelect").addEventListener("change", function() { saveL("iom_model", $("modelSelect").value); refHdr(); });
-$("noFallback").addEventListener("change", function() { saveL("iom_no_fb", $("noFallback").checked ? "1" : "0"); });
-$("useWeb").addEventListener("change", function() { saveL("iom_web_search", $("useWeb").checked ? "1" : "0"); refHdr(); });
-$("calcHpInput").addEventListener("input", function() { updObCalc(parseJson($("rawJson").value)); });
-$("cherryCount").addEventListener("input", updCherryCalc);
-$("cherry3x").addEventListener("input", updCherryCalc);
-["evWave", "evCorrupted", "evAutoMine", "evAutoSmelt", "evAutoSnow", "evNotes"].forEach(function(id) {
-  $(id).addEventListener("input", saveEv); $(id).addEventListener("change", saveEv);
-});
-document.querySelectorAll(".chip:not(.ev-chip)").forEach(function(b) {
-  b.addEventListener("click", function() { $("userPrompt").value = b.dataset.q; toast("Wybrano pytanie"); });
-});
-document.querySelectorAll(".ev-chip").forEach(function(b) {
-  b.addEventListener("click", function() { $("evPrompt").value = b.dataset.eq; toast("Wybrano pytanie eventowe"); });
-});
-
-$("btnAddWs").onclick = function() {
-  var name = $("newWsName").value.trim(); if (!name) return;
-  st.tracker.ws.push({ id: "c_" + Date.now(), name: name, done: true, lvl: "", custom: true });
-  $("newWsName").value = "";
-  saveL("iom_tracker", JSON.stringify(st.tracker));
-  renderTracker(parseJson($("rawJson").value));
-  toast("✅ Dodano do Workshopu");
-};
-
-$("rawJson").addEventListener("paste", function(e) {
-  var pt = e.clipboardData && e.clipboardData.getData ? e.clipboardData.getData("text") : "";
-  if (pt && pt.indexOf("{") !== -1) {
-    var l = extractJson(pt), t = parseJson(l);
-    if (t && !t.error) { e.preventDefault(); applyJson(l, true); return; }
-  }
-  setTimeout(function() { applyJson($("rawJson").value, true); }, 60);
-});
-var rT = null;
-$("rawJson").addEventListener("input", function() {
-  clearTimeout(rT);
-  rT = setTimeout(function() {
-    var v = $("rawJson").value.trim(); if (!v) { applyJson("", false); return; }
-    var t = parseJson(extractJson(v)); if (t && !t.error) applyJson(v, true);
-  }, 300);
-});
-$("btnPaste").onclick = async function() {
-  try {
-    var c = await navigator.clipboard.readText();
-    if (!c || !c.trim()) { toast("⚠️ Schowek jest pusty"); return; }
-    applyJson(c, true);
-  } catch (er) { toast("Przytrzymaj pole JSON i wybierz Wklej"); }
-};
-$("btnParse").onclick = function() { applyJson($("rawJson").value, true); };
-$("btnClearJson").onclick = function() { $("rawJson").value = ""; applyJson("", true); };
-
-$("btnCopyPlan").onclick = async function() {
-  if (!lastReply) { toast("Brak odpowiedzi do skopiowania"); return; }
-  try { await navigator.clipboard.writeText(lastReply); toast("📋 Skopiowano plan!"); } catch (e) { toast("Nie udało się skopiować"); }
-};
-$("btnCopyEvPlan").onclick = async function() {
-  if (!lastEvReply) { toast("Brak odpowiedzi do skopiowania"); return; }
-  try { await navigator.clipboard.writeText(lastEvReply); toast("📋 Skopiowano plan eventu!"); } catch (e) { toast("Nie udało się skopiować"); }
-};
-
-$("btnResetGoalAuto").onclick = function() {
-  var p = parseJson($("rawJson").value);
-  if (!p || p.error) { toast("Wklej najpierw JSON"); return; }
-  ensureRunGoal(p, true);
-  renderRunGoal(p);
-  toast("↺ Przywrócono auto-cel");
-};
-
-$("btnGenGoalAi").onclick = async function() {
-  var k = $("apiKey").value.trim(); if (!k) { goTab("tab-settings"); toast("⚠️ Wklej klucz Gemini API"); return; }
-  var p = parseJson($("rawJson").value); if (!p || p.error) { toast("Wklej najpierw JSON w Plan"); return; }
-  var btn = $("btnGenGoalAi"), stEl = $("goalAiStatus");
-  btn.disabled = true; stEl.textContent = "Doprecyzowuję cel przez AI...";
-  try {
-    var ask = 'Zwróć wyłącznie czysty JSON (bez ``` i bez markdown) w formacie {"title":"max 80 znaków najważniejszy cel na aktualny run","reward":"krótko co odblokuje następny obelisk","steps":["krok 1","krok 2","krok 3"]}.\n' +
-      buildTrackerText() + "\nPORTFEL: " + ($("walletInput").value.trim() || "brak") + "\nSTATYSTYKI: " + JSON.stringify(p);
-    var res = await callGemFB({ system_instruction: { parts: [{ text: SYS }] }, contents: [{ role: "user", parts: [{ text: ask }] }] }, $("modelSelect").value, k);
-    var txt = ((res.data && res.data.candidates && res.data.candidates[0] && res.data.candidates[0].content && res.data.candidates[0].content.parts) || [])
-      .map(function(x) { return x.text || ""; }).join("").trim();
-    var j = JSON.parse(extractJson(txt));
-    if (j && j.title && Array.isArray(j.steps) && j.steps.length) {
-      st.runGoal = { ob: p.obelisk_level, title: String(j.title), reward: String(j.reward || ""), steps: j.steps.slice(0, 4).map(String), done: j.steps.slice(0, 4).map(function() { return false; }), custom: true };
-      saveL("iom_run_goal", JSON.stringify(st.runGoal));
-      renderRunGoal(p);
-      stEl.textContent = "✅ Zaktualizowano cel (" + res.used + ").";
-      toast("🎯 Nowy cel zapisany!");
-    } else throw new Error("Niepoprawny format odpowiedzi AI");
-  } catch (e) { stEl.textContent = "Błąd: " + e.message; }
-  finally { btn.disabled = false; }
-};
-
-$("btnFetchModels").onclick = async function() {
-  var k = $("apiKey").value.trim(); if (!k) { $("apiStatus").textContent = "Wklej Gemini API Key."; return; }
-  $("apiStatus").textContent = "Pobieram modele...";
-  try {
-    var r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(k));
-    var d = await r.json();
-    if (!r.ok) throw new Error((d.error && d.error.message) || ("HTTP " + r.status));
-    var ms = (d.models || []).filter(function(m) {
-      return (m.supportedGenerationMethods || []).indexOf("generateContent") !== -1 && m.name.indexOf("gemini") !== -1;
-    }).map(function(m) { return m.name.replace("models/", ""); });
-    if (ms.length) {
-      $("modelSelect").innerHTML = "";
-      ms.forEach(function(id) { var o = document.createElement("option"); o.value = id; o.textContent = id; $("modelSelect").appendChild(o); });
-      var pf = ms.indexOf("gemini-4-hydrogen") !== -1 ? "gemini-4-hydrogen" : (ms.indexOf("gemini-helium") !== -1 ? "gemini-helium" : ms[0]);
-      $("modelSelect").value = pf; saveL("iom_model", pf); refHdr();
-      $("apiStatus").textContent = "Załadowano " + ms.length + " modeli (" + pf + ")."; toast("✅ Modele odświeżone");
+function updRoi(){
+  var best=null,lines=[];
+  [["t1_pick",10,1],["t2_pick",25,2],["t3_pick",60,3]].forEach(function(e){
+    var x=st.prestige.items[e[0]];
+    if(x&&x.lvl>0&&x.lvl<x.max&&x.cost>0){
+      var gain=(1+(x.lvl+1)*e[1]/100)/(1+x.lvl*e[1]/100)-1;
+      var roi=(gain*100)/(x.cost/1000);
+      lines.push("T"+e[2]+": +"+roi.toFixed(3)+"%/1kPP");
+      if(!best||roi>best.roi)best={t:e[2],roi:roi,cost:x.cost};
     }
-  } catch (er) { $("apiStatus").textContent = "Błąd: " + er.message; }
-};
-
-async function callGem(b, m, k) {
-  var r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(m) + ":generateContent",
-    { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": k }, body: JSON.stringify(b) });
-  return { ok: r.ok, status: r.status, data: await r.json() };
-}
-async function callGemFB(b, pm, k) {
-  var ord = $("noFallback").checked ? [pm] : [pm, "gemini-4-hydrogen", "gemini-helium", "gemini-3.8-flash", "gemini-3.6-flash"]
-    .filter(function(v, i, a) { return v && a.indexOf(v) === i; });
-  var le = "", notes = [];
-  for (var i = 0; i < ord.length; i++) {
-    var m = ord[i], r = await callGem(b, m, k);
-    if (r.ok) return { ok: true, data: r.data, used: m, fbNote: notes.join(", ") };
-    le = (r.data && r.data.error && r.data.error.message) || ("HTTP " + r.status);
-    notes.push(m + ":" + r.status);
-    if (r.status === 401 || r.status === 403) break;
-  }
-  throw new Error(le || "Błąd Gemini");
-}
-
-function buildSearchQuery(q, p, isEv) {
-  var ver = (p && p.version) || "v2.2.66", ob = (p && p.obelisk_level) || "17";
-  if (isEv) return "Idle Obelisk Miner Christmas Event 2.0 December 2026 Boons Training Refinery";
-  var ql = (q || "").toLowerCase(), terms = ["Idle Obelisk Miner"];
-  [[/aktualiz|patch|wersj|v2\./, "patch notes " + ver], [/obelisk|pancerz|armor/, "obelisk " + (ob + 1) + " armor rewards"],
-   [/pet|crab|dwarf|duck|rabbit/, "pets wiki.gg"], [/dron|paliw|fuel/, "drones fuel suits"],
-   [/drzewk|skill/, "skill tree guide"], [/artefakt|presti|pp/, "prestige artifacts"],
-   [/bomb|cherry|battery/, "bombs cherry battery"], [/wyzwani|challeng/, "challenges wiki.gg"],
-   [/workshop/, "workshop wiki.gg"], [/kod|code/, "codes wiki.gg"]].forEach(function(pr) { if (pr[0].test(ql)) terms.push(pr[1]); });
-  if (terms.length === 1) terms.push("obelisk " + ob + " " + ver + " wiki.gg");
-  return terms.join(" ").slice(0, 280);
-}
-
-async function webTav(q, tkRaw) {
-  var tk = (tkRaw || "").replace(/\s+/g, ""), hd = { "Content-Type": "application/json" };
-  if (tk && tk.indexOf("tvly-") === 0) hd.Authorization = "Bearer " + tk; else hd["X-Tavily-Access-Mode"] = "keyless";
-  var cq = String(q || "Idle Obelisk Miner wiki").trim().slice(0, 350);
-  var r = await fetch("https://api.tavily.com/search", {
-    method: "POST", headers: hd,
-    body: JSON.stringify({ query: cq.length >= 5 ? cq : "Idle Obelisk Miner wiki", search_depth: "basic", max_results: 5 })
   });
-  var d = {}; try { d = await r.json(); } catch (e) {}
-  if (!r.ok) {
-    var msg = (d.detail && d.detail.error) || d.error || d.message || ("HTTP " + r.status);
-    throw new Error("Tavily " + r.status + ": " + msg);
+  $("roiBox").textContent=best?("🏆 Najlepszy zwrot Pickaxe Dmg: Tier "+best.t+" ("+fn(best.cost)+" PP) • "+lines.join(" | ")):"Wpisz ceny PP przy T2/T3 Pickaxe (lub zeskanuj screen), żeby zobaczyć ROI.";
+}
+
+function preText(){
+  var out=["PRESTIGE: PP="+(st.prestige.pp||"?")+" (+"+(st.prestige.pend||"?")+")"];
+  ART_DEFS.forEach(function(a){var x=st.prestige.items[a.id];if(x.lvl>0||x.cost>0)out.push("T"+a.t+" "+a.n+": "+x.lvl+"/"+x.max+(x.cost?" (cena "+x.cost+")":""))});
+  return out.join(" | ");
+}
+
+function buildGoal(p){
+  var ob=p.ob,nx=ob+1,ba=nx<=60?Math.round(10*Math.pow(2.8,nx-1)):0,ra=ba*p.ar,md=p.dmg*2;
+  var ms=ra>0&&md<ra?fn(ra-md):null;
+  if(ob===17)return{ob:ob,title:"Zbij OB 18 → odblokujesz Fuel i otworzysz Gifts",reward:"OB 18: 240 Gemów, 100x Fuel, 30x Blue Cow, Drone Fuel",steps:[ms?("Brakuje ~"+ms+" dmg z Primal Meat do pancerza "+fn(ra)):"Masz przebicie z Primal Meat — atakuj OB 18!",p.pets.Dwarf<3?"Leveluj Dwarfa (1. poz. Upgrades >25 lvl)":"Dwarf OK — rozwijaj Craba",p.st<=0?"Kieruj SP w Drzewku na Gem Bomb → Stonks":"Zostawiaj Cherry w Auto-Bomberze na noc → Battery"],done:[false,false,false],custom:false};
+  if(ob===18)return{ob:ob,title:"Ulepsz Coal Generator i szykuj się na OB 19",reward:"OB 19: 250 Gemów, Divine Chest, Construct (W2/Veins), Tier 4",steps:["Najpierw ulepsz Coal/Fuel Generator (~16 lvl) i otwórz Gifts!",ms?("Brakuje ~"+ms+" dmg z Primal Meat pod OB 19"):"Atakuj OB 19 pełnym zestawem itemów",p.pets.Dwarf<4?"Dociągnij Dwarfa powyżej Lvl "+p.pets.Dwarf:"Rób Challenges do Obelisk Armor -12%"],done:[false,false,false],custom:false};
+  if(ob===19)return{ob:ob,title:"Rozbuduj World 2: Veins, Statues i karty rud",reward:"OB 20: 275 Gemów, 20x Gifts, Ore Income 2x",steps:["Odblokuj Veins (pet Duck) i buduj Statues","Złóć (gild) najpierw Ore Cards, potem Bar Cards","Odblokuj 1. artefakt Tier 4 i Veinseeker Suit"],done:[false,false,false],custom:false};
+  return{ob:ob,title:"Przebij OB "+nx+" i rozwijaj aktualny tier",reward:ob<23?"Nast. duży próg: OB 23 (Stargazing)":(ob<26?"Nast. duży próg: OB 26 (3. dron, 40 SP)":"Nast. duży próg: OB 30+ (Archaeology/Fishing)"),steps:[ms?("Brakuje ~"+ms+" dmg z Primal Meat pod OB "+nx):"Przebijasz OB "+nx+" z Primal Meat — bij z itemami!","Rozwijaj odblokowane Pety, Statues i paliwo dronów","Rób kolejne Challenges i pompuj Battery Bomb"],done:[false,false,false],custom:false};
+}
+function ensG(p,f){if(p&&!p.error&&(f||st.runGoal.ob!==p.ob||!st.runGoal.title)){st.runGoal=buildGoal(p);sv("iom_run_goal",JSON.stringify(st.runGoal))}}
+function renG(p){
+  if(!p||p.error){$("mGB").textContent=$("gSB").textContent="OB ?";$("mGT").textContent="Wklej JSON z gry.";$("gStp").innerHTML="";return}
+  ensG(p,false);var g=st.runGoal,bt="OB "+g.ob+" → "+(g.ob+1)+(g.custom?" (AI)":"");
+  $("mGB").textContent=$("gSB").textContent=bt;$("mGT").textContent=$("gTit").textContent=g.title;$("mGS").textContent=$("gRew").textContent=g.reward;
+  var bx=$("gStp");bx.innerHTML="";
+  g.steps.forEach(function(tx,i){var dn=!!(g.done&&g.done[i]),r=document.createElement("div");r.className="chk"+(dn?" dn":"");r.innerHTML='<div class="cl"><input type="checkbox"'+(dn?" checked":"")+'/><span>'+esc(tx)+'</span></div>';r.querySelector("input").onchange=function(ev){g.done[i]=ev.target.checked;sv("iom_run_goal",JSON.stringify(st.runGoal));renG(p)};bx.appendChild(r)});
+}
+
+function updOC(p){
+  if(!p||p.error){$("gObC").innerHTML='<div class="st">Wklej JSON.</div>';$("cFRes").textContent="";return}
+  var nx=p.ob+1,ba=nx<=60?Math.round(10*Math.pow(2.8,nx-1)):0,ra=ba*p.ar,md=p.dmg*2;
+  $("cOB").textContent="OB "+nx;
+  $("gObC").innerHTML=tile("🛡️","Pancerz OB "+nx,ba?fn(ba):"OB>60")+tile("🔻","Po red. ("+Math.round((1-p.ar)*100)+"%)",ba?fn(ra):"-")+tile("⛏️","Baza vs pancerz",ba?(p.dmg>ra?"+"+fn(p.dmg-ra)+" ✅":"brak "+fn(ra-p.dmg)):fn(p.dmg))+tile("🍖","Primal Meat",ba?(md>ra?"+"+fn(md-ra)+" ✅":"brak "+fn(ra-md)):fn(md));
+  var hp=pNum($("hpIn").value),ef=p.dmg*2.3-ra;
+  if(hp>0&&ba>0){if(ef<=0)$("cFRes").textContent="Z Meat+Cake nie przebijasz "+fn(ra)+".";else{var dp=ef*(1+p.cc/100*(p.cd-1))*(1+p.sc/100*(p.sd-1))*(1+p.uc/100*(p.ud-1))*p.spd*(30+p.tm);$("cFRes").textContent="Szac.: ~"+fn(dp)+" HP/walkę → ok. "+Math.ceil(hp/Math.max(1,dp))+" walk."}}
+  else $("cFRes").textContent="Wpisz HP obelisku z gry, aby policzyć liczbę walk.";
+}
+function updCh(){var n=Math.max(0,+$("chN").value||0),p=Math.max(0,Math.min(100,+$("ch3").value||0))/100,ec=n*(1+2*p);$("chRes").textContent="Śr. "+ec.toFixed(1)+" ład. Cherry → ~"+(ec*.001).toFixed(2)+" stałego +1 Bomb Cap."}
+
+function renTrk(p){
+  var w=$("wsL");w.innerHTML="";var dw=0;
+  st.tracker.ws.forEach(function(it,i){if(it.done)dw++;var r=document.createElement("div");r.className="chk"+(it.done?" dn":"");r.innerHTML='<div class="cl"><input type="checkbox"'+(it.done?" checked":"")+'/><span>'+esc(it.name)+'</span></div><input class="clv" type="text" placeholder="lvl" value="'+esc(it.lvl||"")+'"/>';var ins=r.querySelectorAll("input");ins[0].onchange=function(){it.done=ins[0].checked;sv("iom_tracker",JSON.stringify(st.tracker));renTrk(p)};ins[1].oninput=function(){it.lvl=ins[1].value;sv("iom_tracker",JSON.stringify(st.tracker))};w.appendChild(r)});
+  $("wsB").textContent=dw+"/"+st.tracker.ws.length;
+  var gm=$("gmL");gm.innerHTML="";$("gmInfo").textContent=p&&!p.error?("JSON: Pickaxe 1.20x="+p.gem.pk+"/10 | Bomb Dmg/Cap="+p.gem.bm+"/10"):"Wklej JSON.";
+  st.tracker.gems.forEach(function(it){var r=document.createElement("div");r.className="chk"+(it.done?" dn":"");r.innerHTML='<div class="cl"><input type="checkbox"'+(it.done?" checked":"")+'/><span>'+esc(it.name)+'</span></div>';r.querySelector("input").onchange=function(e){it.done=e.target.checked;sv("iom_tracker",JSON.stringify(st.tracker));renTrk(p)};gm.appendChild(r)});
+  $("msL").innerHTML=[["Pickaxe Gem 10/10",p&&p.gem.pk>=10],["OB 18: Fuel + Gifts",p&&p.ob>=18],["OB 19: W2, T4, Veins",p&&p.ob>=19],["Pet Duck",p&&p.pets.Duck>0],["Pet Rabbit",p&&p.pets.Rabbit>0],["Stonks",p&&p.st>0],["OB 23: Stargazing",p&&p.ob>=23],["OB 26: 3. dron (40 SP)",p&&p.ob>=26]].map(function(x){return'<div class="chk'+(x[1]?" dn":"")+'">'+(x[1]?"✅ ":"⬜ ")+esc(x[0])+'</div>'}).join("");
+}
+
+function renProf(raw){
+  var p=parsJ(raw);
+  if(!p){$("jBdg").textContent="Brak JSON";$("gPk").innerHTML='<div class="st">Wklej JSON w Plan.</div>';$("gBm").innerHTML=$("gPt").innerHTML=$("gBn").innerHTML="";$("cDyn").classList.add("hid");updOC(null);renTrk(null);renG(null);return}
+  if(p.error){$("jBdg").textContent="Błędny JSON";return}
+  var pv=st.prevSnap;$("jBdg").textContent=p.ver+" | OB "+p.ob;$("pVer").textContent=p.ver;$("hOb").textContent="#"+p.ob;$("hCap").textContent=p.cap;$("hFl").textContent="F"+p.fl;
+  $("ch3").value=Math.round(p.ch3*100);updCh();updOC(p);renG(p);renTrk(p);
+  $("gPk").innerHTML=tile("⛏️","Pickaxe Dmg",fn(p.dmg),pv?dTag(p.dmg,pv.dmg):"")+tile("🛡️","Red. Pancerza",Math.round((1-p.ar)*100)+"%",pv?dTag(pv.ar,p.ar,true):"")+tile("💥","Super/Ultra",p.sc+"% / "+p.uc+"%")+tile("💎","Gem/Speed",p.gem.pk+"/10 | "+p.spd+"/s");
+  $("dSum").textContent=pv?("vs poprzedni JSON (OB #"+pv.ob+", F"+pv.fl+")"):"Wklej kolejny JSON, aby zobaczyć delty.";
+  $("gBm").innerHTML=tile("💣","Bomb Cap",p.bCap,pv?dTag(p.bCap,pv.cap):"")+tile("🔋","Battery+",+"+"+p.bat,pv?dTag(p.bat,pv.bat):"")+tile("🍒","3x Cherry",Math.round(p.ch3*100)+"%")+tile("⚡","Rech/SC",p.bRe.toFixed(2)+"x | "+p.bSC+"%");
+  $("ptTot").textContent=(p.pets.Crab+p.pets.Dwarf+p.pets.Duck+p.pets.Rabbit)+" lvl";
+  $("gPt").innerHTML=[["Crab",p.pets.Crab,"🦀","Basic Bomb"],["Dwarf",p.pets.Dwarf,"🧔","Upgr. >25"],["Duck",p.pets.Duck,"🦆","Veins (OB19)"],["Rabbit",p.pets.Rabbit,"🐇","Contracts"]].map(function(x){return'<div class="pc '+(x[1]>0?"u":"l")+'"><b>'+x[2]+" "+x[0]+'</b> <span style="color:var(--cy)">'+x[1]+'/10</span><div class="st">'+x[3]+'</div><div class="pb"><div style="width:'+Math.min(100,x[1]*10)+'%"></div></div></div>'}).join("");
+  $("gBn").innerHTML=tile("⭐","PPx/XPx",p.ppx.toFixed(1)+"x / "+p.xpx.toFixed(1)+"x")+tile("🎁","Freebies","+"+p.fG+"g "+p.fS+"s cap "+p.fC)+tile("🤖","Drony",p.dD+"% / "+p.dR+"%R / "+p.dT+"%3x")+tile("🌳","Drzewko/Ch",p.sk+" | "+p.ch+" | St "+p.st+"%");
+  var dy=[];if(p.hasF)dy.push(tile("⛽","Coal",p.coal+"s"));if(p.hasV)dy.push(tile("💎","Veins W"+p.w,p.vInc.toFixed(2)+"x"));if(p.hasSt)dy.push(tile("🗿","Statues","ON"));if(p.hasSr)dy.push(tile("🌟","Stars","ON"));
+  $("cDyn").classList.toggle("hid",!dy.length);$("gDyn").innerHTML=dy.join("");
+}
+
+function appJ(raw,noti){
+  var cl=extJ(raw);if(!cl){sv("iom_last_json","");st.lastJson="";renProf("");return false}
+  var p=parsJ(cl);if(p&&!p.error){
+    var o=parsJ(st.lastJson),beat=o&&!o.error&&p.ob>o.ob;
+    if(o&&!o.error&&(o.dmg!==p.dmg||o.fl!==p.fl||o.ob!==p.ob)){st.prevSnap={ob:o.ob,fl:o.fl,dmg:o.dmg,cap:o.bCap,bat:o.bat,ar:o.ar};sv("iom_prev_snap",JSON.stringify(st.prevSnap))}
+    st.lastJson=cl;$("rawJson").value=cl;sv("iom_last_json",cl);if(beat)ensG(p,true);renProf(cl);
+    ["pOb","pCap","pFl"].forEach(function(id){var e=$(id);e.classList.remove("fl");void e.offsetWidth;e.classList.add("fl");setTimeout(function(){e.classList.remove("fl")},600)});
+    if(noti)tst(beat?("🏆 Nowy cel runu OB #"+p.ob+"!"):("✅ OB #"+p.ob+" | F"+p.fl+" | "+fn(p.dmg)));return true;
   }
-  st.tavUse.count++; saveL("iom_tavily_use", JSON.stringify(st.tavUse)); refHdr();
-  var rs = d.results || [];
-  return { text: rs.map(function(x) { return "[" + x.title + "] (" + x.url + ")\n" + x.content; }).join("\n\n"), urls: rs.map(function(x) { return { title: x.title }; }) };
+  if(noti)tst("❌ Błędny JSON");return false;
 }
 
-async function webWiki(q) {
-  var cq = q.replace(/Idle Obelisk Miner|wiki\.gg|v\d+\.\d+\.\d+/gi, "").trim() || "Obelisk";
-  var r = await fetch("https://idleobeliskminer.wiki.gg/api.php?action=query&list=search&srsearch=" + encodeURIComponent(cq) + "&srlimit=3&format=json&origin=*");
-  if (!r.ok) throw new Error("Wiki " + r.status);
-  var d = await r.json(), h = (d.query && d.query.search) || [];
-  return { text: h.map(function(x) { return "[Wiki: " + x.title + "]\n" + x.snippet.replace(/<[^>]+>/g, ""); }).join("\n\n"), urls: h.map(function(x) { return { title: "Wiki: " + x.title }; }) };
+function pImg(f){return new Promise(function(r){var fr=new FileReader();fr.onload=function(){var u=fr.result;if(f.size<=2e6){r({b:u.split(",")[1],m:f.type||"image/jpeg",u:u});return}var im=new Image();im.onload=function(){var w=im.width,h=im.height,k=Math.min(1,1920/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);var c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);var d=c.toDataURL("image/jpeg",.9);r({b:d.split(",")[1],m:"image/jpeg",u:d})};im.onerror=function(){r({b:u.split(",")[1],m:f.type||"image/jpeg",u:u})};im.src=u};fr.readAsDataURL(f)})}
+function sImgs(pb,cb,inE,gr,cn,get,set){
+  function rn(){var l=get();$(cn).textContent=l.length;$(cb).style.display=l.length?"inline-flex":"none";$(gr).innerHTML="";l.forEach(function(it,i){var bx=document.createElement("div");bx.className="tbox";bx.innerHTML='<img src="'+it.u+'"/>';var dl=document.createElement("button");dl.type="button";dl.className="tdel";dl.textContent="×";dl.onclick=function(){set(get().filter(function(_,j){return j!==i}));rn()};bx.appendChild(dl);$(gr).appendChild(bx)})}
+  $(pb).onclick=function(){$(inE).click()};
+  $(inE).onchange=async function(){var fs=[...($(inE).files||[])],cur=[...get()],sp=6-cur.length;if(!fs.length||sp<=0){$(inE).value="";return}for(var i=0;i<Math.min(sp,fs.length);i++)cur.push(await pImg(fs[i]));set(cur);rn();$(inE).value="";tst("📷 "+cur.length+"/6")};
+  $(cb).onclick=function(){set([]);$(inE).value="";rn()};
+}
+sImgs("bPkM","bClM","inM","grM","cM",function(){return mImgs},function(v){mImgs=v});
+sImgs("bPkE","bClE","inE","grE","cE",function(){return eImgs},function(v){eImgs=v});
+sImgs("bPkP","bClP","inP","grP","cP",function(){return pImgs},function(v){pImgs=v});
+
+function fmtMd(md){var s=String(md).replace(/\$\$([\s\S]*?)\$\$/g,"$1").replace(/\$([^$]+)\$/g,"$1").replace(/\\text\{([^}]*)\}/g,"$1").replace(/\\mathbf\{([^}]*)\}/g,"$1").replace(/\\times/g,"×").replace(/\\cdot/g,"·");return esc(s).replace(/^###? (.*)$/gm,"<h3>$1</h3>").replace(/\*\*(.*?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/^[*-] (.*)$/gm,"<li>$1</li>").replace(/(<li>.*<\/li>\n?)+/g,function(m){return"<ul>"+m+"</ul>"}).replace(/\n/g,"<br>")}
+
+async function cGem(b,m,k){var r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(m)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},body:JSON.stringify(b)});return{ok:r.ok,status:r.status,data:await r.json()}}
+async function cFB(b,pm,k){var ord=$("noFB").checked?[pm]:[pm,"gemini-4-hydrogen","gemini-helium","gemini-3.8-flash","gemini-3.6-flash"].filter(function(v,i,a){return v&&a.indexOf(v)===i}),le="",ns=[];for(var i=0;i<ord.length;i++){var r=await cGem(b,ord[i],k);if(r.ok)return{data:r.data,used:ord[i],fb:ns.join(",")};le=r.data&&r.data.error&&r.data.error.message||("HTTP "+r.status);ns.push(ord[i]+":"+r.status);if(r.status===401||r.status===403)break}throw new Error(le)}
+async function wTav(q,tk){tk=(tk||"").replace(/\s+/g,"");var hd={"Content-Type":"application/json"};if(tk.indexOf("tvly-")===0)hd.Authorization="Bearer "+tk;else hd["X-Tavily-Access-Mode"]="keyless";var r=await fetch("https://api.tavily.com/search",{method:"POST",headers:hd,body:JSON.stringify({query:q.slice(0,300),search_depth:"basic",max_results:4})}),d=await r.json().catch(function(){return{}});if(!r.ok)throw new Error("Tavily "+r.status);st.tavUse.count++;sv("iom_tavily_use",JSON.stringify(st.tavUse));refH();var rs=d.results||[];return{t:rs.map(function(x){return"["+x.title+"]\n"+x.content}).join("\n\n"),u:rs.map(function(x){return x.title})}}
+
+// Skaner screenów Prestige -> auto-uzupełnianie wszystkich 25 artefaktów
+$("bScanP").onclick=async function(){
+  var k=$("apiK").value.trim();if(!k){goT("t-set");tst("⚠️ Wklej klucz Gemini");return}
+  if(!pImgs.length){tst("⚠️ Dodaj najpierw screeny z Prestige!");return}
+  $("bScanP").disabled=true;$("lP").classList.add("act");$("stP").textContent="Analizuję screeny...";
+  try{
+    var ids=ART_DEFS.map(function(a){return a.id+"=T"+a.t+" "+a.n}).join(", ");
+    var pr='Odczytaj ze screenów zakładki Prestige w Idle Obelisk Miner wszystkie widoczne artefakty, ich lvl/max i cenę PP następnego poziomu oraz górne PP (+czekające) i ceny Summon Artifact. Zwróć WYŁĄCZNIE czysty JSON: {"pp":"np. 1.16m","pend":"np. 677k","summon":{"1":0,"2":0,"3":600000,"4":0},"items":{"id":{"lvl":12,"max":25,"cost":116000}}}. Dostępne ID: '+ids;
+    var pts=[{text:pr}];pImgs.forEach(function(im){pts.push({inline_data:{mime_type:im.m,data:im.b}})});
+    var res=await cFB({contents:[{role:"user",parts:pts}]},$("modS").value,k);
+    var txt=((res.data.candidates&&res.data.candidates[0]&&res.data.candidates[0].content&&res.data.candidates[0].content.parts)||[]).map(function(x){return x.text||""}).join("");
+    var j=JSON.parse(extJ(txt)),cnt=0;
+    if(j.pp)st.prestige.pp=String(j.pp);if(j.pend)st.prestige.pend=String(j.pend);
+    if(j.summon)Object.keys(j.summon).forEach(function(t){if(j.summon[t]>=0)st.prestige.summon[t]=+j.summon[t]});
+    if(j.items)Object.keys(j.items).forEach(function(id){if(st.prestige.items[id]){var v=j.items[id];if(v.lvl!==undefined)st.prestige.items[id].lvl=+v.lvl;if(v.max)st.prestige.items[id].max=+v.max;if(v.cost!==undefined)st.prestige.items[id].cost=+v.cost;cnt++}});
+    sv("iom_prestige",JSON.stringify(st.prestige));renderPre();
+    $("stP").textContent="✅ Zaktualizowano "+cnt+" artefaktów ("+res.used+")!";tst("✅ Prestige zaktualizowany ("+cnt+")");
+  }catch(e){$("stP").textContent="Błąd skanowania: "+e.message}
+  finally{$("bScanP").disabled=false;$("lP").classList.remove("act")}
+};
+
+function renHE(){$("hCnt").textContent=st.history.length+" tur";var e=$("hEd");e.innerHTML="";st.history.forEach(function(t,i){var d=document.createElement("div");d.className="hi";d.innerHTML='<div class="hh"><span>#'+(i+1)+" "+esc(String(t.user||"").slice(0,32))+'</span><button class="rd cmp" type="button">Usuń</button></div>';d.querySelector("button").onclick=function(){st.history.splice(i,1);sv("iom_history",JSON.stringify(st.history));renHE()};e.appendChild(d)})}
+
+async function runA(ev){
+  var k=$("apiK").value.trim();if(!k){goT("t-set");tst("⚠️ Wklej klucz Gemini");return}
+  var p=parsJ($("rawJson").value),btn=$(ev?"bAskE":"bAsk"),ld=$(ev?"lE":"lM"),lt=$(ev?"ltE":"ltM"),stE=$(ev?"stE":"stM"),out=$(ev?"outE":"outM"),ims=ev?eImgs:mImgs;
+  var q=ev?($("ePr").value.trim()||"Co teraz ulepszyć w Christmas Event v2.0?"):($("uPr").value.trim()||"Co mam teraz zrobić krok po kroku?");
+  btn.disabled=true;ld.classList.add("act");var wc="",wu=[];
+  try{
+    if($("uWeb").checked){lt.textContent="Szukam w sieci...";try{var w=await wTav(ev?"Idle Obelisk Miner Christmas Event 2.0 Boons Training":"Idle Obelisk Miner obelisk "+((p&&p.ob+1)||18)+" "+(p&&p.ver||"v2.2.66"),$("tavK").value);wc=w.t;wu=w.u}catch(we){$("apiS").textContent="❌ "+we.message}}
+    var ut=(ev?("EVENT W"+($("evW").value||"?")+" Corrupt="+$("evC").checked+" AM="+$("evAM").checked+" AS="+$("evAS").checked+" AN="+$("evAN").checked+" "+$("evN").value+"\n"):"")+"PYTANIE: "+q+"\n"+preText()+"\nWORKSHOP: "+st.tracker.ws.filter(function(x){return x.done}).map(function(x){return x.name+(x.lvl?"("+x.lvl+")":"")}).join(", ")+"\n"+($("walIn").value?"PORTFEL: "+$("walIn").value+"\n":"")+(p&&!p.error?"STATS: "+JSON.stringify(p)+"\n":"")+(wc?"AKTUALNE DANE Z INTERNETU:\n"+wc.slice(0,5500):"");
+    var cts=[];st.history.slice(-6).forEach(function(t){cts.push({role:"user",parts:[{text:t.user}]});cts.push({role:"model",parts:[{text:t.model}]})});
+    var cp=[{text:ut}];ims.forEach(function(im){cp.push({inline_data:{mime_type:im.m,data:im.b}})});cts.push({role:"user",parts:cp});
+    lt.textContent="Wykuwam plan...";var res=await cFB({system_instruction:{parts:[{text:SYS}]},contents:cts},$("modS").value,k);
+    var rep=((res.data.candidates&&res.data.candidates[0]&&res.data.candidates[0].content&&res.data.candidates[0].content.parts)||[]).map(function(x){return x.text||""}).join("\n").trim()||"Brak odp.";
+    if(!ev)lRep=rep;out.innerHTML=fmtMd(rep)+(wu.length?'<div class="srcs">🌐 '+wu.map(esc).join(" • ")+'</div>':"");
+    stE.textContent="Gotowe ("+res.used+(wu.length?" + Web":"")+(res.fb?" | fb: "+res.fb:"")+")";
+    st.history.push({user:(ev?"[EV] ":"")+q,model:rep});if(st.history.length>12)st.history=st.history.slice(-12);sv("iom_history",JSON.stringify(st.history));renHE();tst("✅ Gotowe!");
+  }catch(e){out.textContent="Błąd: "+e.message}finally{btn.disabled=false;ld.classList.remove("act")}
 }
 
-$("btnTestWeb").onclick = async function() {
-  $("apiStatus").textContent = "Testuję Tavily...";
-  try { var res = await webTav("Idle Obelisk Miner v2.2.66 patch notes", $("tavilyKey").value); $("apiStatus").textContent = "✅ Internet działa (" + res.urls.length + " wyników)."; toast("🌐 Internet działa!"); }
-  catch (err) { $("apiStatus").textContent = "❌ " + err.message; }
-};
-
-function buildTrackerText() {
-  var ws = st.tracker.ws.filter(function(x) { return x.done; }).map(function(x) { return x.name + (x.lvl ? " (" + x.lvl + ")" : ""); });
-  var gm = st.tracker.gems.filter(function(x) { return x.done; }).map(function(x) { return x.name; });
-  return "WORKSHOP POSIADANE: " + (ws.join(", ") || "brak zaznaczonych") + "\nGEM UNLOCKS POSIADANE: " + (gm.join(", ") || "brak");
-}
-
-async function runAsk(isEv) {
-  var k = $("apiKey").value.trim(); if (!k) { goTab("tab-settings"); toast("⚠️ Wklej klucz Gemini API"); return; }
-  var m = $("modelSelect").value, tk = $("tavilyKey").value, p = parseJson($("rawJson").value), wal = $("walletInput").value.trim();
-  var btn = $(isEv ? "btnAskEvent" : "btnAsk"), ld = $(isEv ? "evLoaderWrap" : "loaderWrap");
-  var lt = $(isEv ? "evLoaderText" : "loaderText"), stEl = $(isEv ? "evStatusText" : "statusText");
-  var out = $(isEv ? "evOutput" : "output"), imgs = isEv ? evImgs : mainImgs;
-  var q = isEv ? ($("evPrompt").value.trim() || "Przeanalizuj mój stan Christmas Event v2.0.") : ($("userPrompt").value.trim() || "Co mam teraz zrobić krok po kroku?");
-  btn.disabled = true; ld.classList.add("act");
-  var wc = "", wu = [];
-  try {
-    if ($("useWeb").checked) {
-      var sq = buildSearchQuery(q, p, isEv); lt.textContent = "Szukam: " + sq.slice(0, 40) + "...";
-      try { var w = await webTav(sq, tk); wc = w.text; wu = w.urls; $("apiStatus").textContent = "🌐 Szukanie OK (" + wu.length + " źródeł)"; }
-      catch (we) { $("apiStatus").textContent = "❌ " + we.message; try { var wk = await webWiki(sq); wc = wk.text; wu = wk.urls; } catch (wke) {} }
-    }
-    var ut = isEv
-      ? ("TRYB EVENTOWY (Christmas Event v2.0):\nPYTANIE: " + q + "\nFala: " + ($("evWave").value || "?") + ", Corrupted: " + $("evCorrupted").checked +
-         ", AutoMine=" + $("evAutoMine").checked + ", AutoRefinery=" + $("evAutoSmelt").checked + ", AutoSnow=" + $("evAutoSnow").checked +
-         "\nNotatki: " + ($("evNotes").value || "brak") + "\n\n")
-      : ("PYTANIE: " + q + "\n\n");
-    if (st.runGoal && st.runGoal.title) ut += "AKTUALNY CEL RUNU: " + st.runGoal.title + "\n\n";
-    ut += buildTrackerText() + "\n\n";
-    if (imgs.length) ut += "DOŁĄCZONO SCREENÓW: " + imgs.length + "\n\n";
-    if (wal) ut += "PORTFEL: " + wal + "\n\n";
-    if (p && !p.error) ut += "STATYSTYKI Z EXPORTSTATS:\n" + JSON.stringify(p, null, 2) + "\n\n";
-    if (wc) ut += "AKTUALNE DANE Z INTERNETU:\n" + wc.slice(0, 7000) + "\n";
-
-    var cts = [];
-    st.history.slice(-6).forEach(function(t) { cts.push({ role: "user", parts: [{ text: t.user }] }); cts.push({ role: "model", parts: [{ text: t.model }] }); });
-    var cp = [{ text: ut }];
-    imgs.forEach(function(im) { cp.push({ inline_data: { mime_type: im.mime, data: im.base64 } }); });
-    cts.push({ role: "user", parts: cp });
-
-    lt.textContent = imgs.length ? ("Wysyłam " + imgs.length + " zdj. (" + m + ")...") : ("Wykuwam plan (" + m + ")...");
-    var res = await callGemFB({ system_instruction: { parts: [{ text: SYS }] }, contents: cts }, m, k);
-    var rep = ((res.data && res.data.candidates && res.data.candidates[0] && res.data.candidates[0].content && res.data.candidates[0].content.parts) || [])
-      .map(function(x) { return x.text || ""; }).join("\n").trim() || "Brak odpowiedzi.";
-    if (isEv) lastEvReply = rep; else lastReply = rep;
-    var ho = fmtMd(rep);
-    if (wu.length) ho += '<div class="srcs"><strong>🌐 Źródła (' + wu.length + '):</strong><br>' + wu.map(function(u) { return "• " + escH(u.title); }).join("<br>") + "</div>";
-    out.innerHTML = ho;
-    stEl.textContent = "Gotowe (" + res.used + (wu.length ? " + Web" : "") + (imgs.length ? ", " + imgs.length + " zdj." : "") + (res.fbNote ? " | fallback: " + res.fbNote : "") + ")!";
-    st.history.push({ user: isEv ? ("[EVENT W" + ($("evWave").value || "?") + "] " + q) : (q + (p && !p.error ? " | OB:" + p.obelisk_level : "")), model: rep });
-    if (st.history.length > 12) st.history = st.history.slice(-12);
-    saveL("iom_history", JSON.stringify(st.history)); renderHistoryEditor(); toast(isEv ? "❄️ Plan eventowy gotowy!" : "⛏️ Plan wykopany!");
-  } catch (er) {
-    out.textContent = "Błąd: " + er.message; stEl.textContent = "Sprawdź klucz lub wyłącz 'Tylko wybrany model'.";
-  } finally { btn.disabled = false; ld.classList.remove("act"); }
-}
-$("btnAsk").onclick = function() { runAsk(false); };
-$("btnAskEvent").onclick = function() { runAsk(true); };
-
-var mMode = "import";
-$("btnExportMem").onclick = async function() {
-  var dumpObj = { history: st.history, event: st.event, tracker: st.tracker, prevSnap: st.prevSnap, runGoal: st.runGoal };
-  if ($("exportWithJson").checked) dumpObj.lastJson = $("rawJson").value;
-  var d = JSON.stringify(dumpObj);
-  try { await navigator.clipboard.writeText(d); toast("💾 Skopiowano pamięć (" + Math.round(d.length/1024*10)/10 + " KB)!"); }
-  catch (e) { mMode = "export"; $("modalTitle").textContent = "Eksport pamięci"; $("modalText").value = d; $("btnModalConfirm").style.display = "none"; $("memModal").classList.add("open"); }
-};
-$("btnImportMem").onclick = function() {
-  mMode = "import"; $("modalTitle").textContent = "Wgraj pamięć (JSON)";
-  $("modalText").value = ""; $("btnModalConfirm").style.display = "inline-flex"; $("memModal").classList.add("open");
-};
-$("btnModalClose").onclick = function() { $("memModal").classList.remove("open"); };
-$("btnModalConfirm").onclick = function() {
-  if (mMode !== "import") return;
-  try {
-    var p = JSON.parse($("modalText").value.trim());
-    if (Array.isArray(p.history)) { st.history = p.history; saveL("iom_history", JSON.stringify(st.history)); renderHistoryEditor(); }
-    if (p.tracker && Array.isArray(p.tracker.ws)) { st.tracker = p.tracker; saveL("iom_tracker", JSON.stringify(st.tracker)); }
-    if (p.prevSnap) { st.prevSnap = p.prevSnap; saveL("iom_prev_snap", JSON.stringify(st.prevSnap)); }
-    if (p.runGoal && p.runGoal.title) { st.runGoal = p.runGoal; saveL("iom_run_goal", JSON.stringify(st.runGoal)); }
-    if (p.lastJson) applyJson(p.lastJson, false);
-    renderProf(st.lastJson);
-    $("memModal").classList.remove("open"); toast("📥 Pamięć wgrana!");
-  } catch (e) { toast("❌ Błędny JSON pamięci"); }
-};
-$("btnClearMem").onclick = function() {
-  if (!confirm("Wyczyścić pamięć rozmów?")) return;
-  st.history = []; saveL("iom_history", "[]"); renderHistoryEditor(); toast("🗑️ Wyczyszczono");
-};
-
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function() {
-    navigator.serviceWorker.register("./sw.js").catch(function() {});
-  });
-}
+// Init bindings
+$("apiK").value=st.apiKey;$("tavK").value=st.tavilyKey;$("modS").value=st.model;$("noFB").checked=st.noFallback;$("uWeb").checked=st.useWeb;$("rawJson").value=st.lastJson;
+$("evW").value=st.event.wave||"";$("evC").checked=!!st.event.corrupted;$("evAM").checked=!!st.event.autoMine;$("evAS").checked=!!st.event.autoSmelt;$("evAN").checked=!!st.event.autoSnow;$("evN").value=st.event.notes||"";
+function svEv(){st.event={wave:$("evW").value,corrupted:$("evC").checked,autoMine:$("evAM").checked,autoSmelt:$("evAS").checked,autoSnow:$("evAN").checked,notes:$("evN").value};sv("iom_event_state",JSON.stringify(st.event));$("hEv").textContent=st.event.wave?("W"+st.event.wave):"-";$("evMB").textContent=st.event.corrupted?"💀 Corrupt":"Normal";$("evMB").className=st.event.corrupted?"bdg rd":"bdg gr"}
+["evW","evC","evAM","evAS","evAN","evN"].forEach(function(i){$(i).oninput=$(i).onchange=svEv});
+$("apiK").oninput=function(){sv("iom_api_key",$("apiK").value.trim());refH()};
+$("tavK").oninput=function(){sv("iom_tavily_key",$("tavK").value.replace(/\s+/g,""))};
+$("modS").onchange=function(){sv("iom_model",$("modS").value);refH()};
+$("noFB").onchange=function(){sv("iom_no_fb",$("noFB").checked?"1":"0")};
+$("uWeb").onchange=function(){sv("iom_web_search",$("uWeb").checked?"1":"0");refH()};
+$("prPP").oninput=function(){st.prestige.pp=$("prPP").value;sv("iom_prestige",JSON.stringify(st.prestige))};
+$("prPend").oninput=function(){st.prestige.pend=$("prPend").value;sv("iom_prestige",JSON.stringify(st.prestige))};
+$("hpIn").oninput=function(){updOC(parsJ($("rawJson").value))};$("chN").oninput=$("ch3").oninput=updCh;
+document.querySelectorAll(".chip:not(.ev-chip)").forEach(function(b){b.onclick=function(){$("uPr").value=b.dataset.q;tst("Wybrano pytanie")}});
+$("bPaste").onclick=async function(){try{var c=await navigator.clipboard.readText();if(c)appJ(c,true);else tst("Pusty schowek")}catch(e){tst("Przytrzymaj i Wklej")}};
+$("bParse").onclick=function(){appJ($("rawJson").value,true)};$("bClrJ").onclick=function(){$("rawJson").value="";appJ("",true)};
+$("rawJson").addEventListener("paste",function(e){var t=e.clipboardData&&e.clipboardData.getData("text");if(t&&t.indexOf("{")!==-1){e.preventDefault();appJ(t,true)}});
+$("bAddWs").onclick=function(){var n=$("nWs").value.trim();if(!n)return;st.tracker.ws.push({id:"c"+Date.now(),name:n,done:true,lvl:""});$("nWs").value="";sv("iom_tracker",JSON.stringify(st.tracker));renTrk(parsJ($("rawJson").value))};
+$("bCpM").onclick=async function(){if(lRep)try{await navigator.clipboard.writeText(lRep);tst("📋 Skopiowano!")}catch(e){}};
+$("bAsk").onclick=function(){runA(false)};$("bAskE").onclick=function(){runA(true)};
+$("bRstG").onclick=function(){var p=parsJ($("rawJson").value);if(p&&!p.error){ensG(p,true);renG(p);tst("↺ Auto-cel")}};
+$("bGenG").onclick=async function(){var k=$("apiK").value.trim(),p=parsJ($("rawJson").value);if(!k||!p||p.error)return tst("Wklej klucz i JSON");$("gAiS").textContent="Tworzę cel...";try{var r=await cFB({system_instruction:{parts:[{text:SYS}]},contents:[{role:"user",parts:[{text:'Zwróć TYLKO JSON {"title":"...","reward":"...","steps":["1","2","3"]}. '+preText()+" "+JSON.stringify(p)}]}]},$("modS").value,k);var tx=((r.data.candidates[0].content.parts)||[]).map(function(x){return x.text||""}).join(""),j=JSON.parse(extJ(tx));if(j.title&&Array.isArray(j.steps)){st.runGoal={ob:p.ob,title:j.title,reward:j.reward||"",steps:j.steps.slice(0,4),done:[false,false,false],custom:true};sv("iom_run_goal",JSON.stringify(st.runGoal));renG(p);$("gAiS").textContent="✅ Gotowe!"}}catch(e){$("gAiS").textContent="Błąd: "+e.message}};
+$("bTW").onclick=async function(){try{var r=await wTav("Idle Obelisk Miner v2.2.66",$("tavK").value);$("apiS").textContent="✅ OK ("+r.u.length+" wyników)"}catch(e){$("apiS").textContent="❌ "+e.message}};
+$("bFMod").onclick=async function(){var k=$("apiK").value.trim();if(!k)return;try{var r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?key="+encodeURIComponent(k)),d=await r.json(),ms=(d.models||[]).filter(function(m){return(m.supportedGenerationMethods||[]).indexOf("generateContent")!==-1&&m.name.indexOf("gemini")!==-1}).map(function(m){return m.name.replace("models/","")});if(ms.length){$("modS").innerHTML="";ms.forEach(function(id){var o=document.createElement("option");o.value=id;o.textContent=id;$("modS").appendChild(o)});$("modS").value=ms.indexOf("gemini-4-hydrogen")!==-1?"gemini-4-hydrogen":ms[0];sv("iom_model",$("modS").value);refH();$("apiS").textContent="Załadowano "+ms.length}}catch(e){$("apiS").textContent="Błąd: "+e.message}};
+var mm="in";
+$("bExM").onclick=async function(){var o={history:st.history,event:st.event,tracker:st.tracker,prevSnap:st.prevSnap,runGoal:st.runGoal,prestige:st.prestige};if($("exJ").checked)o.lastJson=$("rawJson").value;var d=JSON.stringify(o);try{await navigator.clipboard.writeText(d);tst("💾 Skopiowano ("+Math.round(d.length/1024*10)/10+" KB)")}catch(e){mm="ex";$("mTi").textContent="Eksport";$("mTx").value=d;$("mOk").style.display="none";$("mM").classList.add("open")}};
+$("bImM").onclick=function(){mm="in";$("mTi").textContent="Wgraj pamięć";$("mTx").value="";$("mOk").style.display="inline-flex";$("mM").classList.add("open")};
+$("mNo").onclick=function(){$("mM").classList.remove("open")};
+$("mOk").onclick=function(){if(mm!=="in")return;try{var p=JSON.parse($("mTx").value.trim());if(Array.isArray(p.history)){st.history=p.history;sv("iom_history",JSON.stringify(st.history));renHE()}if(p.tracker){st.tracker=p.tracker;sv("iom_tracker",JSON.stringify(st.tracker))}if(p.prestige){st.prestige=p.prestige;sv("iom_prestige",JSON.stringify(st.prestige));renderPre()}if(p.runGoal){st.runGoal=p.runGoal;sv("iom_run_goal",JSON.stringify(st.runGoal))}if(p.prevSnap){st.prevSnap=p.prevSnap;sv("iom_prev_snap",JSON.stringify(st.prevSnap))}if(p.lastJson)appJ(p.lastJson,false);renProf(st.lastJson);$("mM").classList.remove("open");tst("📥 Wgrano!")}catch(e){tst("❌ Błędny JSON")}};
+$("bClM2").onclick=function(){if(confirm("Wyczyścić pamięć rozmów?")){st.history=[];sv("iom_history","[]");renHE()}};
+refH();svEv();renderPre();renProf(st.lastJson);renHE();updCh();
+if("serviceWorker"in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){})});
 </script>
 </body>
 </html>
