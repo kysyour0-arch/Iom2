@@ -5,7 +5,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{
-  margin:0;padding:10px 10px 92px;font-family:"Inter",-apple-system,sans-serif;
+  margin:0;padding:10px 10px 114px;font-family:"Inter",-apple-system,sans-serif;
   background:var(--bg);
   background-image:linear-gradient(rgba(34,211,238,.03) 1px,transparent 1px),
     linear-gradient(90deg,rgba(34,211,238,.03) 1px,transparent 1px),
@@ -86,6 +86,42 @@ button:disabled{opacity:.5}
 .ainp{display:flex;gap:4px;margin-top:4px;align-items:center}
 .ainp input{margin:0;padding:3px 5px;font-size:11px;text-align:center}
 .ainp input.lv{width:46px}.ainp input.mx{width:46px}.ainp input.co{flex:1;min-width:58px}
+
+/* Skill Tree Visual Graph */
+.sk-canvas{position:relative;width:100%;min-width:310px;background:#0a0d15;border-radius:8px;overflow:hidden}
+.sk-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sk-nodes{position:relative;width:100%;height:100%}
+.sk-node{
+  position:absolute;transform:translate(-50%,-50%);
+  width:56px;min-height:56px;padding:4px 2px;margin:0;
+  border-radius:10px;background:#171c2b;border:2px solid #334155;box-shadow:0 3px 0 #05070c;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:9px;line-height:1.1;text-align:center;color:var(--mt);
+}
+.sk-node.avail{border-color:#a855f7;color:#e9d5ff;box-shadow:0 0 10px rgba(168,85,247,.3)}
+.sk-node.unlocked{border-color:var(--gd);background:linear-gradient(180deg,#2d220a,#1b1710);color:#fef08a;box-shadow:0 0 10px rgba(251,191,36,.32)}
+.sk-node.sel{outline:2px solid var(--cy);outline-offset:2px}
+.sk-cost{font-size:8.5px;font-weight:700;color:var(--cy);background:#090c14;padding:0 4px;border-radius:4px}
+
+/* Cards Grid & Tiers */
+.cat-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.ctab{width:auto;padding:5px 9px;margin:0;font-size:11px;background:#1d2436;border:1.5px solid var(--b);box-shadow:none;color:var(--mt)}
+.ctab.active{background:#0e2938;border-color:var(--cy);color:var(--cy)}
+.crd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.crd-tile{
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  gap:4px;padding:7px 4px;margin:0;min-height:84px;
+  border-radius:9px;background:var(--d);border:2px solid var(--b);box-shadow:0 3px 0 #05070c;
+  text-align:center;cursor:pointer;
+}
+.crd-tile.r0{opacity:.48;filter:grayscale(.6)}
+.crd-tile.r1{border-color:#64748b;background:#141a29}
+.crd-tile.r2{border-color:#fbbf24;background:linear-gradient(180deg,#29200b,#12141d);box-shadow:0 3px 0 #78350f,0 0 8px rgba(251,191,36,.22)}
+.crd-tile.r3{border-color:#c084fc;background:linear-gradient(135deg,#25122e,#10262b 55%,#2b1c0e);box-shadow:0 3px 0 #4c1d95,0 0 10px rgba(192,132,252,.28)}
+.crd-tile.r4{border-color:#ef4444;background:linear-gradient(180deg,#380d0d,#170a0c);box-shadow:0 3px 0 #7f1d1d,0 0 10px rgba(239,68,68,.35)}
+.crd-nm{font-size:10.5px;font-weight:700;line-height:1.15;color:var(--tx)}
+.crd-st{font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px;background:#080a10}
+
 .chk{display:flex;align-items:center;justify-content:space-between;gap:7px;background:var(--d);border:1.5px solid var(--b);border-radius:8px;padding:6px 8px;margin-bottom:5px;font-size:12px}
 .chk.dn{border-color:#047857;background:rgba(16,185,129,.08)}
 .cl{display:flex;align-items:center;gap:7px;flex:1;min-width:0}
@@ -112,13 +148,31 @@ button:disabled{opacity:.5}
 .hi{background:var(--d);border:1.5px solid var(--b);border-radius:8px;padding:6px 8px;margin-bottom:5px;font-size:11.5px}
 .hh{display:flex;justify-content:space-between;align-items:center;gap:5px;color:var(--gd);font-weight:700}
 .hb{color:var(--mt);max-height:42px;overflow:hidden;margin-top:3px;font-size:11px}
-.bnav{position:fixed;left:0;right:0;bottom:0;z-index:900;background:rgba(14,18,29,.97);border-top:2px solid var(--bh);display:grid;grid-template-columns:repeat(6,1fr);padding:5px 3px max(8px,env(safe-area-inset-bottom));gap:2px}
-.nb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 1px;background:transparent;border:1.5px solid transparent;border-radius:7px;box-shadow:none;margin:0;font-size:9px;font-weight:700;color:var(--mt)}
-.nb.active{background:#1d263b;border-color:var(--cy);color:var(--cy)}.nb.ev.active{border-color:#38bdf8;color:#7dd3fc}
+
+/* 2-row 8-tab Bottom Nav */
+.bnav{
+  position:fixed;left:0;right:0;bottom:0;z-index:900;
+  background:rgba(14,18,29,.97);border-top:2px solid var(--bh);
+  display:grid;grid-template-columns:repeat(4,1fr);
+  padding:5px 4px max(8px,env(safe-area-inset-bottom));gap:3px;
+}
+.nb{
+  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;
+  padding:6px 2px;background:#111624;border:1.5px solid #222a40;
+  border-radius:7px;box-shadow:none;margin:0;font-size:10.5px;font-weight:700;color:var(--mt);
+}
+.nb.active{background:#1d263b;border-color:var(--cy);color:var(--cy)}
+.nb.ev.active{border-color:#38bdf8;color:#7dd3fc}
+
 .mbd{position:fixed;inset:0;background:rgba(5,7,12,.85);display:none;align-items:center;justify-content:center;padding:12px;z-index:999}.mbd.open{display:flex}
 .mdl{width:100%;max-width:460px;background:var(--p);border:2px solid var(--cy);border-radius:11px;padding:12px}
 .spark{position:fixed;width:6px;height:6px;pointer-events:none;z-index:1200;animation:sf .55s ease-out forwards}
 @keyframes sf{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
-.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(140px);background:#1e293b;color:#fff;border:2px solid var(--em);padding:7px 14px;border-radius:20px;font-size:12px;font-weight:700;transition:transform .22s,opacity .22s;opacity:0;pointer-events:none;z-index:1100;white-space:nowrap}
+.toast{
+  position:fixed;left:50%;bottom:106px;transform:translateX(-50%) translateY(160px);
+  background:#1e293b;color:#fff;border:2px solid var(--em);
+  padding:7px 14px;border-radius:20px;font-size:12px;font-weight:700;
+  transition:transform .22s,opacity .22s;opacity:0;pointer-events:none;z-index:1100;white-space:nowrap;
+}
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
 .spin{animation:sp 8s linear infinite}@keyframes sp{from{transform:rotate(0)}to{transform:rotate(360deg)}}

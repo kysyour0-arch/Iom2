@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
-<title>IOM Companion v7.5</title>
+<title>IOM Companion v8.0</title>
 <link rel="manifest" href="./manifest.json"/>
 <meta name="theme-color" content="#080a10"/>
 <link rel="icon" href="./icon.svg" type="image/svg+xml"/>
@@ -44,7 +44,7 @@
           <rect x="3" y="14" width="10" height="2" fill="#475569"/>
           <rect x="2" y="16" width="12" height="2" fill="#0f172a"/>
         </svg>
-        <div class="htitle px">OBELISK COMPANION v7.5</div>
+        <div class="htitle px">OBELISK COMPANION v8.0</div>
         <div class="hbadges">
           <span class="bdg"><span class="dot"></span><span id="hdrModel">gemini-4-hydrogen</span></span>
           <span class="bdg" id="hdrWeb">🌐 Live Web</span>
@@ -67,7 +67,7 @@
 
   <div class="hud">
     <div class="pill" id="pOb"><small>Obelisk</small><strong id="hOb">-</strong></div>
-    <div class="pill" id="pCap"><small>Lvl Cap</small><strong id="hCap">-</strong></div>
+    <div class="pill" id="pCap"><small>Cap</small><strong id="hCap">-</strong></div>
     <div class="pill" id="pFl"><small>Piętro</small><strong id="hFl">-</strong></div>
     <div class="pill" id="pEv"><small>Event</small><strong id="hEv">-</strong></div>
   </div>
@@ -92,9 +92,9 @@
         <button class="sec" id="bParse" type="button">🔍 Przelicz</button>
         <button class="sec" id="bClrJ" type="button">🧹 Wyczyść</button>
       </div>
-      <textarea id="rawJson" placeholder="Wklej JSON z Export w Stats (zastąpi stary i zaktualizuje cel runu)..."></textarea>
-      <label for="walIn">Portfel / Ceny (PP, Gemy, SP)</label>
-      <input type="text" id="walIn" placeholder="np. PP: 1.2m (+500k), Gemy: 900, SP: 3"/>
+      <textarea id="rawJson" placeholder="Wklej JSON z Export w Stats (zastąpi stary i zaktualizuje Drzewko/Cel)..."></textarea>
+      <label for="walIn">Portfel / Ceny (PP, Gemy, SP, Torba)</label>
+      <input type="text" id="walIn" placeholder="np. Gemy: 900, SP: 3, Gifts: 160, Meat: 40"/>
       <div class="row">
         <button class="sec" id="bPkM" type="button">🖼️ Zdjęcia (<span id="cM">0</span>/6)</button>
         <button class="sec" id="bClM" type="button" style="display:none">✖ Usuń</button>
@@ -109,7 +109,7 @@
         <button class="chip" data-q="Pokonałem kolejny obelisk. Co robić dalej krok po kroku?" type="button">🏆 Nowy obelisk</button>
         <button class="chip" data-q="Zrobiłem Prestige. Jak optymalnie rozdać PP według mojej zakładki Prestige?" type="button">⭐ Rozdanie PP</button>
         <button class="chip" data-q="Utknąłem przed obeliskiem. Jak najszybciej przebić pancerz?" type="button">🧱 Ściana na OB</button>
-        <button class="chip" data-q="Co ulepszyć w Petach, Dronach, Workshopie i Drzewku?" type="button">🐾 Pety / Workshop</button>
+        <button class="chip" data-q="Co ulepszyć teraz w Drzewku, Kartach, Petach i Workshopie?" type="button">🌳 Drzewko / Karty</button>
       </div>
       <textarea id="uPr" style="min-height:54px;font-family:inherit" placeholder="Wpisz pytanie lub kliknij skrót..."></textarea>
       <button class="grn px" id="bAsk" type="button">⛏️ ANALIZUJ I KOP PLAN</button>
@@ -172,7 +172,63 @@
     <div id="preTiers"></div>
   </div>
 
-  <!-- TAB 4: ULEPSZENIA -->
+  <!-- TAB 4: DRZEWKO UMIEJĘTNOŚCI -->
+  <div class="tab" id="t-skl">
+    <div class="card gh">
+      <div class="ch"><h2 class="ct px" style="color:var(--gd)">🌳 DRZEWKO UMIEJĘTNOŚCI</h2><span class="bdg gd" id="skTot">0/35</span></div>
+      <div class="row">
+        <div><label>Wolne Skill Points (SP)</label><input type="number" id="skSP" min="0" placeholder="np. 5"/></div>
+        <div style="display:flex;align-items:flex-end"><button class="sec" id="bSyncSkJ" type="button">🔄 Zsynchronizuj z JSON</button></div>
+      </div>
+      <div class="row">
+        <button class="sec" id="bPkS" type="button">📷 Screeny (<span id="cS">0</span>/6)</button>
+        <button class="sec" id="bClS" type="button" style="display:none">✖ Usuń</button>
+      </div>
+      <input type="file" id="inS" class="hid" accept="image/*" multiple/>
+      <div id="grS" class="pgrid"></div>
+      <button class="gld px" id="bScanS" type="button">🤖 ODCZYTAJ DRZEWKO ZE ZDJĘĆ</button>
+      <div class="lw" id="lS"><div class="ltop"><span id="ltS">Skanuję Drzewko...</span></div><div class="pt"><div class="pb2"></div></div></div>
+      <div id="stS" class="st"></div>
+    </div>
+
+    <div class="card" id="skDetailCard">
+      <div class="ch"><h2 class="ct px" id="skDetTitle">Stuknij węzeł poniżej</h2><span class="bdg" id="skDetCost">-</span></div>
+      <div id="skDetDesc" class="st">Kliknij dowolną ikonę na drzewku, żeby zobaczyć efekt, koszt SP i przełączyć stan.</div>
+      <button class="grn cmp" id="bSkToggle" type="button" style="display:none;margin-top:7px">Odblokuj / Odznacz</button>
+    </div>
+
+    <div class="card" style="padding:8px;overflow-x:auto">
+      <div class="sk-canvas" id="skCanvasWrap">
+        <svg id="skLines" class="sk-lines"></svg>
+        <div id="skNodes" class="sk-nodes"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: KARTY -->
+  <div class="tab" id="t-crd">
+    <div class="card gh">
+      <div class="ch"><h2 class="ct px" style="color:var(--gd)">🃏 KARTY &amp; SKANER</h2><span class="bdg gd" id="cTot">0</span></div>
+      <div id="crdStatsLine" class="st" style="margin-bottom:6px"></div>
+      <div class="row">
+        <button class="sec" id="bPkC" type="button">📷 Screeny Kart (<span id="cC">0</span>/6)</button>
+        <button class="sec" id="bClC" type="button" style="display:none">✖ Usuń</button>
+      </div>
+      <input type="file" id="inC" class="hid" accept="image/*" multiple/>
+      <div id="grC" class="pgrid"></div>
+      <button class="gld px" id="bScanC" type="button">🤖 ODCZYTAJ KARTY ZE ZDJĘĆ</button>
+      <div class="lw" id="lC"><div class="ltop"><span id="ltC">Skanuję karty...</span></div><div class="pt"><div class="pb2"></div></div></div>
+      <div id="stC" class="st"></div>
+    </div>
+
+    <div class="card">
+      <div class="cat-tabs" id="crdCatTabs"></div>
+      <div class="st" style="margin-bottom:7px">Stuknij kartę, żeby zmienić poziom: <b>Szara (0) → Zwykła (1) → Złota (2) → Polychrome (3) → Infernal (4)</b></div>
+      <div class="crd-grid" id="crdGrid"></div>
+    </div>
+  </div>
+
+  <!-- TAB 6: ULEPSZENIA -->
   <div class="tab" id="t-upg">
     <div class="card gh">
       <div class="ch"><h2 class="ct px" style="color:var(--gd)">🎯 AKTUALNY CEL RUNU</h2><span class="bdg gd" id="gSB">OB ?</span></div>
@@ -194,7 +250,7 @@
     <div class="card"><div class="ch"><h2 class="ct px">🏁 KAMIENIE MILOWE (OB 18–42)</h2></div><div id="msL"></div></div>
   </div>
 
-  <!-- TAB 5: EVENT -->
+  <!-- TAB 7: EVENT -->
   <div class="tab" id="t-ev">
     <div class="card ev">
       <div class="stage">
@@ -252,7 +308,7 @@
     </div>
   </div>
 
-  <!-- TAB 6: OPCJE -->
+  <!-- TAB 8: OPCJE -->
   <div class="tab" id="t-set">
     <div class="card">
       <div class="ch"><h2 class="ct px">⚙️ SILNIK &amp; INTERNET</h2></div>
@@ -276,10 +332,13 @@
   </div>
 </div>
 
+<!-- 2-row 8-tab Bottom Nav -->
 <nav class="bnav">
   <button class="nb active" data-t="t-ask" type="button">⛏️<span>Plan</span></button>
   <button class="nb" data-t="t-prof" type="button">📊<span>Profil</span></button>
   <button class="nb" data-t="t-pre" type="button">⭐<span>Prest.</span></button>
+  <button class="nb" data-t="t-skl" type="button">🌳<span>Drzewko</span></button>
+  <button class="nb" data-t="t-crd" type="button">🃏<span>Karty</span></button>
   <button class="nb" data-t="t-upg" type="button">✅<span>Ulepsz.</span></button>
   <button class="nb ev" data-t="t-ev" type="button">❄️<span>Event</span></button>
   <button class="nb" data-t="t-set" type="button">⚙️<span>Opcje</span></button>
@@ -287,6 +346,7 @@
 
 <div class="mbd" id="mM"><div class="mdl"><h2 class="ct px" id="mTi" style="margin-bottom:6px">Pamięć</h2><textarea id="mTx" style="min-height:140px"></textarea><div class="row"><button class="grn" id="mOk" type="button">OK</button><button class="sec" id="mNo" type="button">Zamknij</button></div></div></div>
 <div class="toast" id="tst"></div>
+<script src="./data.js"></script>
 <script src="./app.js"></script>
 </body>
 </html>
