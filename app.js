@@ -303,7 +303,6 @@ function renderSkillTree() {
   var recMap = {};
   recs.forEach(function(r, idx) { recMap[r.id] = idx + 1; });
 
-  // Karta polecanej kolejności
   var recListEl = $("skRecList");
   if (!recs.length) {
     $("skRecNext").textContent = "MAX";
