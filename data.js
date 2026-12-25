@@ -23,7 +23,6 @@ var AI = {
   wt: px('<rect x="4" y="3" width="8" height="10" fill="#fbbf24"/><rect x="5" y="5" width="6" height="6" fill="#0f172a"/><rect x="7" y="6" width="2" height="3" fill="#22d3ee"/>')
 };
 
-// 25 artefaktów Prestige (T1-T4)
 var ART_DEFS = [
   { id: "t1_pick", t: 1, n: "Pickaxe Damage", ic: "pk", b: 10, u: "%", m: 25, dl: 25, dc: 0 },
   { id: "t1_pcost", t: 1, n: "Pickaxe Cost", ic: "pk", b: -3, u: " Bar", m: 5, dl: 5, dc: 0 },
@@ -52,13 +51,6 @@ var ART_DEFS = [
   { id: "t4_vein", t: 4, n: "Vein Spawn Rate", ic: "or", b: 1, u: "%", m: 10, dl: 0, dc: 0 }
 ];
 
-function defPre() {
-  var it = {};
-  ART_DEFS.forEach(function(a) { it[a.id] = { lvl: a.dl, max: a.m, cost: a.dc }; });
-  return { pp: "", pend: "", summon: { "1": 0, "2": 0, "3": 600000, "4": 0 }, items: it };
-}
-
-// Drzewko Umiejętności
 var SKILL_NODES = [
   { id: 0, n: "Lucky Strikes", c: 1, x: 50, y: 40, p: [], ic: "cr", d: "Pickaxe Crit Chance +5%, Crit Damage +15%" },
   { id: 1, n: "Bigger Blasts", c: 1, x: 26, y: 110, p: [0], ic: "bm", d: "Bomb Damage +25%" },
