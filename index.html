@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
-<title>IOM Companion v8.1</title>
+<title>IOM Companion v8.2</title>
 <link rel="manifest" href="./manifest.json"/>
 <meta name="theme-color" content="#080a10"/>
 <link rel="icon" href="./icon.svg" type="image/svg+xml"/>
@@ -44,7 +44,7 @@
           <rect x="3" y="14" width="10" height="2" fill="#475569"/>
           <rect x="2" y="16" width="12" height="2" fill="#0f172a"/>
         </svg>
-        <div class="htitle px">OBELISK COMPANION v8.1</div>
+        <div class="htitle px">OBELISK COMPANION v8.2</div>
         <div class="hbadges">
           <span class="bdg"><span class="dot"></span><span id="hdrModel">gemini-4-hydrogen</span></span>
           <span class="bdg" id="hdrWeb">🌐 Live Web</span>
@@ -150,7 +150,7 @@
     <div class="card hid" id="cDyn"><div class="ch"><h2 class="ct px">🌍 NOWE SYSTEMY</h2></div><div class="sgrid" id="gDyn"></div></div>
   </div>
 
-  <!-- TAB 3: PRESTIŻ + DORADCA ZAKUPÓW PP -->
+  <!-- TAB 3: PRESTIŻ + PLANER PP -->
   <div class="tab" id="t-pre">
     <div class="card gh">
       <div class="ch"><h2 class="ct px" style="color:var(--gd)">⭐ PRESTIGE &amp; SKANER</h2><span class="bdg gd" id="prTot">0/25</span></div>
@@ -170,7 +170,6 @@
       <div id="stP" class="st"></div>
     </div>
 
-    <!-- NOWA KARTA: PLANER ZAKUPÓW PP -->
     <div class="card gh">
       <div class="ch"><h2 class="ct px" style="color:var(--gd)">🧮 KALKULATOR ZAKUPÓW PP</h2></div>
       <label for="prBudget">Ile PP chcesz teraz wydać (np. 1.8m, 650k)</label>
@@ -214,6 +213,13 @@
       <button class="gld px" id="bScanS" type="button">🤖 ODCZYTAJ DRZEWKO ZE ZDJĘĆ</button>
       <div class="lw" id="lS"><div class="ltop"><span id="ltS">Skanuję Drzewko...</span></div><div class="pt"><div class="pb2"></div></div></div>
       <div id="stS" class="st"></div>
+    </div>
+
+    <!-- NOWA KARTA: POLECANA KOLEJNOŚĆ NA DRZEWKU -->
+    <div class="card" id="skRecCard">
+      <div class="ch"><h2 class="ct px" style="color:var(--em)">🧭 POLECANA KOLEJNOŚĆ</h2><span class="bdg gr" id="skRecNext">-</span></div>
+      <div id="skRecDesc" class="st" style="margin-bottom:6px"></div>
+      <div id="skRecList" class="sk-rec-list"></div>
     </div>
 
     <div class="card" id="skDetailCard">
@@ -357,7 +363,6 @@
   </div>
 </div>
 
-<!-- 2-row 8-tab Bottom Nav -->
 <nav class="bnav">
   <button class="nb active" data-t="t-ask" type="button">⛏️<span>Plan</span></button>
   <button class="nb" data-t="t-prof" type="button">📊<span>Profil</span></button>

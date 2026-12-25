@@ -221,7 +221,7 @@ function dTag(c, p, pct) {
   var f = c - p; return '<span class="dlt' + (f < 0 ? " n" : "") + '">' + (f > 0 ? "↑+" : "↓") + fn(f) + '</span>';
 }
 
-// ---------- DRZEWKO UMIEJĘTNOŚCI ----------
+// ---------- DRZEWKO UMIEJĘTNOŚCI + PODŚWIETLENIE PRIORYTETÓW ----------
 function syncSkillFromJson(p) {
   if (!p || p.error || !p.skArr || !p.skArr.length) return false;
   SKILL_NODES.forEach(function(n) {
@@ -235,6 +235,47 @@ function isSkillAvail(n) {
   if (st.skillTree.nodes[n.id]) return false;
   if (!n.p.length) return true;
   return n.p.some(function(pid) { return !!st.skillTree.nodes[pid]; });
+}
+
+function getSkillRecommendations() {
+  var byId = {};
+  SKILL_NODES.forEach(function(n) { byId[n.id] = n; });
+  var recIds = [];
+  function addRec(id) {
+    if (id !== undefined && !st.skillTree.nodes[id] && recIds.indexOf(id) === -1) recIds.push(id);
+  }
+  for (var i = 0; i < SKILL_ORDER.length && recIds.length < 5; i++) {
+    var targetId = SKILL_ORDER[i];
+    if (st.skillTree.nodes[targetId]) continue;
+    var targetNode = byId[targetId];
+    if (!targetNode) continue;
+    if (isSkillAvail(targetNode)) {
+      addRec(targetId);
+      continue;
+    }
+    var queue = [], visited = {}, parentOf = {};
+    SKILL_NODES.forEach(function(n) {
+      if (isSkillAvail(n)) { queue.push(n.id); visited[n.id] = true; parentOf[n.id] = null; }
+    });
+    var found = false;
+    while (queue.length && !found) {
+      var cur = queue.shift();
+      if (cur === targetId) { found = true; break; }
+      SKILL_NODES.forEach(function(cand) {
+        if (!st.skillTree.nodes[cand.id] && !visited[cand.id] && cand.p.indexOf(cur) !== -1) {
+          visited[cand.id] = true;
+          parentOf[cand.id] = cur;
+          queue.push(cand.id);
+        }
+      });
+    }
+    if (found) {
+      var path = [], step = targetId;
+      while (step !== null && step !== undefined) { path.unshift(step); step = parentOf[step]; }
+      path.forEach(function(pid) { if (recIds.length < 5) addRec(pid); });
+    }
+  }
+  return recIds.map(function(id) { return byId[id]; }).filter(Boolean);
 }
 
 function renderSkillDetail(n) {
@@ -258,6 +299,37 @@ function renderSkillDetail(n) {
 
 function renderSkillTree() {
   $("skSP").value = st.skillTree.sp || "";
+  var recs = getSkillRecommendations();
+  var recMap = {};
+  recs.forEach(function(r, idx) { recMap[r.id] = idx + 1; });
+
+  // Karta polecanej kolejności
+  var recListEl = $("skRecList");
+  if (!recs.length) {
+    $("skRecNext").textContent = "MAX";
+    $("skRecDesc").textContent = "Wszystkie węzły z listy zostały odblokowane!";
+    recListEl.innerHTML = "";
+  } else {
+    var top = recs[0];
+    var spNow = Number(st.skillTree.sp || 0);
+    $("skRecNext").textContent = "#1 " + top.n + " (" + top.c + " SP)";
+    $("skRecDesc").textContent = spNow >= top.c
+      ? ("Masz " + spNow + " SP — stać Cię teraz na #1 (" + top.n + ")!")
+      : ("Do #1 (" + top.n + ") potrzeba " + top.c + " SP" + (spNow > 0 ? (" — brakuje " + (top.c - spNow) + " SP.") : "."));
+    recListEl.innerHTML = "";
+    recs.forEach(function(r, idx) {
+      var av = isSkillAvail(r);
+      var item = document.createElement("button");
+      item.type = "button";
+      item.className = "sk-rec-item" + (idx === 0 ? " top" : "");
+      item.innerHTML = '<span><b style="color:' + (idx === 0 ? "var(--em)" : "var(--cy)") + '">#' + (idx + 1) + "</b> " + esc(r.n) +
+        (av ? "" : ' <small style="color:var(--mut)">(po wcześniejszym)</small>') +
+        '</span><span class="bdg">' + r.c + ' SP</span>';
+      item.onclick = function() { renderSkillDetail(r); renderSkillTree(); };
+      recListEl.appendChild(item);
+    });
+  }
+
   var wrap = $("skCanvasWrap"), svg = $("skLines"), nodesEl = $("skNodes");
   wrap.style.height = "1250px";
   svg.setAttribute("viewBox", "0 0 100 1250");
@@ -272,7 +344,7 @@ function renderSkillTree() {
     n.p.forEach(function(pid) {
       var par = byId[pid]; if (!par) return;
       var pu = !!st.skillTree.nodes[pid];
-      var col = (u && pu) ? "#fbbf24" : (pu ? "#a855f7" : "#2b354f");
+      var col = (u && pu) ? "#fbbf24" : (recMap[n.id] === 1 && pu) ? "#10b981" : (pu ? "#a855f7" : "#2b354f");
       linesHtml += '<line x1="' + par.x + '" y1="' + par.y + '" x2="' + n.x + '" y2="' + n.y + '" stroke="' + col + '" stroke-width="2.5" vector-effect="non-scaling-stroke"/>';
     });
   });
@@ -280,13 +352,15 @@ function renderSkillTree() {
 
   nodesEl.innerHTML = "";
   SKILL_NODES.forEach(function(n) {
-    var u = !!st.skillTree.nodes[n.id], av = isSkillAvail(n);
+    var u = !!st.skillTree.nodes[n.id], av = isSkillAvail(n), rk = recMap[n.id];
+    var cls = "sk-node" + (u ? " unlocked" : (rk === 1 ? " rec1" : rk === 2 ? " rec2" : rk === 3 ? " rec3" : av ? " avail" : "")) + (selectedSkillId === n.id ? " sel" : "");
     var b = document.createElement("button");
     b.type = "button";
-    b.className = "sk-node" + (u ? " unlocked" : av ? " avail" : "") + (selectedSkillId === n.id ? " sel" : "");
+    b.className = cls;
     b.style.left = n.x + "%";
     b.style.top = n.y + "px";
-    b.innerHTML = AI[n.ic] + '<span style="max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(n.n) + '</span><span class="sk-cost">' + (u ? "MAX" : (n.c + "SP")) + '</span>';
+    var badgeHtml = (rk && rk <= 3) ? ('<span class="sk-badge b' + rk + '">#' + rk + '</span>') : "";
+    b.innerHTML = badgeHtml + AI[n.ic] + '<span style="max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(n.n) + '</span><span class="sk-cost">' + (u ? "MAX" : (n.c + "SP")) + '</span>';
     b.onclick = function() { renderSkillDetail(n); renderSkillTree(); };
     nodesEl.appendChild(b);
   });
@@ -294,12 +368,10 @@ function renderSkillTree() {
 }
 
 function skillText() {
-  var unl = [], av = [];
-  SKILL_NODES.forEach(function(n) {
-    if (st.skillTree.nodes[n.id]) unl.push(n.n);
-    else if (isSkillAvail(n)) av.push(n.n + " (" + n.c + " SP)");
-  });
-  return "DRZEWKO (SP=" + (st.skillTree.sp || "?") + "): Odblokowane (" + unl.length + "): " + (unl.join(", ") || "brak") + " | Dostępne teraz: " + (av.join(", ") || "brak");
+  var unl = [], recs = getSkillRecommendations();
+  SKILL_NODES.forEach(function(n) { if (st.skillTree.nodes[n.id]) unl.push(n.n); });
+  return "DRZEWKO (SP=" + (st.skillTree.sp || "?") + "): Odblokowane (" + unl.length + "): " + (unl.join(", ") || "brak") +
+    " | Polecana kolejność: " + (recs.map(function(r, i) { return "#" + (i + 1) + " " + r.n + "(" + r.c + "SP)"; }).join(", ") || "MAX");
 }
 
 // ---------- KARTY ----------
@@ -426,15 +498,13 @@ function calcPrePlan() {
     return;
   }
   var mode = $("prMode").value;
-  var sim = {};
-  var missingPrices = [];
+  var sim = {}, missingPrices = [];
   ART_DEFS.forEach(function(a) {
     var x = st.prestige.items[a.id];
     sim[a.id] = { lvl: Number(x.lvl || 0), max: Number(x.max || a.m), cost: Number(x.cost || 0), def: a };
     if (x.lvl > 0 && x.lvl < x.max && (!x.cost || x.cost <= 0)) missingPrices.push("T" + a.t + " " + a.n);
   });
 
-  // Wagi dla trybów
   var W = {
     bal:  { t1_pick:1.0, t2_pick:1.0, t3_pick:1.0, t4_pick:1.0, t3_arm:1.35, t2_sc:0.9, t4_oc:1.0, t2_pp:1.15, t2_fl:0.9, t1_exp:0.55, t1_bomb:0.35, t2_bomb:0.45, t3_bomb:0.5, t3_bcap:0.65, t3_bsc:0.35, t1_tri:0.25, t1_free:0.2, t1_ore:0.25, t1_dur:0.35, t1_cd:0.35, t1_rad:0.2, t1_pcost:0.2, t4_bomb:0.4, t4_bar:0.6, t4_vein:0.7 },
     ob:   { t1_pick:1.25, t2_pick:1.25, t3_pick:1.25, t4_pick:1.25, t3_arm:1.7, t2_sc:1.15, t4_oc:1.25, t2_pp:0.35, t2_fl:0.25, t1_exp:0.2, t1_bomb:0.15, t2_bomb:0.2, t3_bomb:0.2, t3_bcap:0.25, t3_bsc:0.15, t1_dur:0.55, t1_cd:0.5, t1_tri:0.1, t1_free:0.1, t1_ore:0.1, t1_rad:0.1, t1_pcost:0.1, t4_bomb:0.15, t4_bar:0.25, t4_vein:0.25 },
@@ -444,15 +514,9 @@ function calcPrePlan() {
 
   function marginalGain(id, s) {
     var a = s.def, l = s.lvl;
-    if (id === "t1_pick" || id === "t2_pick" || id === "t3_pick" || id === "t4_pick") {
-      return ((1 + (l + 1) * a.b / 100) / (1 + l * a.b / 100) - 1) * 100;
-    }
-    if (id === "t1_bomb" || id === "t2_bomb" || id === "t3_bomb" || id === "t4_bomb") {
-      return ((1 + (l + 1) * a.b / 100) / (1 + l * a.b / 100) - 1) * 100;
-    }
-    if (id === "t3_arm") {
-      return ((1 - l * 0.02) / Math.max(0.1, 1 - (l + 1) * 0.02) - 1) * 100;
-    }
+    if (id === "t1_pick" || id === "t2_pick" || id === "t3_pick" || id === "t4_pick") return ((1 + (l + 1) * a.b / 100) / (1 + l * a.b / 100) - 1) * 100;
+    if (id === "t1_bomb" || id === "t2_bomb" || id === "t3_bomb" || id === "t4_bomb") return ((1 + (l + 1) * a.b / 100) / (1 + l * a.b / 100) - 1) * 100;
+    if (id === "t3_arm") return ((1 - l * 0.02) / Math.max(0.1, 1 - (l + 1) * 0.02) - 1) * 100;
     if (id === "t2_pp") return ((1 + (l + 1) * 0.05) / (1 + l * 0.05) - 1) * 100;
     if (id === "t2_fl") return ((1 - l * 0.05) / Math.max(0.15, 1 - (l + 1) * 0.05) - 1) * 100;
     if (id === "t1_exp") return ((1 + (l + 1) * 0.1) / (1 + l * 0.1) - 1) * 100;
@@ -462,7 +526,6 @@ function calcPrePlan() {
     return 2.2 / (1 + l * 0.15);
   }
 
-  // Sprawdź sensowne odblokowania Summon Artifact
   var summonHints = [];
   [1, 2, 3, 4].forEach(function(t) {
     var sc = Number(st.prestige.summon[t] || 0);
@@ -498,7 +561,7 @@ function calcPrePlan() {
   var html = "";
   if (summonHints.length) html += "<div style='margin-bottom:6px'>" + summonHints.join("<br>") + "</div>";
   if (!order.length) {
-    html += "Brak możliwych zakupów dla budżetu <b>" + fn(budget) + " PP</b> (sprawdź, czy przy odblokowanych artefaktach wpisane są ceny kolejnych poziomów).";
+    html += "Brak możliwych zakupów dla budżetu <b>" + fn(budget) + " PP</b> (sprawdź ceny kolejnych poziomów przy artefaktach).";
   } else {
     html += "<h3>Plan zakupów dla " + fn(budget) + " PP (wydano " + fn(budget - rem) + " PP):</h3><ul>";
     order.forEach(function(id) {
@@ -506,10 +569,10 @@ function calcPrePlan() {
       var bf = Math.round(a.b * b.from * 100) / 100, af = Math.round(a.b * b.to * 100) / 100;
       html += "<li><b>T" + a.t + " " + esc(a.n) + ":</b> <code>" + b.from + " → " + b.to + "/" + sim[id].max + "</code> (" + (bf > 0 ? "+" : "") + bf + a.u + " → " + (af > 0 ? "+" : "") + af + a.u + ") — ok. <b>" + fn(b.spent) + " PP</b></li>";
     });
-    html += "</ul><div class='ok'>Pozostanie w zapasie: <b>" + fn(rem) + " PP</b> (ceny poziomów po 1. symulowanym kroku liczone wzorem ×1.3).</div>";
+    html += "</ul><div class='ok'>Pozostanie w zapasie: <b>" + fn(rem) + " PP</b> (ceny po 1. symulowanym poziomie liczone wzorem ×1.3).</div>";
   }
   if (missingPrices.length) {
-    html += "<div class='wr' style='margin-top:6px'>⚠️ Brak wpisanej ceny PP dla: " + esc(missingPrices.slice(0, 6).join(", ")) + (missingPrices.length > 6 ? "..." : "") + " — nie zostały wliczone. Uzupełnij ceny ręcznie lub zeskanuj screena.</div>";
+    html += "<div class='wr' style='margin-top:6px'>⚠️ Brak ceny PP dla: " + esc(missingPrices.slice(0, 6).join(", ")) + (missingPrices.length > 6 ? "..." : "") + " — nie zostały wliczone. Uzupełnij ceny lub zeskanuj screena.</div>";
   }
   $("prePlanOut").innerHTML = html;
 }
@@ -921,7 +984,7 @@ $("bPlanPreAi").onclick = async function(e) {
   finally { $("bPlanPreAi").disabled = false; $("lPrePlan").classList.remove("act"); }
 };
 
-$("skSP").oninput = function() { st.skillTree.sp = $("skSP").value; sv("iom_skill_tree", JSON.stringify(st.skillTree)); };
+$("skSP").oninput = function() { st.skillTree.sp = $("skSP").value; sv("iom_skill_tree", JSON.stringify(st.skillTree)); renderSkillTree(); };
 $("bSyncSkJ").onclick = function(e) { sparks(e); var p = parsJ($("rawJson").value); if (syncSkillFromJson(p)) { renderSkillTree(); tst("🔄 Zsynchronizowano Drzewko z JSON"); } else tst("⚠️ Wklej najpierw JSON"); };
 $("hpIn").oninput = function() { updOC(parsJ($("rawJson").value)); };
 $("chN").oninput = $("ch3").oninput = updCh;

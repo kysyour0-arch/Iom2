@@ -101,6 +101,13 @@ var SKILL_NODES = [
   { id: 51, n: "Motley School", c: 25, x: 68, y: 1192, p: [43, 44], ic: "sr", d: "Bonusy do późniejszych systemów i Stars" }
 ];
 
+// Optymalna kolejność priorytetów drzewka wg wiki.gg (v2.2.66)
+var SKILL_ORDER = [
+  0, 2, 4, 8, 10, 7, 12, 1, 3, 5, 9, 13, 15, 19, 21, 25,
+  14, 17, 16, 18, 20, 24, 30, 6, 23, 27, 29, 31, 22, 26, 32, 34,
+  11, 28, 33, 35, 36, 37, 38, 39, 43, 44, 42, 45, 51
+];
+
 // Kategorie i pełna lista kart (158 kart)
 var CARD_CATS = ["Ores", "Bars", "Bombs", "Drones", "Pets", "Veins", "Stars", "Misc"];
 var CARD_DEFS = (function() {

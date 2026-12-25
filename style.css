@@ -87,7 +87,7 @@ button:disabled{opacity:.5}
 .ainp input{margin:0;padding:3px 5px;font-size:11px;text-align:center}
 .ainp input.lv{width:46px}.ainp input.mx{width:46px}.ainp input.co{flex:1;min-width:58px}
 
-/* Skill Tree Visual Graph */
+/* Skill Tree Visual Graph + Target Highlight */
 .sk-canvas{position:relative;width:100%;min-width:310px;background:#0a0d15;border-radius:8px;overflow:hidden}
 .sk-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .sk-nodes{position:relative;width:100%;height:100%}
@@ -100,8 +100,16 @@ button:disabled{opacity:.5}
 }
 .sk-node.avail{border-color:#a855f7;color:#e9d5ff;box-shadow:0 0 10px rgba(168,85,247,.3)}
 .sk-node.unlocked{border-color:var(--gd);background:linear-gradient(180deg,#2d220a,#1b1710);color:#fef08a;box-shadow:0 0 10px rgba(251,191,36,.32)}
-.sk-node.sel{outline:2px solid var(--cy);outline-offset:2px}
+.sk-node.rec1{border-color:#10b981;background:linear-gradient(180deg,#0c2c22,#101926);color:#a7f3d0;box-shadow:0 0 15px rgba(16,185,129,.8);animation:recPulse 1.4s ease-in-out infinite}
+.sk-node.rec2,.sk-node.rec3{border-color:#22d3ee;box-shadow:0 0 9px rgba(34,211,238,.45)}
+@keyframes recPulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.09)}}
+.sk-node.sel{outline:2px solid #fff;outline-offset:2px}
 .sk-cost{font-size:8.5px;font-weight:700;color:var(--cy);background:#090c14;padding:0 4px;border-radius:4px}
+.sk-badge{position:absolute;top:-6px;right:-6px;background:#10b981;color:#052e16;font-size:9px;font-weight:800;padding:1px 5px;border-radius:6px;border:1px solid #fff;line-height:1.1}
+.sk-badge.b2,.sk-badge.b3{background:#22d3ee;color:#082f49}
+.sk-rec-list{display:flex;flex-direction:column;gap:5px}
+.sk-rec-item{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;margin:0;background:var(--d);border:1.5px solid var(--b);border-radius:8px;text-align:left;font-size:11.5px;box-shadow:none}
+.sk-rec-item.top{border-color:var(--em);background:rgba(16,185,129,.12)}
 
 /* Cards Grid & Tiers */
 .cat-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
@@ -149,7 +157,6 @@ button:disabled{opacity:.5}
 .hh{display:flex;justify-content:space-between;align-items:center;gap:5px;color:var(--gd);font-weight:700}
 .hb{color:var(--mt);max-height:42px;overflow:hidden;margin-top:3px;font-size:11px}
 
-/* 2-row 8-tab Bottom Nav */
 .bnav{
   position:fixed;left:0;right:0;bottom:0;z-index:900;
   background:rgba(14,18,29,.97);border-top:2px solid var(--bh);
