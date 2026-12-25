@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
-<title>IOM Companion v7.1</title>
+<title>IOM Companion v7.2</title>
 <link rel="manifest" href="./manifest.json"/>
 <meta name="theme-color" content="#080a10"/>
 <link rel="icon" href="./icon.svg" type="image/svg+xml"/>
@@ -54,7 +54,7 @@ body{
 }
 .badge.red{border-color:var(--red);color:#fecaca;background:rgba(127,29,29,.45)}
 .badge.green{border-color:var(--em);color:#a7f3d0;background:rgba(6,78,59,.45)}
-.badge.gold{border-color:var(--gold);color:#fef08a}
+.badge.gold{border-color:var(--gold);color:#fef08a;background:rgba(180,83,9,.22)}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--em);box-shadow:0 0 6px var(--em)}
 .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
 .pill{
@@ -74,8 +74,15 @@ body{
   background:var(--panel);border:2px solid var(--b);box-shadow:0 5px 0 #06080e;
   border-radius:12px;padding:12px;margin-bottom:11px;
 }
+.card.goal-hero{
+  background:linear-gradient(135deg,#231c0d 0%,#141926 65%,#0e221d 100%);
+  border-color:var(--gold);
+  box-shadow:0 5px 0 #06080e,0 0 16px rgba(251,191,36,.15);
+}
 .card.evb{background:linear-gradient(135deg,#13222e,#1c162b 55%,#16221e);border-color:#38bdf8}
 .card.dng{background:rgba(127,29,29,.2);border-color:var(--red)}
+.goal-main{font-size:13.5px;font-weight:700;color:#fef3c7;margin:4px 0 6px}
+.goal-reward{font-size:11.5px;color:var(--cyan);margin-bottom:7px}
 .chead{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;gap:6px;flex-wrap:wrap}
 .ctitle{display:flex;align-items:center;gap:6px;margin:0;font-size:12.5px;color:var(--cyan)}
 .tab{display:none}.tab.active{display:block}
@@ -222,7 +229,7 @@ button.cmp{width:auto;padding:5px 9px;font-size:11.5px;margin:0}
           <rect x="7" y="9" width="2" height="2" fill="#10b981"/>
           <rect x="3" y="14" width="10" height="2" fill="#475569"/>
         </svg>
-        <h1 class="htitle pixel">OBELISK COMPANION v7.1</h1>
+        <h1 class="htitle pixel">OBELISK COMPANION v7.2</h1>
         <div class="hbadges">
           <span class="badge"><span class="dot"></span> <span id="hdrModel">gemini-4-hydrogen</span></span>
           <span class="badge" id="hdrWeb">🌐 Web ON</span>
@@ -253,8 +260,19 @@ button.cmp{width:auto;padding:5px 9px;font-size:11.5px;margin:0}
     <button class="gld cmp" type="button" id="btnGoSettings">Opcje</button>
   </div>
 
-  <!-- TAB 1: ASYSTENT -->
+  <!-- TAB 1: PLAN -->
   <div class="tab active" id="tab-ask">
+    <!-- Skrót aktualnego celu runu -->
+    <div class="card goal-hero">
+      <div class="chead">
+        <h2 class="ctitle pixel" style="color:var(--gold)">🎯 CEL NA TEN RUN</h2>
+        <span class="badge gold" id="miniGoalBadge">OB ?</span>
+      </div>
+      <div class="goal-main" id="miniGoalTitle">Wklej JSON z gry, aby wygenerować cel na ten run.</div>
+      <div class="goal-reward" id="miniGoalSub"></div>
+      <button class="gld" id="btnOpenGoalTab" type="button" style="margin-bottom:0;padding:8px">Szczegóły celu i kroki →</button>
+    </div>
+
     <div class="card">
       <div class="chead"><h2 class="ctitle pixel">📦 DANE Z GRY (JSON)</h2><span class="badge" id="jsonBadge">Brak JSON</span></div>
       <div class="row">
@@ -262,7 +280,7 @@ button.cmp{width:auto;padding:5px 9px;font-size:11.5px;margin:0}
         <button class="sec" id="btnParse" type="button">🔍 Przelicz</button>
         <button class="sec" id="btnClearJson" type="button">🧹 Wyczyść</button>
       </div>
-      <textarea id="rawJson" placeholder="Wklej JSON z Export w Stats (zastąpi stary i policzy przyrost)..."></textarea>
+      <textarea id="rawJson" placeholder="Wklej JSON z Export w Stats (zastąpi stary i zaktualizuje cel runu)..."></textarea>
       <label for="walletInput">Portfel / Ceny (brak w JSON-ie)</label>
       <input type="text" id="walletInput" placeholder="np. Gemy: 1108, PP: 420k (+950k), SP: 2"/>
       <div class="row">
@@ -342,8 +360,23 @@ button.cmp{width:auto;padding:5px 9px;font-size:11.5px;margin:0}
     </div>
   </div>
 
-  <!-- TAB 3: ULEPSZENIA -->
+  <!-- TAB 3: ULEPSZENIA + CEL RUNU -->
   <div class="tab" id="tab-upg">
+    <div class="card goal-hero">
+      <div class="chead">
+        <h2 class="ctitle pixel" style="color:var(--gold)">🎯 AKTUALNY CEL RUNU</h2>
+        <span class="badge gold" id="goalStageBadge">OB ?</span>
+      </div>
+      <div class="goal-main" id="goalTitle">Wklej JSON z gry w zakładce Plan.</div>
+      <div class="goal-reward" id="goalReward"></div>
+      <div id="goalStepsList"></div>
+      <div class="row" style="margin-top:6px">
+        <button class="gld" id="btnGenGoalAi" type="button">🤖 Doprecyzuj przez AI</button>
+        <button class="sec" id="btnResetGoalAuto" type="button">↺ Auto-cel</button>
+      </div>
+      <div id="goalAiStatus" class="st"></div>
+    </div>
+
     <div class="card">
       <div class="chead"><h2 class="ctitle pixel">🛠️ WORKSHOP (ZAPISYWANY)</h2><span class="badge" id="wsBadge">0</span></div>
       <div id="workshopList"></div>
@@ -360,7 +393,7 @@ button.cmp{width:auto;padding:5px 9px;font-size:11.5px;margin:0}
     </div>
 
     <div class="card">
-      <div class="chead"><h2 class="ctitle pixel">🏁 CHECKLISTA CELÓW (OB 18–26)</h2></div>
+      <div class="chead"><h2 class="ctitle pixel">🏁 KAMIENIE MILOWE (OB 18–42)</h2></div>
       <div id="goalList"></div>
     </div>
   </div>
@@ -472,6 +505,10 @@ button.cmp{width:auto;padding:5px 9px;font-size:11.5px;margin:0}
 
     <div class="card">
       <div class="chead"><h2 class="ctitle pixel">💾 PAMIĘĆ POSTĘPÓW</h2><span class="badge" id="historyCount">0 tur</span></div>
+      <div class="crow">
+        <input type="checkbox" id="exportWithJson"/>
+        <label for="exportWithJson" style="margin:0;color:var(--txt)">Dołącz surowy JSON gry (większy eksport)</label>
+      </div>
       <div class="row">
         <button class="sec" id="btnExportMem" type="button">📤 Eksportuj</button>
         <button class="sec" id="btnImportMem" type="button">📥 Wgraj pamięć</button>
@@ -554,7 +591,8 @@ var st = {
   history: [],
   event: { wave: "", corrupted: false, autoMine: false, autoSmelt: false, autoSnow: false, notes: "" },
   tracker: { ws: DEFAULT_WS, gems: DEFAULT_GEM },
-  tavUse: { month: "", count: 0 }
+  tavUse: { month: "", count: 0 },
+  runGoal: { ob: -1, title: "", reward: "", steps: [], done: [], custom: false }
 };
 
 function safeParse(raw, fb) { try { var v = JSON.parse(raw); return v || fb; } catch (e) { return fb; } }
@@ -565,6 +603,8 @@ st.prevSnap = safeParse(loadL("iom_prev_snap", "null"), null);
 var loadedTrk = safeParse(loadL("iom_tracker", "null"), null);
 if (loadedTrk && Array.isArray(loadedTrk.ws) && Array.isArray(loadedTrk.gems)) st.tracker = loadedTrk;
 st.tavUse = Object.assign(st.tavUse, safeParse(loadL("iom_tavily_use", "{}"), {}));
+var loadedGoal = safeParse(loadL("iom_run_goal", "null"), null);
+if (loadedGoal && typeof loadedGoal === "object" && Array.isArray(loadedGoal.steps)) st.runGoal = loadedGoal;
 
 var curMonth = new Date().toISOString().slice(0, 7);
 if (st.tavUse.month !== curMonth) { st.tavUse = { month: curMonth, count: 0 }; saveL("iom_tavily_use", JSON.stringify(st.tavUse)); }
@@ -583,7 +623,7 @@ var SYS = [
   "3. Zakładaj, że wcześniejsze zalecenia zostały wykonane, chyba że JSON/screen/lista ulepszeń mówią inaczej.",
   "4. Nie zgaduj cen. Jeśli jest sekcja AKTUALNE DANE Z INTERNETU, oprzyj na niej odpowiedź.",
   "5. OB 18=Fuel (ulepszyć Coal/Fuel Generator przed spalaniem i otworzyć zachowane Gifts).",
-  "OB 19=Tier 4/World 2/Veins. OB 26=3. dron (40 SP).",
+  "OB 19=Tier 4/World 2/Veins/Construct. OB 23=Stargazing. OB 26=3. dron (40 SP).",
   "Pety: [0]=Crab, [1]=Dwarf, [2]=Duck, [3]=Rabbit. Gem Upg: [0]=Pickaxe 1.20x, [1]=Bomb Dmg/Cap.",
   "Drony: [0]=Bomb Bear, [1]=Chain, [2]=Midas, [3]=Frogger.",
   "6. Christmas Event v2.0 (do 31.12.2026): Training(Coins), Boons, Refinery, Snowflakes, W100=Corrupt.",
@@ -631,6 +671,7 @@ document.querySelectorAll(".nbtn").forEach(function(b) {
   b.addEventListener("click", function() { goTab(b.dataset.tab); });
 });
 $("btnGoSettings").onclick = function() { goTab("tab-settings"); };
+$("btnOpenGoalTab").onclick = function() { goTab("tab-upg"); };
 
 function updEvCd() {
   var diff = new Date("2026-12-31T23:59:59").getTime() - Date.now();
@@ -750,6 +791,129 @@ function parseJson(raw) {
   } catch (e) { return { error: true }; }
 }
 
+function buildAutoGoal(p) {
+  var ob = p.obelisk_level;
+  var nextOb = ob + 1;
+  var baseArmor = nextOb <= 60 ? Math.round(10 * Math.pow(2.8, nextOb - 1)) : 0;
+  var realArmor = baseArmor * p.obelisk_armor_reduction;
+  var meatDmg = p.pickaxe_damage * 2.0;
+  var missing = realArmor > 0 && meatDmg < realArmor ? fmtNum(realArmor - meatDmg) : null;
+
+  var title = "Przebij OB " + nextOb + " i przygotuj kolejny Prestige";
+  var reward = "Poziom cap +5 i kolejne nagrody OB " + nextOb;
+  var steps = [];
+
+  if (ob === 17) {
+    title = "Zbij OB 18, żeby odblokować Drone Fuel i otworzyć Gifts";
+    reward = "Nagroda OB 18: 240 Gemów, 100x Fuel, 30x Blue Cow, Drone Fuel, Transmuter Bar Multi";
+    steps = [
+      missing ? ("Podbij kilof w Prestige/Tier 3 — z Primal Meat brakuje ~" + missing + " do pancerza " + fmtNum(realArmor)) : ("Masz już przebicie z Primal Meat — atakuj OB 18 pełnym zestawem itemów!"),
+      p.pets.Dwarf < 3 ? ("Leveluj Dwarfa (aktualnie Lvl " + p.pets.Dwarf + ") klikając 1. poz. Upgrades powyżej 25 lvl") : ("Dwarf gotowy (Lvl " + p.pets.Dwarf + ") — rozwijaj też Craba pod Bomb Cap"),
+      p.stonks_chance <= 0 ? ("W Drzewku kieruj kolejne SP na Gem Bomb → Stonks") : ("Stonks aktywne — zostawiaj Cherry Bomb w Auto-Bomberze na noc → Battery")
+    ];
+  } else if (ob === 18) {
+    title = "Ulepsz Coal Generator (OB 18) i szykuj się na ścianę OB 19";
+    reward = "Nagroda OB 19: 250 Gemów, 1x Divine Chest, 1x Freebie Sticker, Construct (World 2/Veins), Tier 4, Veinseeker Suit";
+    steps = [
+      "Najpierw ulepsz Coal / Fuel Generator (do ok. 16 lvl) zanim spalisz paliwo — i otwórz zachowane Gifts!",
+      p.gemUpgrades.pick < 10 ? ("Wymaksuj Pickaxe Damage 1.20x w sklepie (masz " + p.gemUpgrades.pick + "/10)") : (missing ? ("Podbij T3 Pickaxe / Armor — z Primal Meat brakuje ~" + missing + " do pancerza OB 19") : "Atakuj OB 19 z pełnym zestawem itemów (Meat + Cake + Coffee + Apple + Pike)"),
+      p.pets.Dwarf < 4 ? ("Dociągnij Dwarfa powyżej Lvl " + p.pets.Dwarf + " (kluczowy pod OB 19)") : "Dopychaj Challenges w dół do Obelisk Armor -12% (~20. Challenge)"
+    ];
+  } else if (ob === 19) {
+    title = "Rozbuduj Construct (World 2): Veins, Statues i pierwsze karty rud/sztabek";
+    reward = "Nagroda OB 20: 275 Gemów, 20x Gifts, Ore Income 2x (4h)";
+    steps = [
+      "Odblokuj Veins (zacznie levelować pet Duck!) i stawiaj pierwsze Statues w Construct",
+      "Zbieraj i złoc (gild) najpierw karty rud (Ore Cards), potem karty sztabek (Bar Cards)",
+      "Zdobądź 1. artefakt Tier 4 i zbieraj DP pod Veinseeker Suit"
+    ];
+  } else if (ob === 20) {
+    title = "Wzmacniaj Statues i Veins pod szybki OB 21";
+    reward = "Nagroda OB 21: 300 Gemów, 80x Relic Chests, Bar Output Multi 1.05x";
+    steps = [
+      "Wykorzystaj Ore Income 2x (4h) na pchnięcie Statues i ulepszeń Tier 4",
+      "Rozwijaj dalej pet Duck (Veins) i Rabbit (Contracts)",
+      missing ? ("Pod OB 21 brakuje ~" + missing + " dmg z Primal Meat") : "Domknij OB 21 po kolejnym resecie"
+    ];
+  } else if (ob >= 21 && ob < 23) {
+    title = "Ozłóć wszystkie Statues i szykuj wejście w Stargazing (OB 23)";
+    reward = "OB 23 odblokowuje: Stargazing, Starburst / Elixir / Void Suits";
+    steps = [
+      "Priorytet: złocenie (gild) wszystkich Statues zanim zaczniesz mocno farmić gwiazdy",
+      "Podbijaj Vein Spawn Rate w Tier 4 i na petach",
+      missing ? ("Pod OB " + nextOb + " brakuje ~" + missing + " dmg z Primal Meat") : ("Atakuj OB " + nextOb + " z itemami")
+    ];
+  } else if (ob >= 23 && ob < 26) {
+    title = "Dociągnij Stargazing i leć po 3. drona (OB 26)";
+    reward = "OB 26 odblokowuje: Three's A Crowd w Drzewku (3. dron za 40 SP)";
+    steps = [
+      "Odblokuj pierwszą gwiazdę w Stargazing i pilnuj buffów z Lootbugów",
+      "Odkładaj Skill Points pod Three's A Crowd (40 SP po OB 26)",
+      missing ? ("Pod OB " + nextOb + " brakuje ~" + missing + " dmg z Primal Meat") : ("Pchaj OB " + nextOb + "!")
+    ];
+  } else {
+    title = "Rozwijaj wszystkie menu równolegle i przebij OB " + nextOb;
+    reward = ob < 30 ? "Kolejny duży próg: OB 30 (Archaeology)" : (ob < 35 ? "Kolejny duży próg: OB 35 (Platinized Statues)" : (ob < 37 ? "Kolejny duży próg: OB 37 (Fishing)" : "Kolejny duży próg: OB 42 (World 3 Monument)"));
+    steps = [
+      missing ? ("Pod OB " + nextOb + " brakuje ~" + missing + " dmg z Primal Meat — inwestuj w artefakty / Armor") : ("Przebijasz pancerz OB " + nextOb + " z Primal Meat — bij z pełnym zestawem itemów!"),
+      "Utrzymuj Auto-Bombera (Cherry → Battery / Gem Bomb) i ulepszaj paliwo dronów",
+      "Rób kolejne Challenges i leveluj wszystkie odblokowane Pety"
+    ];
+  }
+
+  return { ob: ob, title: title, reward: reward, steps: steps, done: steps.map(function() { return false; }), custom: false };
+}
+
+function ensureRunGoal(p, forceReset) {
+  if (!p || p.error) return;
+  if (forceReset || st.runGoal.ob !== p.obelisk_level || !st.runGoal.title) {
+    st.runGoal = buildAutoGoal(p);
+    saveL("iom_run_goal", JSON.stringify(st.runGoal));
+  }
+}
+
+function renderRunGoal(p) {
+  if (!p || p.error) {
+    $("miniGoalBadge").textContent = "OB ?";
+    $("miniGoalTitle").textContent = "Wklej JSON z gry, aby wygenerować cel na ten run.";
+    $("miniGoalSub").textContent = "";
+    $("goalStageBadge").textContent = "OB ?";
+    $("goalTitle").textContent = "Wklej JSON z gry w zakładce Plan.";
+    $("goalReward").textContent = "";
+    $("goalStepsList").innerHTML = "";
+    return;
+  }
+  ensureRunGoal(p, false);
+  var g = st.runGoal;
+  var stageTxt = "OB " + g.ob + " → " + (g.ob + 1) + (g.custom ? " (AI)" : "");
+  $("miniGoalBadge").textContent = stageTxt;
+  $("miniGoalTitle").textContent = g.title;
+  $("miniGoalSub").textContent = g.reward;
+  $("goalStageBadge").textContent = stageTxt;
+  $("goalTitle").textContent = g.title;
+  $("goalReward").textContent = g.reward;
+
+  var box = $("goalStepsList");
+  box.innerHTML = "";
+  g.steps.forEach(function(txt, idx) {
+    var isDone = !!(g.done && g.done[idx]);
+    var row = document.createElement("div");
+    row.className = "chk-item" + (isDone ? " done" : "");
+    var left = document.createElement("div"); left.className = "chk-left";
+    var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = isDone;
+    cb.onchange = function() {
+      if (!Array.isArray(st.runGoal.done)) st.runGoal.done = [];
+      st.runGoal.done[idx] = cb.checked;
+      saveL("iom_run_goal", JSON.stringify(st.runGoal));
+      renderRunGoal(parseJson($("rawJson").value));
+    };
+    var sp = document.createElement("span"); sp.textContent = txt;
+    left.appendChild(cb); left.appendChild(sp);
+    row.appendChild(left);
+    box.appendChild(row);
+  });
+}
+
 function makeSnap(p) {
   return {
     ob: p.obelisk_level, fl: p.current_floor, dmg: p.pickaxe_damage,
@@ -797,7 +961,7 @@ function updObCalc(p) {
       var fightSec = 30 + p.obelisk_timer_add;
       var dmgPerFight = eff * critMul * scMul * ucMul * p.pickaxe_speed * fightSec;
       var fights = Math.ceil(hpVal / Math.max(1, dmgPerFight));
-      $("calcFightsResult").textContent = "Szac. (z Meat+Cake+krytyki): ~" + fmtNum(dmgPerFight) + " HP / walkę → ok. " + fights + " walk (zależnie od aktywnych itemów).";
+      $("calcFightsResult").textContent = "Szac. (Meat+Cake+krytyki): ~" + fmtNum(dmgPerFight) + " HP / walkę → ok. " + fights + " walk.";
     }
   } else {
     $("calcFightsResult").textContent = "Wpisz HP obelisku z gry powyżej, aby policzyć przybliżoną liczbę walk.";
@@ -818,8 +982,7 @@ function renderTracker(p) {
   var doneWs = 0;
   st.tracker.ws.forEach(function(it, idx) {
     if (it.done) doneWs++;
-    var row = document.createElement("div");
-    row.className = "chk-item" + (it.done ? " done" : "");
+    var row = document.createElement("div"); row.className = "chk-item" + (it.done ? " done" : "");
     var left = document.createElement("div"); left.className = "chk-left";
     var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!it.done;
     cb.onchange = function() { st.tracker.ws[idx].done = cb.checked; saveL("iom_tracker", JSON.stringify(st.tracker)); renderTracker(parseJson($("rawJson").value)); };
@@ -840,7 +1003,7 @@ function renderTracker(p) {
   gmEl.innerHTML = "";
   $("gemSyncInfo").textContent = (p && !p.error)
     ? ("Z JSON-a: Pickaxe 1.20x = " + p.gemUpgrades.pick + "/10 | Bomb Dmg/Cap = " + p.gemUpgrades.bomb + "/10")
-    : "Wklej JSON, aby automatycznie zobaczyć poziomy Gem Upgrades.";
+    : "Wklej JSON, aby zobaczyć poziomy Gem Upgrades.";
   st.tracker.gems.forEach(function(it, idx) {
     var row = document.createElement("div"); row.className = "chk-item" + (it.done ? " done" : "");
     var left = document.createElement("div"); left.className = "chk-left";
@@ -852,12 +1015,16 @@ function renderTracker(p) {
 
   var goals = [
     ["Pickaxe Gem 10/10", p && !p.error && p.gemUpgrades.pick >= 10],
-    ["Pokonać OB 18 (Fuel + otworzyć Gifts!)", p && !p.error && p.obelisk_level >= 18],
-    ["Pokonać OB 19 (World 2, Tier 4, Veins)", p && !p.error && p.obelisk_level >= 19],
+    ["OB 18: Drone Fuel + otworzyć Gifts!", p && !p.error && p.obelisk_level >= 18],
+    ["OB 19: World 2, Construct, Tier 4, Veins", p && !p.error && p.obelisk_level >= 19],
     ["Odblokować peta Duck (5+ total pet lvl)", p && !p.error && p.pets.Duck > 0],
     ["Odblokować peta Rabbit (Contracts)", p && !p.error && p.pets.Rabbit > 0],
     ["Odblokować Stonks w Drzewku", p && !p.error && p.stonks_chance > 0],
-    ["Pokonać OB 26 (3. dron w Drzewku, 40 SP)", p && !p.error && p.obelisk_level >= 26]
+    ["OB 23: Stargazing & nowe skafandry", p && !p.error && p.obelisk_level >= 23],
+    ["OB 26: 3. dron (Three's A Crowd, 40 SP)", p && !p.error && p.obelisk_level >= 26],
+    ["OB 30: Archaeology", p && !p.error && p.obelisk_level >= 30],
+    ["OB 37: Fishing", p && !p.error && p.obelisk_level >= 37],
+    ["OB 42: World 3 Monument", p && !p.error && p.obelisk_level >= 42]
   ];
   glEl.innerHTML = goals.map(function(g) {
     return '<div class="chk-item' + (g[1] ? ' done' : '') + '"><span>' + (g[1] ? '✅ ' : '⬜ ') + escH(g[0]) + '</span></div>';
@@ -872,7 +1039,7 @@ function renderProf(raw) {
     gp.innerHTML = '<div class="st">Wklej JSON w zakładce Plan.</div>';
     gb.innerHTML = ""; gt.innerHTML = ""; gn.innerHTML = ""; $("cardDynamic").classList.add("hid");
     $("hudOb").textContent = "-"; $("hudCap").textContent = "-"; $("hudFloor").textContent = "-";
-    updObCalc(null); renderTracker(null); return;
+    updObCalc(null); renderTracker(null); renderRunGoal(null); return;
   }
   if (p.error) { bg.textContent = "Błędny JSON"; return; }
   var pv = st.prevSnap;
@@ -884,14 +1051,14 @@ function renderProf(raw) {
   $("hdrDrone1").textContent = p.eqList[0] || "Dron 1";
   $("hdrDrone2").textContent = p.eqList[1] || "Dron 2";
   $("cherry3x").value = Math.round(p.bomb_cherry3x_chance * 100);
-  updCherryCalc(); updObCalc(p);
+  updCherryCalc(); updObCalc(p); renderRunGoal(p);
 
   gp.innerHTML =
     tile("⛏️", "Pickaxe Dmg", fmtNum(p.pickaxe_damage), pv ? deltaTag(p.pickaxe_damage, pv.dmg) : "") +
     tile("🛡️", "Red. Pancerza", Math.round((1 - p.obelisk_armor_reduction) * 100) + "%", pv ? deltaTag(pv.ar, p.obelisk_armor_reduction, true) : "") +
     tile("💥", "Super / Ultra", p.pickaxe_super_crit + "% / " + p.pickaxe_ultra_crit + "%") +
     tile("💎", "Gem Kilof / Spd", p.gemUpgrades.pick + "/10 | " + p.pickaxe_speed + "/s");
-  $("deltaSummary").textContent = pv ? ("Porównano z poprzednim snapshotem (OB #" + pv.ob + ", F" + pv.fl + ").") : "Wklej kolejny JSON w przyszłości, aby zobaczyć strzałki przyrostu.";
+  $("deltaSummary").textContent = pv ? ("Porównano z poprzednim snapshotem (OB #" + pv.ob + ", F" + pv.fl + ").") : "Wklej kolejny JSON później, aby zobaczyć strzałki przyrostu.";
 
   gb.innerHTML =
     tile("💣", "Bomb Cap", p.bomb_capacity, pv ? deltaTag(p.bomb_capacity, pv.cap) : "") +
@@ -936,6 +1103,7 @@ function applyJson(raw, noti) {
   var p = parseJson(cl);
   if (p && !p.error) {
     var oldP = parseJson(st.lastJson);
+    var beatOb = oldP && !oldP.error && p.obelisk_level > oldP.obelisk_level;
     if (oldP && !oldP.error && (oldP.pickaxe_damage !== p.pickaxe_damage || oldP.current_floor !== p.current_floor || oldP.obelisk_level !== p.obelisk_level)) {
       st.prevSnap = makeSnap(oldP);
       saveL("iom_prev_snap", JSON.stringify(st.prevSnap));
@@ -943,12 +1111,13 @@ function applyJson(raw, noti) {
     st.lastJson = cl;
     $("rawJson").value = cl;
     saveL("iom_last_json", cl);
+    if (beatOb) ensureRunGoal(p, true);
     renderProf(cl);
     ["pillOb", "pillCap", "pillFloor"].forEach(function(id) {
       var e = $(id); e.classList.remove("flash"); void e.offsetWidth; e.classList.add("flash");
       setTimeout(function() { e.classList.remove("flash"); }, 700);
     });
-    if (noti) toast("✅ OB #" + p.obelisk_level + " | F" + p.current_floor + " | " + fmtNum(p.pickaxe_damage));
+    if (noti) toast(beatOb ? ("🏆 Nowy cel runu dla OB #" + p.obelisk_level + "!") : ("✅ OB #" + p.obelisk_level + " | F" + p.current_floor + " | " + fmtNum(p.pickaxe_damage)));
     return true;
   }
   renderProf(cl); if (noti) toast("❌ Niepoprawny JSON"); return false;
@@ -1104,6 +1273,37 @@ $("btnCopyEvPlan").onclick = async function() {
   try { await navigator.clipboard.writeText(lastEvReply); toast("📋 Skopiowano plan eventu!"); } catch (e) { toast("Nie udało się skopiować"); }
 };
 
+$("btnResetGoalAuto").onclick = function() {
+  var p = parseJson($("rawJson").value);
+  if (!p || p.error) { toast("Wklej najpierw JSON"); return; }
+  ensureRunGoal(p, true);
+  renderRunGoal(p);
+  toast("↺ Przywrócono auto-cel");
+};
+
+$("btnGenGoalAi").onclick = async function() {
+  var k = $("apiKey").value.trim(); if (!k) { goTab("tab-settings"); toast("⚠️ Wklej klucz Gemini API"); return; }
+  var p = parseJson($("rawJson").value); if (!p || p.error) { toast("Wklej najpierw JSON w Plan"); return; }
+  var btn = $("btnGenGoalAi"), stEl = $("goalAiStatus");
+  btn.disabled = true; stEl.textContent = "Doprecyzowuję cel przez AI...";
+  try {
+    var ask = 'Zwróć wyłącznie czysty JSON (bez ``` i bez markdown) w formacie {"title":"max 80 znaków najważniejszy cel na aktualny run","reward":"krótko co odblokuje następny obelisk","steps":["krok 1","krok 2","krok 3"]}.\n' +
+      buildTrackerText() + "\nPORTFEL: " + ($("walletInput").value.trim() || "brak") + "\nSTATYSTYKI: " + JSON.stringify(p);
+    var res = await callGemFB({ system_instruction: { parts: [{ text: SYS }] }, contents: [{ role: "user", parts: [{ text: ask }] }] }, $("modelSelect").value, k);
+    var txt = ((res.data && res.data.candidates && res.data.candidates[0] && res.data.candidates[0].content && res.data.candidates[0].content.parts) || [])
+      .map(function(x) { return x.text || ""; }).join("").trim();
+    var j = JSON.parse(extractJson(txt));
+    if (j && j.title && Array.isArray(j.steps) && j.steps.length) {
+      st.runGoal = { ob: p.obelisk_level, title: String(j.title), reward: String(j.reward || ""), steps: j.steps.slice(0, 4).map(String), done: j.steps.slice(0, 4).map(function() { return false; }), custom: true };
+      saveL("iom_run_goal", JSON.stringify(st.runGoal));
+      renderRunGoal(p);
+      stEl.textContent = "✅ Zaktualizowano cel (" + res.used + ").";
+      toast("🎯 Nowy cel zapisany!");
+    } else throw new Error("Niepoprawny format odpowiedzi AI");
+  } catch (e) { stEl.textContent = "Błąd: " + e.message; }
+  finally { btn.disabled = false; }
+};
+
 $("btnFetchModels").onclick = async function() {
   var k = $("apiKey").value.trim(); if (!k) { $("apiStatus").textContent = "Wklej Gemini API Key."; return; }
   $("apiStatus").textContent = "Pobieram modele...";
@@ -1214,6 +1414,7 @@ async function runAsk(isEv) {
          ", AutoMine=" + $("evAutoMine").checked + ", AutoRefinery=" + $("evAutoSmelt").checked + ", AutoSnow=" + $("evAutoSnow").checked +
          "\nNotatki: " + ($("evNotes").value || "brak") + "\n\n")
       : ("PYTANIE: " + q + "\n\n");
+    if (st.runGoal && st.runGoal.title) ut += "AKTUALNY CEL RUNU: " + st.runGoal.title + "\n\n";
     ut += buildTrackerText() + "\n\n";
     if (imgs.length) ut += "DOŁĄCZONO SCREENÓW: " + imgs.length + "\n\n";
     if (wal) ut += "PORTFEL: " + wal + "\n\n";
@@ -1247,8 +1448,10 @@ $("btnAskEvent").onclick = function() { runAsk(true); };
 
 var mMode = "import";
 $("btnExportMem").onclick = async function() {
-  var d = JSON.stringify({ history: st.history, lastJson: $("rawJson").value, event: st.event, tracker: st.tracker, prevSnap: st.prevSnap });
-  try { await navigator.clipboard.writeText(d); toast("💾 Skopiowano pamięć!"); }
+  var dumpObj = { history: st.history, event: st.event, tracker: st.tracker, prevSnap: st.prevSnap, runGoal: st.runGoal };
+  if ($("exportWithJson").checked) dumpObj.lastJson = $("rawJson").value;
+  var d = JSON.stringify(dumpObj);
+  try { await navigator.clipboard.writeText(d); toast("💾 Skopiowano pamięć (" + Math.round(d.length/1024*10)/10 + " KB)!"); }
   catch (e) { mMode = "export"; $("modalTitle").textContent = "Eksport pamięci"; $("modalText").value = d; $("btnModalConfirm").style.display = "none"; $("memModal").classList.add("open"); }
 };
 $("btnImportMem").onclick = function() {
@@ -1263,9 +1466,9 @@ $("btnModalConfirm").onclick = function() {
     if (Array.isArray(p.history)) { st.history = p.history; saveL("iom_history", JSON.stringify(st.history)); renderHistoryEditor(); }
     if (p.tracker && Array.isArray(p.tracker.ws)) { st.tracker = p.tracker; saveL("iom_tracker", JSON.stringify(st.tracker)); }
     if (p.prevSnap) { st.prevSnap = p.prevSnap; saveL("iom_prev_snap", JSON.stringify(st.prevSnap)); }
+    if (p.runGoal && p.runGoal.title) { st.runGoal = p.runGoal; saveL("iom_run_goal", JSON.stringify(st.runGoal)); }
     if (p.lastJson) applyJson(p.lastJson, false);
-    if (p.event && typeof p.event === "object") { st.event = Object.assign(st.event, p.event); saveL("iom_event_state", JSON.stringify(st.event)); syncEv(); }
-    renderTracker(parseJson($("rawJson").value));
+    renderProf(st.lastJson);
     $("memModal").classList.remove("open"); toast("📥 Pamięć wgrana!");
   } catch (e) { toast("❌ Błędny JSON pamięci"); }
 };
