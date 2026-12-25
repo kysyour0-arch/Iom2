@@ -205,7 +205,7 @@ function parsJ(r) {
       ch: (s.challenge_upgrades_array || []).filter(function(x) { return x > 0; }).length,
       skArr: Array.isArray(s.skill_tree_nodes_array) ? s.skill_tree_nodes_array : [],
       sk: (s.skill_tree_nodes_array || []).filter(function(x) { return x > 0; }).length,
-      hasF: hasF, coal: Number(s.coal_generation_seconds || 90), vInc: Number(s.vein_income_multi || 1),
+      fu: s.coal_generation_seconds === undefined ? null : { t: d.time, sec: s.coal_generation_seconds, dur: s.coal_fuel_duration_multi || 1, cap: s.coal_capacity_multi || 1, save: s.coal_fuel_save_chance || 0, xp: s.coal_drone_exp_multi || 1, g: ["midas", "frogger", "bear", "chain"].map(function(n) { return Number(s[n + "_fuel_grade"] || 0); }) }, hasF: hasF, coal: Number(s.coal_generation_seconds || 90), vInc: Number(s.vein_income_multi || 1),
       hasV: s.worlds_unlocked >= 2 || s.vein_income_multi > 1.05 || s.vein_researched_array > 0,
       hasSt: Object.keys(s).some(function(k) { return k.indexOf("statue_") === 0 && s[k] > 0; }),
       hasSr: (s.star_spawn_rate || 1) > 1 || (s.star_auto_catch_chance || 0) > 0,
@@ -610,7 +610,16 @@ function renG(p) {
 
 // ---------- PROFIL & KALKULATORY (W TYM MODUŁ PALIWA) ----------
 function updFuelModule(p) {
-  var f = st.fuelState, u = f.up, lvl = Math.max(1, f.genLvl), xpm = 1 + 0.05 * u[4];
+  var f = st.fuelState, u = f.up, j = p && !p.error && p.fu;
+  if (j && j.t !== f.jt) {
+    [90 - j.sec, (j.dur - 1) * 100, (j.cap - 1) * 10, j.save < 1 ? j.save * 100 : j.save, (j.xp - 1) * 20].forEach(function(v, i) {
+      v = Math.max(0, Math.min(20, Math.round(v)));
+      if (v !== u[i]) { u[i] = v; f.uc[i] = 0; }
+    });
+    f.dr.forEach(function(d, i) { if (j.g[i] !== d.g) { d.g = j.g[i]; d.x = 0; d.m = 0; } });
+    f.jt = j.t; sv("iom_fuel_state", JSON.stringify(f));
+  }
+  var lvl = Math.max(1, f.genLvl), xpm = 1 + 0.05 * u[4];
   var cap = Math.round(lvl * 1000 * (1 + 0.1 * u[2])), sec = (p && !p.error && p.coal) || (90 - u[0]);
   var craft = Math.floor(Math.min(f.coalAmt / 50, f.gems / 5));
   var inp = function(i, k, lb, v) { return '<div style="min-width:0"><label>' + lb + '</label><input type="number" min="0" data-i="' + i + '" data-k="' + k + '" value="' + Number(v) + '"/></div>'; };
@@ -619,28 +628,28 @@ function updFuelModule(p) {
   $("hFu").textContent = fn(f.fuelAmt);
   $("gridFuelStats").innerHTML = tile("🛢️", "Możesz stworzyć", craft + " fuel (" + craft * 5 + " 💎)") +
     tile("⏳", "Pełny węgiel za", f.coalAmt >= cap ? "PEŁNY ✅" : ((cap - f.coalAmt) * sec / (11 + lvl) / 3600).toFixed(1) + " h (szac.)");
-  var need = f.dr.map(function(d) { return d.g >= 10 ? 0 : Math.ceil(Math.max(0, d.m - d.x) / (d.s * xpm)); });
+  var need = f.dr.map(function(d) { return d.g >= 10 || !d.m ? 0 : Math.ceil(Math.max(0, d.m - d.x) / (d.s * xpm)); });
   var tot = need.reduce(function(a, b) { return a + b; }, 0);
   var min = Math.min.apply(null, need.filter(function(n) { return n > 0; }));
   $("fuelNeed").textContent = "Potrzeba " + tot + " / masz " + f.fuelAmt;
   $("gridFuelDrones").innerHTML = f.dr.map(function(d, i) {
     var t = Math.ceil(Math.max(0, d.m - d.x) / xpm);
-    return box + '<b>' + (need[i] === min ? "⭐ " : "") + esc(d.n) + '</b> <span style="color:var(--cy)">Grade ' + d.g + '/10</span><div class="st">' + esc(d.fx) + (d.g == 0 ? ": " + esc(d.v) : "") + '</div>' +
-      (d.g >= 10 ? "<div>MAX</div>" : '<div>Do G' + (d.g + 1) + ': <b>' + need[i] + ' fuel</b> (' + Math.floor(t / 60) + ":" + ("0" + t % 60).slice(-2) + ')</div>') +
+    return box + '<b>' + (need[i] === min ? "⭐ " : "") + esc(d.n) + '</b> <span style="color:var(--cy)">Grade ' + d.g + '/10' + (p && p.eq && p.eq.indexOf(d.n) >= 0 ? " • w slocie" : "") + '</span><div class="st">' + esc(d.fx) + (d.g == 0 ? ": " + esc(d.v) : "") + '</div>' +
+      (d.g >= 10 ? "<div>MAX</div>" : !d.m ? "<div>Nowy Grade: wpisz Cel, Exp i Sek/fuel z gry</div>" : '<div>Do G' + (d.g + 1) + ': <b>' + need[i] + ' fuel</b> (' + Math.floor(t / 60) + ":" + ("0" + t % 60).slice(-2) + ')</div>') +
       '<div class="row">' + inp(i, "g", "Grade", d.g) + inp(i, "x", "Exp", d.x) + inp(i, "m", "Cel", d.m) + inp(i, "s", "Sek/fuel", d.s) + '</div></div>';
   }).join("");
   var gain = [100 / (89 - u[0]), 100 / (100 + u[1]), 0, 100 / (99 - u[3]), 500 / (100 + 5 * u[4])];
-  var val = gain.map(function(g, i) { return u[i] >= 20 ? 0 : g / f.uc[i] * 1000; });
+  var val = gain.map(function(g, i) { return u[i] >= 20 || !f.uc[i] ? 0 : g / f.uc[i] * 1000; });
   var best = val.indexOf(Math.max.apply(null, val));
   var names = ["Coal Production (-1s)", "Fuel Duration (+1%)", "Coal Capacity (+10%)", "Fuel Save Chance (+1%)", "Drone XP Gain (+5%)"];
   $("gridCoalUp").innerHTML = names.map(function(n, i) {
-    var info = u[i] >= 20 ? "MAX" : (i === 2 ? "tylko magazyn" : "zysk " + val[i].toFixed(2) + "% / 1000 węgla") + (f.coalAmt >= f.uc[i] ? " • stać Cię ✅" : "");
+    var info = u[i] >= 20 ? "MAX" : !f.uc[i] ? "wpisz aktualną cenę z gry" : (i === 2 ? "tylko magazyn" : "zysk " + val[i].toFixed(2) + "% / 1000 węgla") + (f.uc[i] && f.coalAmt >= f.uc[i] ? " • stać Cię ✅" : "");
     return box + '<b>' + (i === best && val[i] ? "⭐ " : "") + n + '</b><div class="st">' + info + '</div><div class="row">' + inp(i, "u", "Poziom /20", u[i]) + inp(i, "c", "Cena", f.uc[i]) + '</div></div>';
-  }).join("") + '<div class="st">⭐ = największy przyrost za węgiel (uproszczenie). Kolejne ulepszenia: generator lvl 15, 22, 24.</div>';
+  }).join("") + '<div class="st">⭐ = największy przyrost za węgiel (uproszczenie). Kolejne ulepszenia: generator lvl 15, 22, 24. Poziomy i Grade uzupełnia JSON.</div>';
   document.querySelectorAll("#t-fuel [data-k]").forEach(function(el) {
     el.onchange = function() {
       var i = +el.dataset.i, k = el.dataset.k, v = Math.max(0, Number(el.value) || 0);
-      if (k === "u") u[i] = Math.min(20, v); else if (k === "c") f.uc[i] = v || 1; else f.dr[i][k] = (k === "s" || k === "m") ? v || 1 : v;
+      if (k === "u") u[i] = Math.min(20, v); else if (k === "c") f.uc[i] = v; else f.dr[i][k] = (k === "s" || k === "m") ? v || 1 : v;
       sv("iom_fuel_state", JSON.stringify(f)); updFuelModule(parsJ($("rawJson").value));
     };
   });
