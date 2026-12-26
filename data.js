@@ -82,3 +82,72 @@ SKILL_NODES = SK_LAYOUT.map(function(a, i) {
   n.lv = a[3] || 0;
   return n;
 });
+
+// Aktywne kody (kolejność: od najnowszego do najstarszego, stan na grudzień 2026)
+var DEFAULT_CODES = [
+  { c: "CHECKBUNS", r: "Darmowe nagrody (najnowszy)", isNew: true },
+  { c: "MOREFOUNDERSMOREPROBLEMS", r: "Darmowe nagrody", isNew: true },
+  { c: "GOTHITBYACAR", r: "10× Gifts", isNew: true },
+  { c: "THANKSAPPLE", r: "15× Gifts", isNew: true },
+  { c: "FOUNDERTIERTEN", r: "100× Gifts (wym. Founder Tier 10+)" },
+  { c: "MIDDLEURINALOUTOFORDERFORREALTHISTIME", r: "10× Gifts" },
+  { c: "POHX", r: "5× Gifts" },
+  { c: "FIVEPERCENTTOONEMILLION", r: "50× Gifts" },
+  { c: "ALIEN", r: "5× Gifts, 20× Relic Chests" },
+  { c: "TWOPOINTTWO", r: "22× Gifts" },
+  { c: "ANOTHERWORLDMAKEITSTOP", r: "40× Gifts (wym. World 4)" },
+  { c: "WTHREEPTWO", r: "30× Gifts (wym. World 3)" },
+  { c: "WORLDTWOBABY", r: "20× Gifts (wym. World 2)" },
+  { c: "FUELMEUP", r: "50× Fuel (wym. OB 18+)" },
+  { c: "CODE", r: "Karta Misc \"Code\" (wym. OB 15+)" },
+  { c: "MAGOODOG", r: "50× Relic Chests" },
+  { c: "BIGDUMB", r: "100× Gems, 10× Blue Cows" },
+  { c: "TELLACONCODE", r: "10× Gifts, 10× Blue Cows" },
+  { c: "FOUNDERTHIRTYK", r: "30× Gifts" },
+  { c: "ONEMILLIONANDROIDS", r: "20× Gifts" },
+  { c: "ITSABOUTTIME", r: "1× Divine Chest" },
+  { c: "TIMEWARP", r: "5× Time-Turners" },
+  { c: "VERF", r: "10× Gifts" },
+  { c: "TELLACON", r: "50× Relic Chests" },
+  { c: "FRAY", r: "1× Mythic Chest" },
+  { c: "MAIKERU", r: "100× Gems, 10× Gifts" },
+  { c: "ASCENSION", r: "21× Gifts" },
+  { c: "RIPCHUCKNORRIS", r: "20× Gifts" },
+  { c: "FROMOBELISKWITHLOVE", r: "14–15× Gifts" },
+  { c: "EASTEREVENTTOMORROW", r: "10× Gifts" },
+  { c: "THREEYEARS", r: "30× Gifts" },
+  { c: "TWENTYKFOUNDERSWOAH", r: "1000× Gems, 25× Gifts, 120× Relic, 1× Mythic" },
+  { c: "DISCORDTWOFIVEK", r: "25× Gifts" },
+  { c: "HELLOTHETOWERPLAYERS", r: "10× Gifts, 250× Gems" },
+  { c: "JUSTPUTTHEGIFTSINTHEBAG", r: "20× Gifts" },
+  { c: "OSRS", r: "25× Relic Chests, 10× Gifts" },
+  { c: "TWENTYGIFTSPLS", r: "20× Gifts" },
+  { c: "PETQUESTS", r: "25× Relic Chests, 5× Gifts, 2× SP" },
+  { c: "KOSHROUNDTWO", r: "250× Gems, 2× SP" },
+  { c: "KOSH", r: "50× Relic Chests, 10× Blue Cows" },
+  { c: "NEWOFFLINE", r: "25× Relic Chests, 5× Gifts" },
+  { c: "ANYCODESQUESTIONMARK", r: "250× Gems, 50× Charge Magnets" },
+  { c: "ONEPOINTSEVEN", r: "3× SP, 25× Relic Chests, 5× Gifts" },
+  { c: "OMGPETS", r: "50× Charge Magnets, 10× Blue Cows" },
+  { c: "SOMANYFOUNDERS", r: "1× Mythic Chest, 10× Blue Cows" },
+  { c: "WOOPWOOPCLOUDSAVE", r: "25× Relic Chests" },
+  { c: "OBELISKREDDIT", r: "5× Gifts" },
+  { c: "CHECKBOXSAVEGIFTS", r: "10× Gifts (wym. logowanie)" },
+  { c: "FOUNDERCODE", r: "50× Gifts (wym. Founder)" }
+];
+
+// 12 gwiazd zodiaku w Stargazing (OB 23+)
+var STAR_DEFS = [
+  { id: "aries",       sym: "♈", n: "Aries",       max: 20, perk: "Vein Spawn +3% / Golden Vein +1% (1. gwiazda)" },
+  { id: "taurus",      sym: "♉", n: "Taurus",      max: 20, perk: "Pickaxe Dmg +12% / Auto-Catch +2% (2. gwiazda)" },
+  { id: "gemini",      sym: "♊", n: "Gemini",      max: 20, perk: "Golden Floor 1.02× / Star Spawn +2% (3. gwiazda)" },
+  { id: "cancer",      sym: "♋", n: "Cancer",      max: 20, perk: "Double Contract Pt +1% / Contract Cost -1%" },
+  { id: "leo",         sym: "♌", n: "Leo",         max: 3,  perk: "Workshop Cap +1 / Triple Super Star +4%" },
+  { id: "virgo",       sym: "♍", n: "Virgo",       max: 20, perk: "Losowa kolejność odblokowania (4–11)" },
+  { id: "libra",       sym: "♎", n: "Libra",       max: 20, perk: "Losowa kolejność odblokowania (4–11)" },
+  { id: "scorpio",     sym: "♏", n: "Scorpio",     max: 20, perk: "Losowa kolejność odblokowania (4–11)" },
+  { id: "sagittarius", sym: "♐", n: "Sagittarius", max: 20, perk: "Losowa kolejność odblokowania (4–11)" },
+  { id: "capricorn",   sym: "♑", n: "Capricorn",   max: 20, perk: "Losowa kolejność odblokowania (4–11)" },
+  { id: "aquarius",    sym: "♒", n: "Aquarius",    max: 20, perk: "Losowa kolejność odblokowania (4–11)" },
+  { id: "pisces",      sym: "♓", n: "Pisces",      max: 20, perk: "Zawsze 12. gwiazda (wym. 600+ Super Stars)" }
+];

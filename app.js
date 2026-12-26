@@ -114,12 +114,18 @@ var st = {
   fuelState: sp(ld("iom_fuel_state", "null"), defFuel()),
   tavUse: Object.assign({ month: "", count: 0 }, sp(ld("iom_tavily_use", "{}"), {})),
   runGoal: sp(ld("iom_run_goal", "null"), { ob: -1, title: "", reward: "", steps: [], done: [], custom: false }),
-  simState: sp(ld("iom_sim_state", "null"), defSim())
+  simState: sp(ld("iom_sim_state", "null"), defSim()),
+  codesUsed: sp(ld("iom_codes_used", "{}"), {}),
+  codesList: sp(ld("iom_codes_list", "null"), DEFAULT_CODES.slice()),
+  stars: sp(ld("iom_stars", "{}"), {})
 };
 if (!st.fuelState || !Array.isArray(st.fuelState.dr)) st.fuelState = defFuel();
 if (!Array.isArray(st.history)) st.history = [];
 if (!st.skillTree || !st.skillTree.nodes) st.skillTree = { sp: "", nodes: {} };
 if (!st.simState || !st.simState.buffs) st.simState = defSim();
+if (!st.codesUsed || typeof st.codesUsed !== "object") st.codesUsed = {};
+if (!Array.isArray(st.codesList) || !st.codesList.length) st.codesList = DEFAULT_CODES.slice();
+if (!st.stars || typeof st.stars !== "object") st.stars = {};
 var cm = new Date().toISOString().slice(0, 7);
 if (st.tavUse.month !== cm) { st.tavUse = { month: cm, count: 0 }; sv("iom_tavily_use", JSON.stringify(st.tavUse)); }
 if (!sOk) $("stN").textContent = "Uwaga: podgląd pliku blokuje zapis lokalny. Używaj na GitHub Pages.";
@@ -139,7 +145,7 @@ var SYS = [
 ].join("\n");
 
 var mImgs = [], sImgsArr = [];
-var lRep = "", selectedSkillId = null;
+var lRep = "", selectedSkillId = null, cdFilterNew = true;
 
 function goT(id) {
   document.querySelectorAll(".tab").forEach(function(e) { e.classList.remove("active"); });
@@ -224,7 +230,9 @@ function parsJ(r) {
       hasSt: Object.keys(s).some(function(k) { return k.indexOf("statue_") === 0 && s[k] > 0; }),
       hasSr: (s.star_spawn_rate || 1) > 1 || (s.star_auto_catch_chance || 0) > 0,
       hasFi: (s.fishing_upgrades_array || []).some(function(x) { return x > 0; }),
-      fiPw: Number(s.fishing_rod_power || 10), starSp: Number(s.star_spawn_rate || 1)
+      fiPw: Number(s.fishing_rod_power || 10),
+      starSp: Number(s.star_spawn_rate || 1),
+      starAC: Number(s.star_auto_catch_chance || 0)
     };
   } catch (e) { return { error: true }; }
 }
@@ -236,6 +244,151 @@ function dTag(c, p, pct) {
   if (p === undefined || p === null || c === p) return "";
   if (pct) { var d = Math.round((c - p) * 100); return d ? '<span class="dlt' + (d < 0 ? " n" : "") + '">' + (d > 0 ? "+" : "") + d + '%</span>' : ""; }
   var f = c - p; return '<span class="dlt' + (f < 0 ? " n" : "") + '">' + (f > 0 ? "↑+" : "↓") + fn(f) + '</span>';
+}
+
+// ---------- AKTYWNE KODY (OD NAJNOWSZEGO) ----------
+function renCodes() {
+  var list = st.codesList || [];
+  var usedCount = 0;
+  list.forEach(function(it) { if (st.codesUsed[it.c]) usedCount++; });
+  $("cdCnt").textContent = usedCount + "/" + list.length + " użyte";
+  $("bCdNew").className = "sec cmp" + (cdFilterNew ? " act" : "");
+  $("bCdAll").className = "sec cmp" + (!cdFilterNew ? " act" : "");
+
+  var wrap = $("cdList");
+  wrap.innerHTML = "";
+  var shown = list.filter(function(it) { return !cdFilterNew || !st.codesUsed[it.c]; });
+  if (!shown.length) {
+    wrap.innerHTML = '<div class="ok" style="text-align:center;padding:8px">Wszystkie znane kody masz już odhaczone! ✅</div>';
+    return;
+  }
+  shown.forEach(function(it) {
+    var used = !!st.codesUsed[it.c];
+    var row = document.createElement("div");
+    row.className = "cd-row" + (used ? " used" : "") + (it.isNew && !used ? " isnew" : "");
+    row.innerHTML =
+      '<input type="checkbox"' + (used ? " checked" : "") + '/>' +
+      '<div class="cd-info">' +
+        '<div class="cd-code"><span>' + esc(it.c) + '</span>' + (it.isNew && !used ? '<span class="cd-tag">NOWY</span>' : '') + '</div>' +
+        '<div class="cd-rew">' + esc(it.r || "Darmowe nagrody") + '</div>' +
+      '</div>' +
+      '<button class="sec cmp" type="button">📋</button>';
+    row.querySelector("input").onchange = function(ev) {
+      st.codesUsed[it.c] = ev.target.checked ? 1 : 0;
+      sv("iom_codes_used", JSON.stringify(st.codesUsed));
+      renCodes();
+    };
+    row.querySelector("button").onclick = async function() {
+      try { await navigator.clipboard.writeText(it.c); tst("📋 Skopiowano: " + it.c); }
+      catch (e) { tst("Kod: " + it.c); }
+    };
+    wrap.appendChild(row);
+  });
+}
+
+function addCode(codeStr, rewStr, toTop) {
+  var c = String(codeStr || "").trim().toUpperCase().replace(/[^A-Z0-9_]/g, "");
+  if (!c || c.length < 2) return false;
+  var exists = st.codesList.some(function(x) { return x.c === c; });
+  if (exists) return false;
+  var obj = { c: c, r: rewStr || "Dodany ręcznie", isNew: true };
+  if (toTop) st.codesList.unshift(obj); else st.codesList.push(obj);
+  sv("iom_codes_list", JSON.stringify(st.codesList));
+  return true;
+}
+
+async function fetchLiveCodes() {
+  var btn = $("bCdFetch"), stEl = $("cdStatus");
+  var k = $("apiK").value.trim();
+  if (!k) { goT("t-set"); tst("⚠️ Do sprawdzania z sieci wklej klucz Gemini"); return; }
+  btn.disabled = true; stEl.textContent = "Szukam najnowszych kodów...";
+  try {
+    var txt = "";
+    try {
+      var w = await wTav("Idle Obelisk Miner active codes December 2026 newest wiki", $("tavK").value);
+      txt = w.t;
+    } catch (e) {
+      var wk = await wWiki("Codes");
+      txt = wk.t;
+    }
+    var pr = 'Z poniższego tekstu wyciągnij AKTYWNE (nie wygasłe!) kody do gry Idle Obelisk Miner, ułożone OD NAJNOWSZEGO do najstarszego. Zwróć TYLKO czysty JSON tablicy obiektów: [{"c":"KOD","r":"nagroda"}]. Tekst:\n' + txt.slice(0, 5500);
+    var res = await cFB({ contents: [{ role: "user", parts: [{ text: pr }] }] }, $("modS").value, k);
+    var out = ((res.data.candidates && res.data.candidates[0] && res.data.candidates[0].content && res.data.candidates[0].content.parts) || []).map(function(x) { return x.text || ""; }).join("");
+    var a = out.indexOf("["), b = out.lastIndexOf("]");
+    if (a === -1 || b <= a) throw new Error("Nie znaleziono listy kodów w odpowiedzi AI");
+    var arr = JSON.parse(out.slice(a, b + 1));
+    var added = 0;
+    for (var i = arr.length - 1; i >= 0; i--) {
+      if (arr[i] && arr[i].c && addCode(arr[i].c, arr[i].r || "Z sieci", true)) added++;
+    }
+    renCodes();
+    stEl.textContent = added > 0 ? ("✅ Dodano " + added + " nowych kodów na górę listy!") : "✅ Lista jest aktualna — brak nowszych kodów.";
+    tst(added > 0 ? ("🎟️ +" + added + " nowych kodów!") : "✅ Brak nowych kodów");
+  } catch (er) {
+    stEl.textContent = "Błąd sprawdzania: " + er.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ---------- TRACKER GWIAZD (STARGAZING OB 23+) ----------
+function updStarTimer() {
+  var el = $("stRotTimer");
+  if (!el) return;
+  var now = new Date();
+  var secsInHalf = (now.getMinutes() % 30) * 60 + now.getSeconds();
+  var left = Math.max(0, 1800 - secsInHalf);
+  var m = Math.floor(left / 60), s = left % 60;
+  el.textContent = "🔄 Rotacja pięter gwiazd (:00 / :30) za " + (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+}
+
+function renStars(p) {
+  var unlocked = 0, totalLvl = 0;
+  STAR_DEFS.forEach(function(s) {
+    var d = st.stars[s.id] || { u: 0, l: 0 };
+    if (d.u) unlocked++;
+    totalLvl += Number(d.l || 0);
+  });
+  var nextCost = unlocked === 0 ? "1 gem" : (fn(250 * (unlocked + 1)) + " gemów");
+  $("stBadge").textContent = unlocked + "/" + STAR_DEFS.length + " odkryte";
+  $("stStats").innerHTML =
+    tile("✨", "Star Spawn Rate", p && !p.error ? (p.starSp.toFixed(2) + "×") : "-") +
+    tile("🎯", "Auto-Catch %", p && !p.error ? (Math.round(p.starAC * (p.starAC <= 1 ? 100 : 1)) + "%") : "-") +
+    tile("💎", "Nast. odkrycie", unlocked >= STAR_DEFS.length ? "MAX (12/12)" : nextCost) +
+    tile("⭐", "Suma poziomów", totalLvl + " lvl");
+
+  var grid = $("stGrid");
+  grid.innerHTML = "";
+  STAR_DEFS.forEach(function(s) {
+    var d = st.stars[s.id] || { u: 0, l: 0 };
+    var pct = Math.min(100, (Number(d.l || 0) / s.max) * 100);
+    var card = document.createElement("div");
+    card.className = "st-card" + (d.u ? " on" : " off");
+    card.innerHTML =
+      '<div class="st-top">' +
+        '<label class="st-nm" style="margin:0"><input type="checkbox"' + (d.u ? " checked" : "") + '/><span>' + s.sym + " " + esc(s.n) + '</span></label>' +
+        '<input type="number" min="0" max="99" class="st-lvl" value="' + Number(d.l || 0) + '"/>' +
+      '</div>' +
+      '<div class="st-perk">' + esc(s.perk) + ' (baz. max ' + s.max + ')</div>' +
+      '<div class="pb"><div style="width:' + pct.toFixed(0) + '%"></div></div>';
+    card.querySelector('input[type=checkbox]').onchange = function(ev) {
+      var cur = st.stars[s.id] || { u: 0, l: 0 };
+      cur.u = ev.target.checked ? 1 : 0;
+      st.stars[s.id] = cur;
+      sv("iom_stars", JSON.stringify(st.stars));
+      renStars(parsJ($("rawJson").value));
+    };
+    card.querySelector('input[type=number]').onchange = function(ev) {
+      var lv = Math.max(0, Math.min(99, parseInt(ev.target.value, 10) || 0));
+      var cur = st.stars[s.id] || { u: 0, l: 0 };
+      cur.l = lv;
+      if (lv > 0) cur.u = 1;
+      st.stars[s.id] = cur;
+      sv("iom_stars", JSON.stringify(st.stars));
+      renStars(parsJ($("rawJson").value));
+    };
+    grid.appendChild(card);
+  });
 }
 
 // ---------- DRZEWKO UMIEJĘTNOŚCI + PODŚWIETLENIE PRIORYTETÓW ----------
@@ -546,7 +699,6 @@ function updOC(p) {
   var pO = Math.min(1, Math.max(0, (p.oc || 0) / 100));
   var sd = Math.max(1, p.sd || 2), ud = Math.max(1, p.ud || 3), od = Math.max(1, p.od || 2);
 
-  // Kaskadowe krytyki zgodnie z wiki IOM (Super wymaga Crita, Ultra wymaga Super itd.)
   var critMult = 1
     + pC * (effCD - 1)
     + pC * pS * effCD * (sd - 1)
@@ -644,14 +796,14 @@ function renProf(raw) {
     gp.innerHTML = '<div class="st">Wklej JSON w zakładce Plan.</div>';
     gb.innerHTML = ""; gt.innerHTML = ""; gn.innerHTML = ""; $("cDyn").classList.add("hid");
     $("hOb").textContent = $("hCap").textContent = $("hFl").textContent = "-";
-    updOC(null); renTrk(null); renG(null); updFuelModule(null); return;
+    updOC(null); renStars(null); renTrk(null); renG(null); updFuelModule(null); return;
   }
   if (p.error) { bg.textContent = "Błędny JSON"; return; }
   var pv = st.prevSnap;
   bg.textContent = p.ver + " | OB " + p.ob; $("pVer").textContent = p.ver;
   $("hOb").textContent = "#" + p.ob; $("hCap").textContent = p.cap; $("hFl").textContent = "F" + p.fl;
   $("hD1").textContent = p.eq[0] || "Dron 1"; $("hD2").textContent = p.eq[1] || "Dron 2";
-  $("ch3").value = Math.round(p.ch3 * 100); updCh(); updOC(p); renG(p); renTrk(p); updFuelModule(p);
+  $("ch3").value = Math.round(p.ch3 * 100); updCh(); updOC(p); renStars(p); renG(p); renTrk(p); updFuelModule(p);
 
   gp.innerHTML =
     tile("⛏️", "Pickaxe Dmg", fn(p.dmg), pv ? dTag(p.dmg, pv.dmg) : "") +
@@ -906,6 +1058,16 @@ $("modS").onchange = function() { sv("iom_model", $("modS").value); refH(); };
 $("noFB").onchange = function() { sv("iom_no_fb", $("noFB").checked ? "1" : "0"); };
 $("uWeb").onchange = function() { sv("iom_web_search", $("uWeb").checked ? "1" : "0"); refH(); };
 
+$("bCdNew").onclick = function() { cdFilterNew = true; renCodes(); };
+$("bCdAll").onclick = function() { cdFilterNew = false; renCodes(); };
+$("bCdFetch").onclick = function(e) { sparks(e); fetchLiveCodes(); };
+$("bCdAdd").onclick = function(e) {
+  sparks(e);
+  var v = $("cdAddIn").value;
+  if (addCode(v, "Dodany ręcznie", true)) { $("cdAddIn").value = ""; renCodes(); tst("➕ Dodano kod!"); }
+  else tst("⚠️ Kod już istnieje lub jest za krótki");
+};
+
 $("skSP").oninput = function() { st.skillTree.sp = $("skSP").value; sv("iom_skill_tree", JSON.stringify(st.skillTree)); renderSkillTree(); };
 $("bSyncSkJ").onclick = function(e) { sparks(e); var p = parsJ($("rawJson").value); if (syncSkillFromJson(p)) { renderSkillTree(); tst("🔄 Zsynchronizowano Drzewko z JSON"); } else tst("⚠️ Wklej najpierw JSON"); };
 
@@ -971,7 +1133,11 @@ $("bFMod").onclick = async function() {
 
 var mm = "in";
 $("bExM").onclick = async function() {
-  var o = { history: st.history, prevSnap: st.prevSnap, runGoal: st.runGoal, skillTree: st.skillTree, fuelState: st.fuelState, simState: st.simState };
+  var o = {
+    history: st.history, prevSnap: st.prevSnap, runGoal: st.runGoal,
+    skillTree: st.skillTree, fuelState: st.fuelState, simState: st.simState,
+    codesUsed: st.codesUsed, codesList: st.codesList, stars: st.stars
+  };
   if ($("exJ").checked) o.lastJson = $("rawJson").value;
   var d = JSON.stringify(o);
   try { await navigator.clipboard.writeText(d); tst("💾 Skopiowano (" + (Math.round(d.length / 1024 * 10) / 10) + " KB)"); }
@@ -1001,12 +1167,16 @@ $("mOk").onclick = function() {
       $("hpIn").value = st.simState.hp || "";
       $("simOb").value = st.simState.ob || "";
     }
+    if (p.codesUsed && typeof p.codesUsed === "object") { st.codesUsed = p.codesUsed; sv("iom_codes_used", JSON.stringify(st.codesUsed)); }
+    if (Array.isArray(p.codesList) && p.codesList.length) { st.codesList = p.codesList; sv("iom_codes_list", JSON.stringify(st.codesList)); }
+    if (p.stars && typeof p.stars === "object") { st.stars = p.stars; sv("iom_stars", JSON.stringify(st.stars)); }
     if (p.lastJson) appJ(p.lastJson, false);
-    renProf(st.lastJson); $("mM").classList.remove("open"); tst("📥 Wgrano!");
+    renCodes(); renProf(st.lastJson); $("mM").classList.remove("open"); tst("📥 Wgrano!");
   } catch (e) { tst("❌ Błędny JSON"); }
 };
 $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) { st.history = []; sv("iom_history", "[]"); renHE(); } };
 
 if (st.lastJson) syncSkillFromJson(parsJ(st.lastJson));
-refH(); renderSkillTree(); renProf(st.lastJson); renHE(); updCh();
+refH(); renCodes(); renderSkillTree(); renProf(st.lastJson); renHE(); updCh();
+updStarTimer(); setInterval(updStarTimer, 1000);
 if ("serviceWorker" in navigator) window.addEventListener("load", function() { navigator.serviceWorker.register("./sw.js").catch(function() {}); });

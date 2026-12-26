@@ -53,6 +53,7 @@ textarea{min-height:64px;font-family:monospace;font-size:11.5px}
 button{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:9px;border:2px solid rgba(255,255,255,.12);border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;color:#fff;background:var(--ac);box-shadow:0 3px 0 #1d4ed8;margin-bottom:6px}
 button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #1d4ed8}
 button.sec{background:#263047;box-shadow:0 3px 0 #151b29}
+button.sec.act{background:#0e2938;border-color:var(--cy);color:var(--cy)}
 button.grn{background:#059669;box-shadow:0 3px 0 #047857}
 button.gld{background:#d97706;box-shadow:0 3px 0 #92400e;color:#080a10}
 button.rd{background:var(--rd);box-shadow:0 3px 0 #991b1b}
@@ -169,3 +170,34 @@ button:disabled{opacity:.5}
 }
 .sim-crit.show{display:block}
 .sim-crit b{color:var(--gd)}
+
+/* Aktywne kody */
+.cd-add{display:flex;gap:5px;margin:6px 0}
+.cd-add input{margin:0;flex:1;min-width:0;text-transform:uppercase;font-family:monospace;font-size:12px}
+.cd-list{display:flex;flex-direction:column;gap:5px;max-height:270px;overflow-y:auto;padding-right:2px}
+.cd-row{
+  display:flex;align-items:center;gap:7px;
+  background:var(--d);border:1.5px solid var(--b);border-radius:8px;padding:6px 8px;
+}
+.cd-row.used{opacity:.5;border-color:#047857;background:rgba(16,185,129,.06)}
+.cd-row.isnew{border-color:var(--gd)}
+.cd-row input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--em);flex-shrink:0}
+.cd-info{flex:1;min-width:0}
+.cd-code{font-family:monospace;font-weight:700;font-size:12px;color:var(--gd);word-break:break-all;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.cd-tag{font-family:"Inter",sans-serif;font-size:8.5px;font-weight:800;padding:0 4px;border-radius:4px;background:#d97706;color:#080a10}
+.cd-rew{font-size:10.5px;color:var(--mt)}
+
+/* Tracker Gwiazd (Stargazing) */
+.st-rot{
+  background:var(--d);border:1.5px solid var(--cy);border-radius:8px;
+  padding:6px 9px;margin-bottom:7px;font-size:11.5px;font-weight:700;color:var(--cy);text-align:center;
+}
+.st-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.st-card{background:var(--d);border:1.5px solid var(--b);border-radius:8px;padding:7px}
+.st-card.on{border-color:var(--gd);background:linear-gradient(180deg,#1e1a0d,#0c0f18)}
+.st-card.off{opacity:.65}
+.st-top{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:3px}
+.st-nm{font-size:11.5px;font-weight:700;color:#fef3c7;display:flex;align-items:center;gap:4px}
+.st-nm input[type=checkbox]{width:14px;height:14px;margin:0;accent-color:var(--gd)}
+.st-lvl{width:46px!important;margin:0!important;padding:2px 4px!important;font-size:11px!important;text-align:center}
+.st-perk{font-size:9.5px;color:var(--mt);line-height:1.25;min-height:24px}

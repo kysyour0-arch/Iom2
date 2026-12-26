@@ -84,6 +84,25 @@
     </div>
 
     <div class="card">
+      <div class="ch">
+        <h2 class="ct px">🎟️ AKTYWNE KODY (OD NAJNOWSZEGO)</h2>
+        <span class="bdg gr" id="cdCnt">0/0</span>
+      </div>
+      <div class="st" style="margin:0 0 6px">W grze: <b>Cloud / Options → Enter Code</b> (wymagane konto Checkbox).</div>
+      <div class="row" style="margin-bottom:4px">
+        <button class="sec cmp" id="bCdNew" type="button">Nieodebrane</button>
+        <button class="sec cmp" id="bCdAll" type="button">Wszystkie</button>
+        <button class="gld cmp" id="bCdFetch" type="button">🌐 Sprawdź nowe kody</button>
+      </div>
+      <div id="cdStatus" class="st"></div>
+      <div class="cd-add">
+        <input type="text" id="cdAddIn" placeholder="Dodaj kod ręcznie (np. NOWYKOD)"/>
+        <button class="grn cmp" id="bCdAdd" type="button">➕ Dodaj</button>
+      </div>
+      <div class="cd-list" id="cdList"></div>
+    </div>
+
+    <div class="card">
       <div class="ch"><h2 class="ct px">📦 DANE Z GRY (JSON)</h2><span class="bdg" id="jBdg">Brak JSON</span></div>
       <div class="row">
         <button class="sec" id="bPaste" type="button">📋 Wklej</button>
@@ -174,6 +193,17 @@
       <div class="sgrid" id="gObC"></div>
       <div class="sim-crit" id="simCrit"></div>
       <div id="cFRes" class="st"></div>
+    </div>
+
+    <div class="card">
+      <div class="ch">
+        <h2 class="ct px">🌟 TRACKER GWIAZD (OB 23+)</h2>
+        <span class="bdg gd" id="stBadge">0/12 odkryte</span>
+      </div>
+      <div class="st-rot" id="stRotTimer">🔄 Rotacja pięter gwiazd za --:--</div>
+      <div class="sgrid" id="stStats"></div>
+      <div class="st" id="stTip" style="margin-bottom:6px">Priorytet na start: <b>Gemini</b> (Spawn Rate) → <b>Taurus</b> (Auto-Catch 100%) → <b>Aries</b> (Veins).</div>
+      <div class="st-grid" id="stGrid"></div>
     </div>
 
     <div class="card">
