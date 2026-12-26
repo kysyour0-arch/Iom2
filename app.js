@@ -1073,6 +1073,18 @@ $("hpIn").oninput = function() { updOC(parsJ($("rawJson").value)); };
 $("chN").oninput = $("ch3").oninput = updCh;
 document.querySelectorAll(".chip:not(.ev-chip)").forEach(function(b) { b.onclick = function(e) { sparks(e); $("uPr").value = b.dataset.q; tst("Wybrano pytanie"); }; });
 $("bPaste").onclick = async function(e) { sparks(e); try { var c = await navigator.clipboard.readText(); if (c) appJ(c, true); else tst("Pusty schowek"); } catch (er) { tst("Przytrzymaj i Wklej"); } };
+// Android/PWA: importuj eksport JSON gry przez systemowy selektor plikow.
+$("bLoadGameFile").onclick = function(e) { sparks(e); $("gameSaveFile").click(); };
+$("gameSaveFile").addEventListener("change", async function() {
+  var f = this.files && this.files[0]; if (!f) return;
+  try {
+    if (f.size > 10 * 1024 * 1024) throw new Error("Plik jest większy niż 10 MB");
+    var raw = await f.text();
+    if (!parsJ(raw) || parsJ(raw).error) throw new Error("To nie wygląda na eksport JSON z Idle Obelisk Miner");
+    if (appJ(raw, true)) tst("📂 Wczytano zapis gry: " + f.name);
+  } catch (err) { tst("❌ Import: " + err.message); }
+  finally { this.value = ""; }
+});
 $("bParse").onclick = function(e) { sparks(e); appJ($("rawJson").value, true); };
 $("bClrJ").onclick = function(e) { sparks(e); $("rawJson").value = ""; appJ("", true); };
 $("rawJson").addEventListener("paste", function(e) { var t = e.clipboardData && e.clipboardData.getData("text"); if (t && t.indexOf("{") !== -1) { e.preventDefault(); appJ(t, true); } });

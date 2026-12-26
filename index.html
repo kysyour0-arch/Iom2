@@ -87,10 +87,13 @@
       <div class="ch"><h2 class="ct px">📦 DANE Z GRY (JSON)</h2><span class="bdg" id="jBdg">Brak JSON</span></div>
       <div class="row">
         <button class="sec" id="bPaste" type="button">📋 Wklej</button>
+        <button class="sec" id="bLoadGameFile" type="button">📂 Wczytaj plik gry</button>
         <button class="sec" id="bParse" type="button">🔍 Przelicz</button>
         <button class="sec" id="bClrJ" type="button">🧹 Wyczyść</button>
       </div>
-      <textarea id="rawJson" placeholder="Wklej JSON z Export w Stats (zastąpi stary i zaktualizuje Drzewko/Cel)..."></textarea>
+      <input type="file" id="gameSaveFile" class="hid" accept=".json,.txt,application/json,text/plain"/>
+      <textarea id="rawJson" placeholder="Wklej JSON z Export w Stats albo wczytaj plik JSON z gry..."></textarea>
+      <div class="st">Android: w grze otwórz Stats → Export, zapisz/udostępnij JSON, a następnie wybierz go tutaj. Po wczytaniu profil, drzewko i cel odświeżą się automatycznie.</div>
       <label for="walIn">Portfel / Ceny (PP, Gemy, SP, Torba, Paliwo)</label>
       <input type="text" id="walIn" placeholder="np. Gemy: 2331, SP: 6, Gifts: 160, Węgiel: 35, Fuel: 37"/>
       <div class="row">

@@ -1,4 +1,4 @@
-const CACHE = "iom-companion-v7";
+const CACHE = "iom-companion-v8";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
