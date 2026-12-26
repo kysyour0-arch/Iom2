@@ -851,18 +851,6 @@ button:disabled { opacity: 0.48; cursor: not-allowed; transform: none; }
 .sim-crit.show { display: block; }
 .sim-crit b { color: #fde68a; }
 
-/* ==================== AKTYWNE KODY ==================== */
-.cd-list { display: flex; flex-direction: column; gap: 6px; max-height: 280px; overflow-y: auto; padding-right: 3px; }
-.cd-row { display: flex; align-items: center; gap: 8px; background: var(--d); border: 1px solid var(--b); border-radius: 12px; padding: 8px 9px; transition: border-color 0.2s var(--ease), opacity 0.2s ease; }
-.cd-row:hover { border-color: var(--bh); }
-.cd-row.used { opacity: 0.45; border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.05); }
-.cd-row.isnew { border-color: rgba(251, 191, 36, 0.55); background: linear-gradient(135deg, rgba(251, 191, 36, 0.08), rgba(7, 11, 20, 0.82)); }
-.cd-row input[type=checkbox] { width: 16px; height: 16px; margin: 0; accent-color: var(--em); flex-shrink: 0; cursor: pointer; }
-.cd-info { flex: 1; min-width: 0; }
-.cd-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; font-size: 12px; color: #fde68a; word-break: break-all; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.cd-tag { font-family: "Inter", sans-serif; font-size: 8.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: linear-gradient(135deg, #fbbf24, #d97706); color: #090d16; letter-spacing: 0.04em; }
-.cd-rew { font-size: 10.5px; color: var(--mt); margin-top: 1px; }
-
 /* ==================== TRACKER GWIAZD ==================== */
 .st-rot {
   background: linear-gradient(135deg, rgba(14, 116, 144, 0.22), rgba(7, 11, 20, 0.85));
@@ -1238,7 +1226,6 @@ label { color:#c0b7a9; }
   border-color:rgba(229,189,114,.42);
 }
 .st-nm { color:#f1dfbd; }
-.cd-code { color:#f0d39b; }
 .cd-tag { background:linear-gradient(135deg,#f0cf8b,#b9853f); }
 @media (max-width:560px) {
   body { padding:12px 11px 112px; }
