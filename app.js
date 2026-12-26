@@ -323,19 +323,38 @@ async function fetchLiveCodes() {
       var wk = await wWiki("Codes");
       txt = wk.t;
     }
-    var pr = 'Z poniższego tekstu wyciągnij AKTYWNE (nie wygasłe!) kody do gry Idle Obelisk Miner, ułożone OD NAJNOWSZEGO do najstarszego. Zwróć TYLKO czysty JSON tablicy obiektów: [{"c":"KOD","r":"nagroda"}]. Tekst:\n' + txt.slice(0, 4500);
-    var res = await cFB({ contents: [{ role: "user", parts: [{ text: pr }] }] }, $("modS").value, k);
-    var out = ((res.data.candidates && res.data.candidates[0] && res.data.candidates[0].content && res.data.candidates[0].content.parts) || []).map(function(x) { return x.text || ""; }).join("");
-    var a = out.indexOf("["), b = out.lastIndexOf("]");
-    if (a === -1 || b <= a) throw new Error("Nie znaleziono listy kodów w odpowiedzi AI");
-    var arr = JSON.parse(out.slice(a, b + 1));
+    if (!txt || !String(txt).trim()) throw new Error("Wyszukiwarka nie zwróciła treści o kodach");
+    var pr = 'Przeanalizuj źródła dotyczące gry Idle Obelisk Miner. Wyodrębnij wyłącznie kody, które źródła wyraźnie wskazują jako AKTYWNE i niewygasłe. Nie wymyślaj kodów. Jeśli nie ma potwierdzonych aktywnych kodów, zwróć pustą tablicę []. Ułóż wyniki od najnowszego do najstarszego. Zwróć wyłącznie poprawny JSON: [{"c":"KOD","r":"nagroda"}]. Bez Markdown i bez komentarza.\nŹRÓDŁA:\n' + txt.slice(0, 6500);
+    var res = await cFB({
+      contents: [{ role: "user", parts: [{ text: pr }] }],
+      generationConfig: { responseMimeType: "application/json" }
+    }, $("modS").value, k);
+    var cand = res.data && res.data.candidates && res.data.candidates[0];
+    var out = ((cand && cand.content && cand.content.parts) || []).map(function(x) { return x.text || ""; }).join("").trim();
+    if (!out) {
+      var reason = cand && cand.finishReason ? " (powód: " + cand.finishReason + ")" : "";
+      var block = res.data && res.data.promptFeedback && res.data.promptFeedback.blockReason;
+      if (block) reason += " (blokada: " + block + ")";
+      throw new Error("AI nie zwróciło tekstowej odpowiedzi" + reason);
+    }
+    out = out.replace(/^\uFEFF/, "").replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+    var arr;
+    try {
+      arr = JSON.parse(out);
+    } catch (parseErr) {
+      var a = out.indexOf("["), b = out.lastIndexOf("]");
+      if (a < 0 || b < a) throw new Error("AI zwróciło odpowiedź bez tablicy kodów: " + out.slice(0, 180).replace(/\s+/g, " "));
+      try { arr = JSON.parse(out.slice(a, b + 1)); }
+      catch (e) { throw new Error("Nie udało się odczytać JSON z AI: " + e.message); }
+    }
+    if (!Array.isArray(arr)) throw new Error("AI zwróciło nieprawidłowy format — oczekiwano tablicy kodów");
     var added = 0;
     for (var i = arr.length - 1; i >= 0; i--) {
       if (arr[i] && arr[i].c && addCode(arr[i].c, arr[i].r || "Z sieci")) added++;
     }
     renCodes();
-    stEl.textContent = added > 0 ? ("✅ Dodano " + added + " nowych kodów na górę listy!") : "✅ Lista jest aktualna — brak nowszych kodów.";
-    tst(added > 0 ? ("🎟️ +" + added + " nowych kodów!") : "✅ Brak nowych kodów");
+    stEl.textContent = added > 0 ? ("✅ Dodano " + added + " nowych kodów na górę listy!") : "✅ Lista jest aktualna — brak potwierdzonych nowych kodów.";
+    tst(added > 0 ? ("🎟️ +" + added + " nowych kodów!") : "✅ Brak potwierdzonych nowych kodów");
   } catch (er) {
     stEl.textContent = "Błąd sprawdzania: " + er.message;
   } finally {
