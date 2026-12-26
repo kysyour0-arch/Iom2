@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./icon-192.png"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="./style.css"/>
+<link rel="stylesheet" href="./style.css?v=10"/>
 </head>
 <body>
 <div class="bg-stars" id="bgStars"></div>
@@ -285,12 +285,12 @@
   </div>
 </div>
 
-<nav class="bnav">
-  <button class="nb active" data-t="t-ask" type="button">⛏️<span>Plan</span></button>
-  <button class="nb" data-t="t-prof" type="button">📊<span>Profil</span></button>
-  <button class="nb" data-t="t-skl" type="button">🌳<span>Drzewko</span></button>
-  <button class="nb" data-t="t-fuel" type="button">⛽<span>Paliwo</span></button>
-  <button class="nb" data-t="t-set" type="button">⚙️<span>Opcje</span></button>
+<nav class="bnav" aria-label="Nawigacja główna">
+  <button class="nb active" data-t="t-ask" type="button" aria-label="Plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 15.5 8.5M13 5l6 6M3 21l5-1-4-4-1 5ZM14 4l3-2 5 5-2 3"/></svg><span>Plan</span></button>
+  <button class="nb" data-t="t-prof" type="button" aria-label="Profil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4Z"/><path d="M8 13h8M12 9v8"/></svg><span>Profil</span></button>
+  <button class="nb" data-t="t-skl" type="button" aria-label="Drzewko"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V5M12 8 7 4M12 12l6-5M12 16l-6-4M12 18l6-3"/><circle cx="7" cy="4" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="18" cy="15" r="2"/><path d="M9 21h6"/></svg><span>Drzewko</span></button>
+  <button class="nb" data-t="t-fuel" type="button" aria-label="Paliwo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11v17M3 21h15M8 7h5v5H8zM16 8h2l2 3v6a2 2 0 0 0 4 0v-5l-2-2"/></svg><span>Paliwo</span></button>
+  <button class="nb" data-t="t-set" type="button" aria-label="Opcje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2 2.2 3-.1.8 2.8 2.6 1.5-.8 2.9.8 2.8-2.6 1.5-.8 2.8-3-.1L12 22l-2-2.2-3 .1-.8-2.8-2.6-1.5.8-2.9-.8-2.8 2.6-1.5.8-2.8 3 .1L12 3Z"/><circle cx="12" cy="12" r="3"/></svg><span>Opcje</span></button>
 </nav>
 
 <div class="mbd" id="mM"><div class="mdl"><h2 class="ct px" id="mTi" style="margin-bottom:6px">Pamięć</h2><textarea id="mTx" style="min-height:140px"></textarea><div class="row"><button class="grn" id="mOk" type="button">OK</button><button class="sec" id="mNo" type="button">Zamknij</button></div></div></div>
