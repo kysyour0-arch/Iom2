@@ -93,6 +93,14 @@ function defFuel() {
   };
 }
 
+function defSim() {
+  return {
+    buffs: { meat: true, cake: true, coffee: true, apple: true, pike: true, plums: true, burger: false, cow: false },
+    hp: "",
+    ob: ""
+  };
+}
+
 var st = {
   apiKey: ld("iom_api_key", ""),
   tavilyKey: ld("iom_tavily_key", ""),
@@ -105,11 +113,13 @@ var st = {
   skillTree: sp(ld("iom_skill_tree", "null"), { sp: "", nodes: {} }),
   fuelState: sp(ld("iom_fuel_state", "null"), defFuel()),
   tavUse: Object.assign({ month: "", count: 0 }, sp(ld("iom_tavily_use", "{}"), {})),
-  runGoal: sp(ld("iom_run_goal", "null"), { ob: -1, title: "", reward: "", steps: [], done: [], custom: false })
+  runGoal: sp(ld("iom_run_goal", "null"), { ob: -1, title: "", reward: "", steps: [], done: [], custom: false }),
+  simState: sp(ld("iom_sim_state", "null"), defSim())
 };
 if (!st.fuelState || !Array.isArray(st.fuelState.dr)) st.fuelState = defFuel();
 if (!Array.isArray(st.history)) st.history = [];
 if (!st.skillTree || !st.skillTree.nodes) st.skillTree = { sp: "", nodes: {} };
+if (!st.simState || !st.simState.buffs) st.simState = defSim();
 var cm = new Date().toISOString().slice(0, 7);
 if (st.tavUse.month !== cm) { st.tavUse = { month: cm, count: 0 }; sv("iom_tavily_use", JSON.stringify(st.tavUse)); }
 if (!sOk) $("stN").textContent = "Uwaga: podgląd pliku blokuje zapis lokalny. Używaj na GitHub Pages.";
@@ -189,6 +199,7 @@ function parsJ(r) {
       cc: Number(s.pickaxe_crit_chance || 0), cd: Number(s.pickaxe_crit_damage || 2),
       sc: Number(s.pickaxe_super_crit_chance || 0), sd: Number(s.pickaxe_super_crit_damage || 2),
       uc: Number(s.pickaxe_ultra_crit_chance || 0), ud: Number(s.pickaxe_ultra_crit_damage || 3),
+      oc: Number(s.pickaxe_omega_crit_chance || 0), od: Number(s.pickaxe_omega_crit_damage || 2),
       ar: Number(s.obelisk_armor_reduction !== undefined ? s.obelisk_armor_reduction : 1), tm: Number(s.obelisk_timer_add || 0),
       bCap: Number(s.bomb_capacity || 0), bRe: Number(s.bomb_recharge_speed || 1), bSC: Number(s.bomb_super_crit_chance || 0),
       bat: Number(s.bomb_battery_cap_increases || 0), ch3: Number(s.bomb_cherry3x_chance || 0),
@@ -465,19 +476,145 @@ function updFuelModule(p) {
   });
 }
 
-// ---------- PROFIL & KALKULATORY ----------
-function updOC(p) {
-  var g = $("gObC");
-  if (!p || p.error) { g.innerHTML = '<div class="st">Wklej JSON w zakładce Plan.</div>'; $("cFRes").textContent = ""; return; }
-  var nx = p.ob + 1, ba = nx <= 60 ? Math.round(10 * Math.pow(2.8, nx - 1)) : 0, ra = ba * p.ar, md = p.dmg * 2;
-  $("cOB").textContent = "OB " + nx;
-  $("gObC").innerHTML = tile("🛡️", "Pancerz OB " + nx, ba ? fn(ba) : "OB>60") + tile("🔻", "Po red. (" + Math.round((1 - p.ar) * 100) + "%)", ba ? fn(ra) : "-") + tile("⛏️", "Baza vs pancerz", ba ? (p.dmg > ra ? "+" + fn(p.dmg - ra) + " ✅" : "brak " + fn(ra - p.dmg)) : fn(p.dmg)) + tile("🍖", "Primal Meat", ba ? (md > ra ? "+" + fn(md - ra) + " ✅" : "brak " + fn(ra - md)) : fn(md));
-  var hp = pNum($("hpIn").value), ef = p.dmg * 2.3 - ra;
-  if (hp > 0 && ba > 0) {
-    if (ef <= 0) $("cFRes").textContent = "Z Meat+Cake nie przebijasz " + fn(ra) + ".";
-    else { var dp = ef * (1 + p.cc / 100 * (p.cd - 1)) * (1 + p.sc / 100 * (p.sd - 1)) * (1 + p.uc / 100 * (p.ud - 1)) * p.spd * (30 + p.tm); $("cFRes").textContent = "Szac.: ~" + fn(dp) + " HP/walkę → ok. " + Math.ceil(hp / Math.max(1, dp)) + " walk."; }
-  } else $("cFRes").textContent = "Wpisz HP obelisku z gry, aby policzyć liczbę walk.";
+// ---------- SYMULATOR WALKI Z OBELISKIEM ----------
+var SIM_BUFFS = [
+  { id: "meat",   lb: "🍖 Primal Meat",   fx: "+100% DMG", t1: true },
+  { id: "cake",   lb: "🧁 Rock Cake",     fx: "+30% DMG",  t1: true },
+  { id: "coffee", lb: "☕ Banana Coffee", fx: "×1.20 SPD", t1: true },
+  { id: "apple",  lb: "🍎 Apple",         fx: "+10% Crit", t1: true },
+  { id: "pike",   lb: "🐟 Pike",          fx: "+0.3x CD",  t1: true },
+  { id: "plums",  lb: "🍇 Juicy Plums",   fx: "+25% C/CD", t1: true },
+  { id: "burger", lb: "🍔 Hamburger T2",  fx: "×3.0 DMG",  t1: false },
+  { id: "cow",    lb: "🐄 Blue Cow",      fx: "CD ÷ 2",    t1: false }
+];
+
+function svSim() {
+  sv("iom_sim_state", JSON.stringify(st.simState));
 }
+
+function renSimBuffs() {
+  var wrap = $("simBuffs");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  SIM_BUFFS.forEach(function(b) {
+    var on = !!st.simState.buffs[b.id];
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "sim-buff" + (on ? " on" : "");
+    btn.innerHTML = '<span>' + b.lb + '</span><small>' + b.fx + '</small>';
+    btn.onclick = function() {
+      st.simState.buffs[b.id] = !on;
+      svSim();
+      renSimBuffs();
+      updOC(parsJ($("rawJson").value));
+    };
+    wrap.appendChild(btn);
+  });
+}
+
+function updOC(p) {
+  var g = $("gObC"), stat = $("simStatus"), crit = $("simCrit"), res = $("cFRes");
+  renSimBuffs();
+  if (!p || p.error) {
+    $("cOB").textContent = "OB ?";
+    g.innerHTML = '<div class="st">Wklej JSON w zakładce Plan.</div>';
+    stat.className = "sim-status"; stat.innerHTML = "";
+    crit.className = "sim-crit"; crit.innerHTML = "";
+    res.textContent = "";
+    return;
+  }
+
+  var obRaw = parseInt($("simOb").value, 10);
+  var nx = (obRaw >= 1 && obRaw <= 60) ? obRaw : (p.ob + 1);
+  var ba = nx <= 60 ? Math.round(10 * Math.pow(2.8, nx - 1)) : 0;
+  var ar = Math.max(0, p.ar);
+  var ra = ba * ar;
+
+  var bf = st.simState.buffs;
+  var dmgAdd = 1 + (bf.cake ? 0.30 : 0) + (bf.meat ? 1.00 : 0);
+  var dmgMul = bf.burger ? 3.0 : 1.0;
+  var effDmg = p.dmg * dmgAdd * dmgMul;
+  var effSpd = p.spd * (bf.coffee ? 1.20 : 1.0);
+  var fightSec = 30 + (p.tm || 0);
+  var hits = Math.max(1, effSpd * fightSec);
+
+  var effCC = Math.min(100, Math.max(0, p.cc + (bf.apple ? 10 : 0) + (bf.plums ? 25 : 0)));
+  var effCD = Math.max(1, p.cd + (bf.pike ? 0.30 : 0) + (bf.plums ? 0.25 : 0));
+  var pC = effCC / 100;
+  var pS = Math.min(1, Math.max(0, p.sc / 100));
+  var pU = Math.min(1, Math.max(0, p.uc / 100));
+  var pO = Math.min(1, Math.max(0, (p.oc || 0) / 100));
+  var sd = Math.max(1, p.sd || 2), ud = Math.max(1, p.ud || 3), od = Math.max(1, p.od || 2);
+
+  // Kaskadowe krytyki zgodnie z wiki IOM (Super wymaga Crita, Ultra wymaga Super itd.)
+  var critMult = 1
+    + pC * (effCD - 1)
+    + pC * pS * effCD * (sd - 1)
+    + pC * pS * pU * effCD * sd * (ud - 1)
+    + (pO > 0 ? pC * pS * pU * pO * effCD * sd * ud * (od - 1) : 0);
+
+  var dmgOverArmor = effDmg - ra;
+  var avgHit = dmgOverArmor > 0 ? dmgOverArmor * critMult : 0;
+  var fightDmg = avgHit * hits;
+  var hp = pNum($("hpIn").value);
+  var cdMin = bf.cow ? 10 : 20;
+
+  $("cOB").textContent = "OB " + nx + (nx !== p.ob + 1 ? " (test)" : "");
+  g.innerHTML =
+    tile("🛡️", "Pancerz OB " + nx + " (-" + Math.round((1 - ar) * 100) + "%)", ba ? fn(ra) : "OB>60") +
+    tile("⛏️", "Twój DMG z buffami", fn(effDmg), p.dmg > 0 && effDmg > p.dmg ? '<span class="dlt">×' + (effDmg / p.dmg).toFixed(2) + '</span>' : "") +
+    tile("⏱️", "Hity / walkę (" + fightSec + "s)", Math.round(hits) + " (" + effSpd.toFixed(2) + "/s)") +
+    tile("💥", "Śr. DMG / walkę", dmgOverArmor > 0 ? fn(fightDmg) : "0 (ściana)");
+
+  if (dmgOverArmor > 0) {
+    var hCrit = dmgOverArmor * effCD;
+    var hSup = hCrit * sd;
+    var hUlt = hSup * ud;
+    crit.className = "sim-crit show";
+    crit.innerHTML = 'Śr. mnożnik kryt.: <b>×' + critMult.toFixed(2) + '</b> (' + Math.round(effCC) + '% Crit ×' + effCD.toFixed(2) + ') • ' +
+      'Hit: <b>' + fn(dmgOverArmor) + '</b> | Crit: <b>' + fn(hCrit) + '</b> | Super: <b>' + fn(hSup) + '</b> | Ultra: <b>' + fn(hUlt) + '</b>';
+  } else {
+    crit.className = "sim-crit";
+    crit.innerHTML = "";
+  }
+
+  if (ba > 0 && dmgOverArmor <= 0) {
+    var needBase = Math.ceil((ra - effDmg) / (dmgAdd * dmgMul));
+    stat.className = "sim-status wall show";
+    stat.innerHTML = '<div class="st-top"><span>💀 ŚCIANA PANCERZA — 0 DMG</span><span style="color:#fecaca">-' + fn(ra - effDmg) + '</span></div>' +
+      '<div class="st">Przy wybranych buffach brakuje <b>' + fn(ra - effDmg) + '</b> (czyli ok. <b>' + fn(needBase) + '</b> bazowego DMG kilofa), żeby przebić pancerz.</div>';
+    var hint = (!bf.meat || !bf.cake) ? " Spróbuj włączyć Primal Meat i Rock Cake powyżej!" : "";
+    res.textContent = "Krytyki nie działają poniżej pancerza." + hint;
+    return;
+  }
+
+  if (hp > 0) {
+    var pct = Math.min(100, (fightDmg / hp) * 100);
+    var fights = Math.ceil(hp / Math.max(1, fightDmg));
+    var totalMin = (fights - 1) * cdMin + Math.ceil((fights * fightSec) / 60);
+    var hrs = Math.floor(totalMin / 60), mins = totalMin % 60;
+    var tStr = hrs > 0 ? (hrs + " h " + mins + " min") : (mins + " min");
+
+    stat.className = "sim-status " + (fights === 1 ? "win" : "multi") + " show";
+    stat.innerHTML =
+      '<div class="st-top"><span>' + (fights === 1 ? "🏆 1 WALKA (PEWNY WIN!)" : ("⚔️ POTRZEBA OK. " + fights + " WALK")) + '</span>' +
+      '<span>' + pct.toFixed(1) + '% / walkę</span></div>' +
+      '<div class="pb"><div style="width:' + pct.toFixed(1) + '%"></div></div>';
+
+    if (fights === 1) {
+      res.textContent = "Zapas obrażeń: +" + fn(fightDmg - hp) + " ponad HP obelisku (" + fn(hp) + ").";
+    } else {
+      var needPerHit = (hp / hits) / critMult + ra;
+      res.textContent = "Szac. łączny czas (z cooldownem " + cdMin + " min): ok. " + tStr + ". Pod 1 walkę potrzebujesz ~" + fn(needPerHit) + " DMG z buffami.";
+    }
+  } else {
+    stat.className = "sim-status win show";
+    stat.innerHTML = '<div class="st-top"><span>✅ PRZEBIJASZ PANCERZ!</span><span>+' + fn(dmgOverArmor) + ' / hit</span></div>' +
+      '<div class="st">Wpisz HP obelisku powyżej, aby policzyć liczbę walk i % paska HP.</div>';
+    res.textContent = "1 walka zadaje średnio ~" + fn(fightDmg) + " obrażeń (cooldown bazy: " + cdMin + " min).";
+  }
+}
+
 function updCh() {
   var n = Math.max(0, +$("chN").value || 0), p = Math.max(0, Math.min(100, +$("ch3").value || 0)) / 100, ec = n * (1 + 2 * p);
   $("chRes").textContent = "Śr. " + ec.toFixed(1) + " ład. Cherry → ~" + (ec * 0.001).toFixed(2) + " stałego +1 Bomb Cap.";
@@ -771,7 +908,22 @@ $("uWeb").onchange = function() { sv("iom_web_search", $("uWeb").checked ? "1" :
 
 $("skSP").oninput = function() { st.skillTree.sp = $("skSP").value; sv("iom_skill_tree", JSON.stringify(st.skillTree)); renderSkillTree(); };
 $("bSyncSkJ").onclick = function(e) { sparks(e); var p = parsJ($("rawJson").value); if (syncSkillFromJson(p)) { renderSkillTree(); tst("🔄 Zsynchronizowano Drzewko z JSON"); } else tst("⚠️ Wklej najpierw JSON"); };
-$("hpIn").oninput = function() { updOC(parsJ($("rawJson").value)); };
+
+$("hpIn").value = st.simState.hp || "";
+$("simOb").value = st.simState.ob || "";
+$("hpIn").oninput = function() { st.simState.hp = $("hpIn").value; svSim(); updOC(parsJ($("rawJson").value)); };
+$("simOb").oninput = function() { st.simState.ob = $("simOb").value; svSim(); updOC(parsJ($("rawJson").value)); };
+$("bSimAll").onclick = function(e) {
+  sparks(e);
+  SIM_BUFFS.forEach(function(b) { if (b.t1) st.simState.buffs[b.id] = true; });
+  svSim(); updOC(parsJ($("rawJson").value));
+};
+$("bSimClr").onclick = function(e) {
+  sparks(e);
+  SIM_BUFFS.forEach(function(b) { st.simState.buffs[b.id] = false; });
+  svSim(); updOC(parsJ($("rawJson").value));
+};
+
 $("chN").oninput = $("ch3").oninput = updCh;
 document.querySelectorAll(".chip").forEach(function(b) { b.onclick = function(e) { sparks(e); $("uPr").value = b.dataset.q; tst("Wybrano pytanie"); }; });
 $("bPaste").onclick = async function(e) { sparks(e); try { var c = await navigator.clipboard.readText(); if (c) appJ(c, true); else tst("Pusty schowek"); } catch (er) { tst("Przytrzymaj i Wklej"); } };
@@ -819,7 +971,7 @@ $("bFMod").onclick = async function() {
 
 var mm = "in";
 $("bExM").onclick = async function() {
-  var o = { history: st.history, prevSnap: st.prevSnap, runGoal: st.runGoal, skillTree: st.skillTree, fuelState: st.fuelState };
+  var o = { history: st.history, prevSnap: st.prevSnap, runGoal: st.runGoal, skillTree: st.skillTree, fuelState: st.fuelState, simState: st.simState };
   if ($("exJ").checked) o.lastJson = $("rawJson").value;
   var d = JSON.stringify(o);
   try { await navigator.clipboard.writeText(d); tst("💾 Skopiowano (" + (Math.round(d.length / 1024 * 10) / 10) + " KB)"); }
@@ -842,6 +994,12 @@ $("mOk").onclick = function() {
       $("inCoalAmt").value = st.fuelState.coalAmt;
       $("inFuelAmt").value = st.fuelState.fuelAmt;
       $("inGems").value = st.fuelState.gems;
+    }
+    if (p.simState && p.simState.buffs) {
+      st.simState = p.simState;
+      svSim();
+      $("hpIn").value = st.simState.hp || "";
+      $("simOb").value = st.simState.ob || "";
     }
     if (p.lastJson) appJ(p.lastJson, false);
     renProf(st.lastJson); $("mM").classList.remove("open"); tst("📥 Wgrano!");

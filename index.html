@@ -145,10 +145,34 @@
     </div>
 
     <div class="card">
-      <div class="ch"><h2 class="ct px">⚔️ KALKULATOR OBELISKU</h2><span class="bdg gd" id="cOB">OB ?</span></div>
+      <div class="ch">
+        <h2 class="ct px">⚔️ SYMULATOR WALKI Z OBELISKIEM</h2>
+        <span class="bdg gd" id="cOB">OB ?</span>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="simOb">Cel (pusty = OB + 1)</label>
+          <input type="number" id="simOb" min="1" max="60" placeholder="auto (OB+1)"/>
+        </div>
+        <div>
+          <label for="hpIn">HP obelisku (np. 120b)</label>
+          <input type="text" id="hpIn" placeholder="np. 65b, 400b, 1.2t"/>
+        </div>
+      </div>
+
+      <div class="ch" style="margin:4px 0">
+        <span class="st" style="margin:0;font-weight:700">Aktywne itemy do walki:</span>
+        <div style="display:flex;gap:4px">
+          <button class="sec cmp" id="bSimAll" type="button">Wszystkie T1</button>
+          <button class="sec cmp" id="bSimClr" type="button">Wyczyść</button>
+        </div>
+      </div>
+      <div class="sim-buffs" id="simBuffs"></div>
+
+      <div class="sim-status" id="simStatus"></div>
       <div class="sgrid" id="gObC"></div>
-      <label for="hpIn">Opcjonalnie: wpisz HP następnego obelisku (np. 120b), policzy liczbę walk</label>
-      <input type="text" id="hpIn" placeholder="np. 65b, 400b, 1.2t"/>
+      <div class="sim-crit" id="simCrit"></div>
       <div id="cFRes" class="st"></div>
     </div>
 

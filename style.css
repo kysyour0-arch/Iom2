@@ -142,3 +142,30 @@ button:disabled{opacity:.5}
   transition:transform .22s,opacity .22s;opacity:0;pointer-events:none;z-index:1100;white-space:nowrap;
 }
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* Symulator walki z obeliskiem */
+.sim-buffs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px}
+.sim-buff{
+  display:flex;align-items:center;justify-content:space-between;gap:5px;
+  padding:6px 8px;margin:0;background:var(--d);border:1.5px solid var(--b);
+  border-radius:8px;box-shadow:none;font-size:11px;font-weight:600;color:var(--mt);
+  text-align:left;width:100%;
+}
+.sim-buff.on{border-color:var(--em);background:rgba(16,185,129,.14);color:#ecfdf5}
+.sim-buff small{font-size:9.5px;color:var(--cy);white-space:nowrap}
+.sim-status{
+  background:var(--d);border:2px solid var(--b);border-radius:9px;
+  padding:8px 10px;margin-bottom:7px;font-size:12px;display:none;
+}
+.sim-status.show{display:block}
+.sim-status.wall{border-color:var(--rd);background:rgba(127,29,29,.22)}
+.sim-status.win{border-color:var(--em);background:rgba(16,185,129,.12)}
+.sim-status.multi{border-color:var(--gd);background:rgba(217,119,6,.12)}
+.sim-status .st-top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:700}
+.sim-status .pb{height:7px;margin-top:6px}
+.sim-crit{
+  background:var(--d);border:1.5px solid var(--b);border-radius:8px;
+  padding:6px 8px;margin-bottom:5px;font-size:11px;color:var(--mt);display:none;
+}
+.sim-crit.show{display:block}
+.sim-crit b{color:var(--gd)}
