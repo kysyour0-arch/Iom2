@@ -148,7 +148,7 @@ function goT(id) {
 }
 document.querySelectorAll(".nb").forEach(function(b) { b.onclick = function(e) { sparks(e); goT(b.dataset.t); }; });
 $("bGoSet").onclick = function() { goT("t-set"); };
-$("bOpenG").onclick = function() { goT("t-upg"); };
+$("bOpenG").onclick = function() { goT("t-prof"); };
 
 
 function refH() {
@@ -383,206 +383,6 @@ function skillText() {
 
 // ---------- KARTY ----------
 var RAR_LABELS = ["Brak", "Zwykła", "Złota", "Polychrome", "Infernal"];
-function renderCards() {
-  var tabsEl = $("crdCatTabs"), gridEl = $("crdGrid");
-  tabsEl.innerHTML = "";
-  var counts = [0, 0, 0, 0, 0], totalOwned = 0;
-  CARD_DEFS.forEach(function(c) {
-    var r = Number(st.cards[c.id] || 0);
-    counts[r]++; if (r > 0) totalOwned++;
-  });
-  $("cTot").textContent = totalOwned + "/" + CARD_DEFS.length;
-  $("crdStatsLine").textContent = "Zwykłe: " + counts[1] + " | Złote: " + counts[2] + " | Poly: " + counts[3] + " | Infernal: " + counts[4];
-
-  CARD_CATS.forEach(function(cat) {
-    var inCat = CARD_DEFS.filter(function(c) { return c.cat === cat; });
-    var ownCat = inCat.filter(function(c) { return (st.cards[c.id] || 0) > 0; }).length;
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "ctab" + (activeCardCat === cat ? " active" : "");
-    b.textContent = cat + " (" + ownCat + "/" + inCat.length + ")";
-    b.onclick = function() { activeCardCat = cat; renderCards(); };
-    tabsEl.appendChild(b);
-  });
-
-  gridEl.innerHTML = "";
-  CARD_DEFS.filter(function(c) { return c.cat === activeCardCat; }).forEach(function(c) {
-    var r = Number(st.cards[c.id] || 0);
-    var tileBtn = document.createElement("button");
-    tileBtn.type = "button";
-    tileBtn.className = "crd-tile r" + r;
-    tileBtn.innerHTML = AI[c.ic] + '<div class="crd-nm">' + esc(c.n) + '</div><div class="crd-st">' + RAR_LABELS[r] + '</div>';
-    tileBtn.onclick = function() {
-      st.cards[c.id] = (r + 1) % 5;
-      sv("iom_cards", JSON.stringify(st.cards));
-      renderCards();
-    };
-    gridEl.appendChild(tileBtn);
-  });
-}
-
-function cardsText() {
-  var c = [0, 0, 0, 0, 0], hi = [];
-  CARD_DEFS.forEach(function(d) {
-    var r = Number(st.cards[d.id] || 0); c[r]++;
-    if (r >= 2) hi.push(d.n + " [" + RAR_LABELS[r] + "]");
-  });
-  return "KARTY: Zwykłe=" + c[1] + ", Złote=" + c[2] + ", Poly=" + c[3] + ", Infernal=" + c[4] + (hi.length ? (" | Ulepszone: " + hi.slice(0, 25).join(", ")) : "");
-}
-
-// ---------- PRESTIGE + KALKULATOR ZAKUPÓW PP ----------
-function renderPre() {
-  $("prPP").value = st.prestige.pp || ""; $("prPend").value = st.prestige.pend || "";
-  var box = $("preTiers"); box.innerHTML = ""; var totU = 0;
-  var tiers = [{ t: 1, lb: "TIER 1 (Podstawowy)", c: "t1" }, { t: 2, lb: "TIER 2 (OB 8)", c: "t2" }, { t: 3, lb: "TIER 3 (OB 14)", c: "t3" }, { t: 4, lb: "TIER 4 (OB 19)", c: "t4" }];
-  tiers.forEach(function(td) {
-    var list = ART_DEFS.filter(function(a) { return a.t === td.t; }), unl = 0, lvS = 0, mxS = 0;
-    list.forEach(function(a) { var x = st.prestige.items[a.id]; if (x.lvl > 0) unl++; lvS += Number(x.lvl || 0); mxS += Number(x.max || a.m); });
-    totU += unl;
-    var sc = Number(st.prestige.summon[td.t] || 0);
-    var card = document.createElement("div"); card.className = "card " + td.c;
-    card.innerHTML = '<div class="ch"><h2 class="ct px">' + td.lb + '</h2><span class="bdg">' + unl + '/' + list.length + ' • ' + lvS + '/' + mxS + '</span></div>';
-
-    if (unl < list.length) {
-      var sumRow = document.createElement("div");
-      sumRow.className = "ainp";
-      sumRow.style.marginBottom = "6px";
-      sumRow.innerHTML = '<small style="color:var(--gd);font-weight:700">Summon Artifact (PP):</small><input class="co" type="number" min="0" placeholder="koszt losowania" value="' + (sc || "") + '"/>';
-      var sumIn = sumRow.querySelector("input");
-      sumIn.onchange = function() {
-        st.prestige.summon[td.t] = Math.max(0, Number(sumIn.value || 0));
-        sv("iom_prestige", JSON.stringify(st.prestige));
-      };
-      card.appendChild(sumRow);
-    }
-
-    list.forEach(function(a) {
-      var x = st.prestige.items[a.id], isMx = x.lvl >= x.max && x.max > 0, isLk = !x.lvl;
-      var bonVal = Math.round(a.b * x.lvl * 100) / 100, bonTxt = (bonVal > 0 ? "+" : "") + bonVal + a.u;
-      var row = document.createElement("div"); row.className = "arow" + (isMx ? " mx" : isLk ? " lk" : "");
-      row.innerHTML = '<div class="aico">' + AI[a.ic] + '</div><div class="amid"><div class="aname"><span>' + esc(a.n) + '</span><span class="abon">' + esc(bonTxt) + '</span></div><div class="pb"><div style="width:' + Math.min(100, x.max ? x.lvl / x.max * 100 : 0) + '%"></div></div><div class="ainp"><small>lvl</small><input class="lv" type="number" min="0" value="' + x.lvl + '"/><small>/</small><input class="mx" type="number" min="1" value="' + x.max + '"/><small>PP</small><input class="co" type="number" min="0" placeholder="cena" value="' + (x.cost || "") + '"/></div></div>';
-      var ins = row.querySelectorAll("input");
-      ins[0].onchange = function() { x.lvl = Math.max(0, Number(ins[0].value || 0)); sv("iom_prestige", JSON.stringify(st.prestige)); renderPre(); };
-      ins[1].onchange = function() { x.max = Math.max(1, Number(ins[1].value || a.m)); sv("iom_prestige", JSON.stringify(st.prestige)); renderPre(); };
-      ins[2].onchange = function() { x.cost = Math.max(0, Number(ins[2].value || 0)); sv("iom_prestige", JSON.stringify(st.prestige)); updRoi(); };
-      card.appendChild(row);
-    });
-    box.appendChild(card);
-  });
-  $("prTot").textContent = totU + "/25";
-  updRoi();
-}
-
-function updRoi() {
-  var best = null, lines = [];
-  [["t1_pick", 10, 1], ["t2_pick", 25, 2], ["t3_pick", 60, 3]].forEach(function(e) {
-    var x = st.prestige.items[e[0]];
-    if (x && x.lvl > 0 && x.lvl < x.max && x.cost > 0) {
-      var gain = (1 + (x.lvl + 1) * e[1] / 100) / (1 + x.lvl * e[1] / 100) - 1;
-      var roi = (gain * 100) / (x.cost / 1000);
-      lines.push("T" + e[2] + ": +" + roi.toFixed(3) + "%/1kPP");
-      if (!best || roi > best.roi) best = { t: e[2], roi: roi, cost: x.cost };
-    }
-  });
-  $("roiBox").textContent = best ? ("🏆 Najlepszy zwrot Pickaxe Dmg: Tier " + best.t + " (" + fn(best.cost) + " PP) • " + lines.join(" | ")) : "Wpisz ceny PP przy T2/T3 Pickaxe (lub zeskanuj screen), żeby zobaczyć ROI.";
-}
-
-function preText() {
-  var out = ["PRESTIGE: PP=" + (st.prestige.pp || "?") + " (+" + (st.prestige.pend || "?") + ")"];
-  [1, 2, 3, 4].forEach(function(t) {
-    var sc = Number(st.prestige.summon[t] || 0);
-    if (sc > 0) out.push("Summon T" + t + "=" + sc);
-  });
-  ART_DEFS.forEach(function(a) { var x = st.prestige.items[a.id]; if (x.lvl > 0 || x.cost > 0) out.push("T" + a.t + " " + a.n + ": " + x.lvl + "/" + x.max + (x.cost ? " (cena " + x.cost + ")" : "")); });
-  return out.join(" | ");
-}
-
-function calcPrePlan() {
-  var rawBud = $("prBudget").value.trim() || st.prestige.pp || "";
-  var budget = pNum(rawBud);
-  if (!budget || budget <= 0) {
-    $("prePlanOut").innerHTML = "Wpisz powyżej ile masz <b>PP</b> do wydania (np. <code>1.8m</code>) lub użyj przycisków <b>Użyj Wolne PP</b>.";
-    return;
-  }
-  var mode = $("prMode").value;
-  var sim = {}, missingPrices = [];
-  ART_DEFS.forEach(function(a) {
-    var x = st.prestige.items[a.id];
-    sim[a.id] = { lvl: Number(x.lvl || 0), max: Number(x.max || a.m), cost: Number(x.cost || 0), def: a };
-    if (x.lvl > 0 && x.lvl < x.max && (!x.cost || x.cost <= 0)) missingPrices.push("T" + a.t + " " + a.n);
-  });
-
-  var W = {
-    bal:  { t1_pick:1.0, t2_pick:1.0, t3_pick:1.0, t4_pick:1.0, t3_arm:1.35, t2_sc:0.9, t4_oc:1.0, t2_pp:1.15, t2_fl:0.9, t1_exp:0.55, t1_bomb:0.35, t2_bomb:0.45, t3_bomb:0.5, t3_bcap:0.65, t3_bsc:0.35, t1_tri:0.25, t1_free:0.2, t1_ore:0.25, t1_dur:0.35, t1_cd:0.35, t1_rad:0.2, t1_pcost:0.2, t4_bomb:0.4, t4_bar:0.6, t4_vein:0.7 },
-    ob:   { t1_pick:1.25, t2_pick:1.25, t3_pick:1.25, t4_pick:1.25, t3_arm:1.7, t2_sc:1.15, t4_oc:1.25, t2_pp:0.35, t2_fl:0.25, t1_exp:0.2, t1_bomb:0.15, t2_bomb:0.2, t3_bomb:0.2, t3_bcap:0.25, t3_bsc:0.15, t1_dur:0.55, t1_cd:0.5, t1_tri:0.1, t1_free:0.1, t1_ore:0.1, t1_rad:0.1, t1_pcost:0.1, t4_bomb:0.15, t4_bar:0.25, t4_vein:0.25 },
-    pp:   { t1_pick:0.55, t2_pick:0.55, t3_pick:0.55, t4_pick:0.55, t3_arm:0.65, t2_sc:0.45, t4_oc:0.5, t2_pp:1.9, t2_fl:1.5, t1_exp:1.35, t1_bomb:0.6, t2_bomb:0.7, t3_bomb:0.7, t3_bcap:0.5, t3_bsc:0.3, t1_tri:0.4, t1_free:0.3, t1_ore:0.4, t1_dur:0.25, t1_cd:0.25, t1_rad:0.35, t1_pcost:0.3, t4_bomb:0.5, t4_bar:0.8, t4_vein:0.9 },
-    bomb: { t1_pick:0.45, t2_pick:0.45, t3_pick:0.45, t4_pick:0.45, t3_arm:0.6, t2_sc:0.35, t4_oc:0.4, t2_pp:0.7, t2_fl:0.8, t1_exp:0.4, t1_bomb:1.5, t2_bomb:1.6, t3_bomb:1.6, t3_bcap:1.7, t3_bsc:1.35, t4_bomb:1.5, t1_dur:0.3, t1_cd:0.3, t1_tri:0.2, t1_free:0.2, t1_ore:0.2, t1_rad:0.3, t1_pcost:0.2, t4_bar:0.4, t4_vein:0.5 }
-  }[mode];
-
-  function marginalGain(id, s) {
-    var a = s.def, l = s.lvl;
-    if (id === "t1_pick" || id === "t2_pick" || id === "t3_pick" || id === "t4_pick") return ((1 + (l + 1) * a.b / 100) / (1 + l * a.b / 100) - 1) * 100;
-    if (id === "t1_bomb" || id === "t2_bomb" || id === "t3_bomb" || id === "t4_bomb") return ((1 + (l + 1) * a.b / 100) / (1 + l * a.b / 100) - 1) * 100;
-    if (id === "t3_arm") return ((1 - l * 0.02) / Math.max(0.1, 1 - (l + 1) * 0.02) - 1) * 100;
-    if (id === "t2_pp") return ((1 + (l + 1) * 0.05) / (1 + l * 0.05) - 1) * 100;
-    if (id === "t2_fl") return ((1 - l * 0.05) / Math.max(0.15, 1 - (l + 1) * 0.05) - 1) * 100;
-    if (id === "t1_exp") return ((1 + (l + 1) * 0.1) / (1 + l * 0.1) - 1) * 100;
-    if (id === "t2_sc" || id === "t4_oc") return 4.5 / (1 + l * 0.15);
-    if (id === "t3_bcap") return 5.0 / (1 + l * 0.15);
-    if (id === "t3_bsc") return 3.5 / (1 + l * 0.15);
-    return 2.2 / (1 + l * 0.15);
-  }
-
-  var summonHints = [];
-  [1, 2, 3, 4].forEach(function(t) {
-    var sc = Number(st.prestige.summon[t] || 0);
-    var tList = ART_DEFS.filter(function(a) { return a.t === t; });
-    var unl = tList.filter(function(a) { return st.prestige.items[a.id].lvl > 0; }).length;
-    if (unl < tList.length && sc > 0 && sc <= budget * 0.72) {
-      summonHints.push("✨ <b>Tier " + t + " Summon Artifact (" + fn(sc) + " PP):</b> Stać Cię — warto odblokować nowy artefakt, zostanie jeszcze ~" + fn(budget - sc) + " PP na ulepszenia.");
-    }
-  });
-
-  var rem = budget, buys = {}, order = [];
-  for (var iter = 0; iter < 150; iter++) {
-    var bestId = null, bestScore = -1;
-    ART_DEFS.forEach(function(a) {
-      var s = sim[a.id];
-      if (s.lvl <= 0 || s.lvl >= s.max || s.cost <= 0 || s.cost > rem) return;
-      var score = (marginalGain(a.id, s) * (W[a.id] || 0.3)) / (s.cost / 1000);
-      if (score > bestScore) { bestScore = score; bestId = a.id; }
-    });
-    if (!bestId) break;
-    var chosen = sim[bestId];
-    if (!buys[bestId]) {
-      buys[bestId] = { def: chosen.def, from: chosen.lvl, to: chosen.lvl, spent: 0 };
-      order.push(bestId);
-    }
-    rem -= chosen.cost;
-    buys[bestId].spent += chosen.cost;
-    chosen.lvl += 1;
-    buys[bestId].to = chosen.lvl;
-    chosen.cost = Math.round(chosen.cost * 1.3);
-  }
-
-  var html = "";
-  if (summonHints.length) html += "<div style='margin-bottom:6px'>" + summonHints.join("<br>") + "</div>";
-  if (!order.length) {
-    html += "Brak możliwych zakupów dla budżetu <b>" + fn(budget) + " PP</b> (sprawdź ceny kolejnych poziomów przy artefaktach).";
-  } else {
-    html += "<h3>Plan zakupów dla " + fn(budget) + " PP (wydano " + fn(budget - rem) + " PP):</h3><ul>";
-    order.forEach(function(id) {
-      var b = buys[id], a = b.def;
-      var bf = Math.round(a.b * b.from * 100) / 100, af = Math.round(a.b * b.to * 100) / 100;
-      html += "<li><b>T" + a.t + " " + esc(a.n) + ":</b> <code>" + b.from + " → " + b.to + "/" + sim[id].max + "</code> (" + (bf > 0 ? "+" : "") + bf + a.u + " → " + (af > 0 ? "+" : "") + af + a.u + ") — ok. <b>" + fn(b.spent) + " PP</b></li>";
-    });
-    html += "</ul><div class='ok'>Pozostanie w zapasie: <b>" + fn(rem) + " PP</b> (ceny po 1. symulowanym poziomie liczone wzorem ×1.3).</div>";
-  }
-  if (missingPrices.length) {
-    html += "<div class='wr' style='margin-top:6px'>⚠️ Brak ceny PP dla: " + esc(missingPrices.slice(0, 6).join(", ")) + (missingPrices.length > 6 ? "..." : "") + " — nie zostały wliczone. Uzupełnij ceny lub zeskanuj screena.</div>";
-  }
-  $("prePlanOut").innerHTML = html;
-}
 
 // ---------- CELE RUNU ----------
 function buildGoal(p) {
@@ -676,35 +476,6 @@ function updCh() {
 }
 
 function renTrk(p) {
-  var w = $("wsL"); w.innerHTML = ""; var dw = 0;
-  st.tracker.ws.forEach(function(it, idx) {
-    if (it.done) dw++;
-    var r = document.createElement("div");
-    r.className = "chk" + (it.done ? " dn" : "");
-    var left = document.createElement("div"); left.className = "cl";
-    var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!it.done;
-    cb.onchange = function() { it.done = cb.checked; sv("iom_tracker", JSON.stringify(st.tracker)); renTrk(p); };
-    var sp = document.createElement("span"); sp.textContent = it.name;
-    left.appendChild(cb); left.appendChild(sp);
-    var lv = document.createElement("input"); lv.type = "text"; lv.className = "clv"; lv.placeholder = "lvl"; lv.value = it.lvl || "";
-    lv.oninput = function() { it.lvl = lv.value; sv("iom_tracker", JSON.stringify(st.tracker)); };
-    r.appendChild(left); r.appendChild(lv);
-    if (it.custom) {
-      var dl = document.createElement("button"); dl.type = "button"; dl.className = "rd cmp"; dl.textContent = "×";
-      dl.onclick = function() { st.tracker.ws.splice(idx, 1); sv("iom_tracker", JSON.stringify(st.tracker)); renTrk(p); };
-      r.appendChild(dl);
-    }
-    w.appendChild(r);
-  });
-  $("wsB").textContent = dw + "/" + st.tracker.ws.length;
-  var gm = $("gmL"); gm.innerHTML = "";
-  $("gmInfo").textContent = p && !p.error ? ("JSON: Pickaxe 1.20x=" + p.gem.pk + "/10 | Bomb Dmg/Cap=" + p.gem.bm + "/10") : "Wklej JSON.";
-  st.tracker.gems.forEach(function(it) {
-    var r = document.createElement("div"); r.className = "chk" + (it.done ? " dn" : "");
-    r.innerHTML = '<div class="cl"><input type="checkbox"' + (it.done ? " checked" : "") + '/><span>' + esc(it.name) + '</span></div>';
-    r.querySelector("input").onchange = function(e) { it.done = e.target.checked; sv("iom_tracker", JSON.stringify(st.tracker)); renTrk(p); };
-    gm.appendChild(r);
-  });
   $("msL").innerHTML = [
     ["Pickaxe Gem 10/10", p && p.gem.pk >= 10],
     ["OB 18: Drone Fuel + otworzyć Gifts!", p && p.ob >= 18],
@@ -838,8 +609,6 @@ function sImgs(pb, cb, inE, gr, cn, get, set) {
   $(cb).onclick = function() { set([]); $(inE).value = ""; rn(); };
 }
 sImgs("bPkM", "bClM", "inM", "grM", "cM", function() { return mImgs; }, function(v) { mImgs = v; });
-sImgs("bPkP", "bClP", "inP", "grP", "cP", function() { return pImgs; }, function(v) { pImgs = v; });
-sImgs("bPkC", "bClC", "inC", "grC", "cC", function() { return cImgs; }, function(v) { cImgs = v; });
 sImgs("bPkS", "bClS", "inS", "grS", "cS", function() { return sImgsArr; }, function(v) { sImgsArr = v; });
 
 // ---------- SILNIK AI + LIVE WEB ----------
@@ -907,50 +676,6 @@ async function wWiki(q) {
   return { t: h.map(function(x) { return "[Wiki: " + x.title + "]\n" + x.snippet.replace(/<[^>]+>/g, ""); }).join("\n\n"), u: h.map(function(x) { return "Wiki: " + x.title; }) };
 }
 
-// ---------- SKANERY ZE ZDJĘĆ ----------
-$("bScanP").onclick = async function(e) {
-  sparks(e);
-  var k = $("apiK").value.trim(); if (!k) { goT("t-set"); tst("⚠️ Wklej klucz Gemini"); return; }
-  if (!pImgs.length) { tst("⚠️ Dodaj screeny z Prestige!"); return; }
-  $("bScanP").disabled = true; $("lP").classList.add("act"); $("stP").textContent = "Skanuję Prestige...";
-  try {
-    var ids = ART_DEFS.map(function(a) { return a.id + "=T" + a.t + " " + a.n; }).join(", ");
-    var pr = 'Odczytaj ze screenów zakładki Prestige w Idle Obelisk Miner wszystkie widoczne artefakty, ich lvl/max i cenę PP następnego poziomu oraz górne PP (+czekające) i ceny Summon. Zwróć TYLKO czysty JSON: {"pp":"1.16m","pend":"677k","summon":{"1":0,"2":0,"3":600000,"4":0},"items":{"id":{"lvl":12,"max":25,"cost":116000}}}. ID: ' + ids;
-    var pts = [{ text: pr }]; pImgs.forEach(function(im) { pts.push({ inline_data: { mime_type: im.m, data: im.b } }); });
-    var res = await cFB({ contents: [{ role: "user", parts: pts }] }, $("modS").value, k);
-    var txt = ((res.data.candidates && res.data.candidates[0] && res.data.candidates[0].content && res.data.candidates[0].content.parts) || []).map(function(x) { return x.text || ""; }).join("");
-    var j = JSON.parse(extJ(txt)), cnt = 0;
-    if (j.pp) st.prestige.pp = String(j.pp); if (j.pend) st.prestige.pend = String(j.pend);
-    if (j.summon) Object.keys(j.summon).forEach(function(t) { if (j.summon[t] >= 0) st.prestige.summon[t] = +j.summon[t]; });
-    if (j.items) Object.keys(j.items).forEach(function(id) { if (st.prestige.items[id]) { var v = j.items[id]; if (v.lvl !== undefined) st.prestige.items[id].lvl = +v.lvl; if (v.max) st.prestige.items[id].max = +v.max; if (v.cost !== undefined) st.prestige.items[id].cost = +v.cost; cnt++; } });
-    sv("iom_prestige", JSON.stringify(st.prestige)); renderPre();
-    $("stP").textContent = "✅ Zaktualizowano " + cnt + " artefaktów (" + res.used + ")!"; tst("✅ Prestige zaktualizowany (" + cnt + ")");
-  } catch (er) { $("stP").textContent = "Błąd skanowania: " + er.message; }
-  finally { $("bScanP").disabled = false; $("lP").classList.remove("act"); }
-};
-
-$("bScanC").onclick = async function(e) {
-  sparks(e);
-  var k = $("apiK").value.trim(); if (!k) { goT("t-set"); tst("⚠️ Wklej klucz Gemini"); return; }
-  if (!cImgs.length) { tst("⚠️ Dodaj screeny Kart!"); return; }
-  $("bScanC").disabled = true; $("lC").classList.add("act"); $("stC").textContent = "Skanuję Karty...";
-  try {
-    var ids = CARD_DEFS.map(function(c) { return c.id + "=" + c.n; }).join(", ");
-    var pr = 'Odczytaj ze screenów zakładki Cards w Idle Obelisk Miner wszystkie widoczne posiadane karty i ich rzadkość: 0=brak/szara, 1=zwykła/Standard, 2=złota/Gilded, 3=tęczowa/Polychrome, 4=czerwona/Infernal. Zwróć TYLKO czysty JSON: {"cards":{"id":2,...}}. Dopasuj wyłącznie do ID: ' + ids;
-    var pts = [{ text: pr }]; cImgs.forEach(function(im) { pts.push({ inline_data: { mime_type: im.m, data: im.b } }); });
-    var res = await cFB({ contents: [{ role: "user", parts: pts }] }, $("modS").value, k);
-    var txt = ((res.data.candidates && res.data.candidates[0] && res.data.candidates[0].content && res.data.candidates[0].content.parts) || []).map(function(x) { return x.text || ""; }).join("");
-    var j = JSON.parse(extJ(txt)), cnt = 0, src = j.cards || j;
-    Object.keys(src).forEach(function(id) {
-      var val = Number(src[id]);
-      if (CARD_DEFS.some(function(c) { return c.id === id; }) && val >= 0 && val <= 4) { st.cards[id] = val; cnt++; }
-    });
-    sv("iom_cards", JSON.stringify(st.cards)); renderCards();
-    $("stC").textContent = "✅ Zaktualizowano " + cnt + " kart (" + res.used + ")!"; tst("🃏 Karty zaktualizowane (" + cnt + ")");
-  } catch (er) { $("stC").textContent = "Błąd skanowania: " + er.message; }
-  finally { $("bScanC").disabled = false; $("lC").classList.remove("act"); }
-};
-
 $("bScanS").onclick = async function(e) {
   sparks(e);
   var k = $("apiK").value.trim(); if (!k) { goT("t-set"); tst("⚠️ Wklej klucz Gemini"); return; }
@@ -998,12 +723,10 @@ async function runA(ev) {
     var fuelText = "PALIWO: Gen Lvl=" + $("inGenLvl").value + ", Węgiel=" + $("inCoalAmt").value + ", Kanistry=" + $("inFuelAmt").value + ", drony: " + st.fuelState.dr.map(function(d) { return d.n + " G" + d.g + " " + d.x + "/" + d.m; }).join(", ") + ", coal upg (prod/dur/cap/save/xp): " + st.fuelState.up.join("/");
     var ut = "PYTANIE: " + q + "\n" +
       (st.runGoal && st.runGoal.title ? ("AKTUALNY CEL RUNU: " + st.runGoal.title + "\n") : "") +
-      preText() + "\n" +
+      
       skillText() + "\n" +
-      cardsText() + "\n" +
+      
       fuelText + "\n" +
-      "WORKSHOP: " + (st.tracker.ws.filter(function(x) { return x.done; }).map(function(x) { return x.name + (x.lvl ? "(" + x.lvl + ")" : ""); }).join(", ") || "brak") + "\n" +
-      "GEM UNLOCKS: " + (st.tracker.gems.filter(function(x) { return x.done; }).map(function(x) { return x.name; }).join(", ") || "brak") + "\n" +
       (ims.length ? ("DOŁĄCZONO SCREENÓW: " + ims.length + "\n") : "") +
       ($("walIn").value ? ("PORTFEL: " + $("walIn").value + "\n") : "") +
       (p && !p.error ? ("STATS: " + JSON.stringify(p) + "\n") : "") +
@@ -1040,35 +763,6 @@ $("tavK").oninput = function() { sv("iom_tavily_key", $("tavK").value.replace(/\
 $("modS").onchange = function() { sv("iom_model", $("modS").value); refH(); };
 $("noFB").onchange = function() { sv("iom_no_fb", $("noFB").checked ? "1" : "0"); };
 $("uWeb").onchange = function() { sv("iom_web_search", $("uWeb").checked ? "1" : "0"); refH(); };
-$("prPP").oninput = function() { st.prestige.pp = $("prPP").value; sv("iom_prestige", JSON.stringify(st.prestige)); };
-$("prPend").oninput = function() { st.prestige.pend = $("prPend").value; sv("iom_prestige", JSON.stringify(st.prestige)); };
-$("bUseFreePP").onclick = function(e) { sparks(e); $("prBudget").value = $("prPP").value || st.prestige.pp || ""; calcPrePlan(); };
-$("bUseAllPP").onclick = function(e) {
-  sparks(e);
-  var sum = pNum($("prPP").value || st.prestige.pp) + pNum($("prPend").value || st.prestige.pend);
-  $("prBudget").value = sum > 0 ? fn(sum) : "";
-  calcPrePlan();
-};
-$("bPlanPreLocal").onclick = function(e) { sparks(e); calcPrePlan(); };
-$("bPlanPreAi").onclick = async function(e) {
-  sparks(e);
-  var k = $("apiK").value.trim(); if (!k) { goT("t-set"); tst("⚠️ Wklej klucz Gemini"); return; }
-  var bud = $("prBudget").value.trim() || st.prestige.pp || "";
-  if (!bud) { tst("⚠️ Wpisz najpierw ile masz PP"); return; }
-  var modeLabel = $("prMode").options[$("prMode").selectedIndex].text;
-  var p = parsJ($("rawJson").value);
-  $("bPlanPreAi").disabled = true; $("lPrePlan").classList.add("act");
-  try {
-    var ask = "Zrób dokładny, optymalny plan wydania dokładnie " + bud + " PP w zakładce Prestige.\nPriorytet gracza: " + modeLabel + "\n" +
-      preText() + "\n" + skillText() + "\n" + cardsText() + "\n" +
-      (p && !p.error ? ("STATS: OB=" + p.ob + ", PickaxeDmg=" + fn(p.dmg) + ", ArmorMult=" + p.ar + ", PPx=" + p.ppx) : "");
-    var res = await cFB({ system_instruction: { parts: [{ text: SYS }] }, contents: [{ role: "user", parts: [{ text: ask }] }] }, $("modS").value, k);
-    var rep = ((res.data.candidates && res.data.candidates[0] && res.data.candidates[0].content && res.data.candidates[0].content.parts) || []).map(function(x) { return x.text || ""; }).join("\n").trim() || "Brak odpowiedzi.";
-    $("prePlanOut").innerHTML = fmtMd(rep) + '<div class="st" style="margin-top:6px">Wygenerowano: ' + esc(res.used) + "</div>";
-    tst("🤖 Plan PP gotowy!");
-  } catch (er) { $("prePlanOut").textContent = "Błąd AI: " + er.message; }
-  finally { $("bPlanPreAi").disabled = false; $("lPrePlan").classList.remove("act"); }
-};
 
 $("skSP").oninput = function() { st.skillTree.sp = $("skSP").value; sv("iom_skill_tree", JSON.stringify(st.skillTree)); renderSkillTree(); };
 $("bSyncSkJ").onclick = function(e) { sparks(e); var p = parsJ($("rawJson").value); if (syncSkillFromJson(p)) { renderSkillTree(); tst("🔄 Zsynchronizowano Drzewko z JSON"); } else tst("⚠️ Wklej najpierw JSON"); };
@@ -1092,7 +786,6 @@ $("bParse").onclick = function(e) { sparks(e); appJ($("rawJson").value, true); }
 $("bClrJ").onclick = function(e) { sparks(e); $("rawJson").value = ""; appJ("", true); };
 $("rawJson").addEventListener("paste", function(e) { var t = e.clipboardData && e.clipboardData.getData("text"); if (t && t.indexOf("{") !== -1) { e.preventDefault(); appJ(t, true); } });
 var rT = null; $("rawJson").addEventListener("input", function() { clearTimeout(rT); rT = setTimeout(function() { var v = $("rawJson").value.trim(); if (!v) { appJ("", false); return; } var t = parsJ(extJ(v)); if (t && !t.error) appJ(v, true); }, 300); });
-$("bAddWs").onclick = function() { var n = $("nWs").value.trim(); if (!n) return; st.tracker.ws.push({ id: "c" + Date.now(), name: n, done: true, lvl: "", custom: true }); $("nWs").value = ""; sv("iom_tracker", JSON.stringify(st.tracker)); renTrk(parsJ($("rawJson").value)); tst("✅ Dodano"); };
 $("bCpM").onclick = async function() { if (lRep) try { await navigator.clipboard.writeText(lRep); tst("📋 Skopiowano plan!"); } catch (e) {} };
 $("bAsk").onclick = function(e) { sparks(e); runA(false); };
 $("bRstG").onclick = function() { var p = parsJ($("rawJson").value); if (p && !p.error) { ensG(p, true); renG(p); tst("↺ Auto-cel"); } };
@@ -1100,7 +793,7 @@ $("bGenG").onclick = async function() {
   var k = $("apiK").value.trim(), p = parsJ($("rawJson").value); if (!k || !p || p.error) return tst("Wklej klucz i JSON");
   $("gAiS").textContent = "Tworzę cel...";
   try {
-    var r = await cFB({ system_instruction: { parts: [{ text: SYS }] }, contents: [{ role: "user", parts: [{ text: 'Zwróć TYLKO JSON {"title":"...","reward":"...","steps":["1","2","3"]}. ' + preText() + " " + skillText() + " " + cardsText() + " " + JSON.stringify(p) }] }] }, $("modS").value, k);
+    var r = await cFB({ system_instruction: { parts: [{ text: SYS }] }, contents: [{ role: "user", parts: [{ text: 'Zwróć TYLKO JSON {"title":"...","reward":"...","steps":["1","2","3"]}. ' + " " + skillText() + " " + " " + JSON.stringify(p) }] }] }, $("modS").value, k);
     var tx = ((r.data.candidates[0].content.parts) || []).map(function(x) { return x.text || ""; }).join(""), j = JSON.parse(extJ(tx));
     if (j.title && Array.isArray(j.steps)) { st.runGoal = { ob: p.ob, title: j.title, reward: j.reward || "", steps: j.steps.slice(0, 4), done: [false, false, false], custom: true }; sv("iom_run_goal", JSON.stringify(st.runGoal)); renG(p); $("gAiS").textContent = "✅ Gotowe!"; }
   } catch (e) { $("gAiS").textContent = "Błąd: " + e.message; }
@@ -1131,8 +824,8 @@ $("mOk").onclick = function() {
     var p = JSON.parse($("mTx").value.trim());
     if (Array.isArray(p.history)) { st.history = p.history; sv("iom_history", JSON.stringify(st.history)); renHE(); }
     if (p.tracker) { st.tracker = p.tracker; sv("iom_tracker", JSON.stringify(st.tracker)); }
-    if (p.prestige) { st.prestige = p.prestige; sv("iom_prestige", JSON.stringify(st.prestige)); renderPre(); }
-    if (p.cards) { st.cards = p.cards; sv("iom_cards", JSON.stringify(st.cards)); renderCards(); }
+    if (p.prestige) { st.prestige = p.prestige; sv("iom_prestige", JSON.stringify(st.prestige)); }
+    if (p.cards) { st.cards = p.cards; sv("iom_cards", JSON.stringify(st.cards)); }
     if (p.skillTree) { st.skillTree = p.skillTree; sv("iom_skill_tree", JSON.stringify(st.skillTree)); renderSkillTree(); }
     if (p.runGoal) { st.runGoal = p.runGoal; sv("iom_run_goal", JSON.stringify(st.runGoal)); }
     if (p.prevSnap) { st.prevSnap = p.prevSnap; sv("iom_prev_snap", JSON.stringify(st.prevSnap)); }
@@ -1144,5 +837,5 @@ $("mOk").onclick = function() {
 $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) { st.history = []; sv("iom_history", "[]"); renHE(); } };
 
 if (st.lastJson) syncSkillFromJson(parsJ(st.lastJson));
-refH(); renderPre(); renderCards(); renderSkillTree(); renProf(st.lastJson); renHE(); updCh();
+refH(); renderSkillTree(); renProf(st.lastJson); renHE(); updCh();
 if ("serviceWorker" in navigator) window.addEventListener("load", function() { navigator.serviceWorker.register("./sw.js").catch(function() {}); });

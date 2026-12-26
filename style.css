@@ -160,7 +160,7 @@ button:disabled{opacity:.5}
 .bnav{
   position:fixed;left:0;right:0;bottom:0;z-index:900;
   background:rgba(14,18,29,.97);border-top:2px solid var(--bh);
-  display:grid;grid-template-columns:repeat(4,1fr);
+  display:grid;grid-template-columns:repeat(5,1fr);
   padding:5px 4px max(8px,env(safe-area-inset-bottom));gap:3px;
 }
 .nb{

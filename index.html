@@ -132,6 +132,17 @@
 
   <!-- TAB 2: PROFIL -->
   <div class="tab" id="t-prof">
+    <div class="card gh">
+      <div class="ch"><h2 class="ct px" style="color:var(--gd)">🎯 AKTUALNY CEL RUNU</h2><span class="bdg gd" id="gSB">OB ?</span></div>
+      <div class="goal-main" id="gTit">Wklej JSON w Plan.</div>
+      <div class="goal-reward" id="gRew"></div>
+      <div id="gStp"></div>
+      <div class="row" style="margin-top:6px">
+        <button class="gld" id="bGenG" type="button">🤖 Doprecyzuj przez AI</button>
+        <button class="sec" id="bRstG" type="button">↺ Auto-cel</button>
+      </div>
+      <div id="gAiS" class="st"></div>
+    </div>
     <div class="card">
       <div class="ch"><h2 class="ct px">⚔️ KALKULATOR OBELISKU</h2><span class="bdg gd" id="cOB">OB ?</span></div>
       <div class="sgrid" id="gObC"></div>
@@ -151,52 +162,7 @@
     <div class="card"><div class="ch"><h2 class="ct px">🐾 PETY</h2><span class="bdg" id="ptTot">0 lvl</span></div><div class="petgrid" id="gPt"></div></div>
     <div class="card"><div class="ch"><h2 class="ct px">🤖 DRONY &amp; BONUSY</h2></div><div class="sgrid" id="gBn"></div></div>
     <div class="card hid" id="cDyn"><div class="ch"><h2 class="ct px">🌍 NOWE SYSTEMY</h2></div><div class="sgrid" id="gDyn"></div></div>
-  </div>
-
-  <!-- TAB 3: PRESTIŻ + PLANER PP -->
-  <div class="tab" id="t-pre">
-    <div class="card gh">
-      <div class="ch"><h2 class="ct px" style="color:var(--gd)">⭐ PRESTIGE &amp; SKANER</h2><span class="bdg gd" id="prTot">0/25</span></div>
-      <div class="row">
-        <div><label>Wolne PP</label><input type="text" id="prPP" placeholder="np. 1.16m"/></div>
-        <div><label>Czekające (+PP)</label><input type="text" id="prPend" placeholder="np. 677k"/></div>
-      </div>
-      <div class="row">
-        <button class="sec" id="bPkP" type="button">📷 Screeny (<span id="cP">0</span>/6)</button>
-        <button class="sec" id="bClP" type="button" style="display:none">✖ Usuń</button>
-      </div>
-      <input type="file" id="inP" class="hid" accept="image/*" multiple/>
-      <div id="grP" class="pgrid"></div>
-      <button class="gld px" id="bScanP" type="button">🤖 ODCZYTAJ ZE ZDJĘĆ</button>
-      <div class="lw" id="lP"><div class="ltop"><span id="ltP">Skanuję screeny...</span></div><div class="pt"><div class="pb2"></div></div></div>
-      <div id="roiBox" class="ok"></div>
-      <div id="stP" class="st"></div>
-    </div>
-
-    <div class="card gh">
-      <div class="ch"><h2 class="ct px" style="color:var(--gd)">🧮 KALKULATOR ZAKUPÓW PP</h2></div>
-      <label for="prBudget">Ile PP chcesz teraz wydać (np. 1.8m, 650k)</label>
-      <input type="text" id="prBudget" placeholder="np. 1.8m"/>
-      <div class="row">
-        <button class="sec cmp" id="bUseFreePP" type="button">📥 Użyj Wolne PP</button>
-        <button class="sec cmp" id="bUseAllPP" type="button">📥 Wolne + Czekające</button>
-      </div>
-      <label for="prMode">Priorytet wydawania PP</label>
-      <select id="prMode">
-        <option value="bal">⚖️ Zrównoważony (Obelisk + PP + Tempo)</option>
-        <option value="ob">🧱 Maks pod Obelisk (Kilof + Pancerz + Crit)</option>
-        <option value="pp">⭐ Farma PP &amp; Tempo (PP Gain + Piętra + XP)</option>
-        <option value="bomb">💣 Bomby &amp; AFK (Bomb Dmg + Cap + Crit)</option>
-      </select>
-      <div class="row" style="margin-top:4px">
-        <button class="grn" id="bPlanPreLocal" type="button">🧮 Oblicz plan (0 tokenów)</button>
-        <button class="gld" id="bPlanPreAi" type="button">🤖 Zaplanuj przez AI</button>
-      </div>
-      <div class="lw" id="lPrePlan"><div class="ltop"><span id="ltPrePlan">Liczę optymalne zakupy PP...</span></div><div class="pt"><div class="pb2"></div></div></div>
-      <div id="prePlanOut" class="out" style="margin-top:6px">Wpisz kwotę PP powyżej i kliknij <b>Oblicz plan</b>, żeby dostać dokładną listę ulepszeń pod Twoje aktualne poziomy i ceny.</div>
-    </div>
-
-    <div id="preTiers"></div>
+    <div class="card"><div class="ch"><h2 class="ct px">🏁 KAMIENIE MILOWE (OB 18–42)</h2></div><div id="msL"></div></div>
   </div>
 
   <!-- TAB 4: DRZEWKO UMIEJĘTNOŚCI -->
@@ -239,51 +205,6 @@
     </div>
   </div>
 
-  <!-- TAB 5: KARTY -->
-  <div class="tab" id="t-crd">
-    <div class="card gh">
-      <div class="ch"><h2 class="ct px" style="color:var(--gd)">🃏 KARTY &amp; SKANER</h2><span class="bdg gd" id="cTot">0</span></div>
-      <div id="crdStatsLine" class="st" style="margin-bottom:6px"></div>
-      <div class="row">
-        <button class="sec" id="bPkC" type="button">📷 Screeny Kart (<span id="cC">0</span>/6)</button>
-        <button class="sec" id="bClC" type="button" style="display:none">✖ Usuń</button>
-      </div>
-      <input type="file" id="inC" class="hid" accept="image/*" multiple/>
-      <div id="grC" class="pgrid"></div>
-      <button class="gld px" id="bScanC" type="button">🤖 ODCZYTAJ KARTY ZE ZDJĘĆ</button>
-      <div class="lw" id="lC"><div class="ltop"><span id="ltC">Skanuję karty...</span></div><div class="pt"><div class="pb2"></div></div></div>
-      <div id="stC" class="st"></div>
-    </div>
-
-    <div class="card">
-      <div class="cat-tabs" id="crdCatTabs"></div>
-      <div class="st" style="margin-bottom:7px">Stuknij kartę, żeby zmienić poziom: <b>Szara (0) → Zwykła (1) → Złota (2) → Polychrome (3) → Infernal (4)</b></div>
-      <div class="crd-grid" id="crdGrid"></div>
-    </div>
-  </div>
-
-  <!-- TAB 6: ULEPSZENIA -->
-  <div class="tab" id="t-upg">
-    <div class="card gh">
-      <div class="ch"><h2 class="ct px" style="color:var(--gd)">🎯 AKTUALNY CEL RUNU</h2><span class="bdg gd" id="gSB">OB ?</span></div>
-      <div class="goal-main" id="gTit">Wklej JSON w Plan.</div>
-      <div class="goal-reward" id="gRew"></div>
-      <div id="gStp"></div>
-      <div class="row" style="margin-top:6px">
-        <button class="gld" id="bGenG" type="button">🤖 Doprecyzuj przez AI</button>
-        <button class="sec" id="bRstG" type="button">↺ Auto-cel</button>
-      </div>
-      <div id="gAiS" class="st"></div>
-    </div>
-    <div class="card">
-      <div class="ch"><h2 class="ct px">🛠️ WORKSHOP</h2><span class="bdg" id="wsB">0</span></div>
-      <div id="wsL"></div>
-      <div class="row" style="margin-top:5px"><input type="text" id="nWs" placeholder="Nowe ulepszenie..."/><button class="sec cmp" id="bAddWs" type="button">+ Dodaj</button></div>
-    </div>
-    <div class="card"><div class="ch"><h2 class="ct px">💎 GEM UNLOCKS &amp; SKLEP</h2></div><div id="gmInfo" class="st"></div><div id="gmL"></div></div>
-    <div class="card"><div class="ch"><h2 class="ct px">🏁 KAMIENIE MILOWE (OB 18–42)</h2></div><div id="msL"></div></div>
-  </div>
-
   <!-- TAB 7: PALIWO -->
   <div class="tab" id="t-fuel">
     <div class="card gh">
@@ -324,10 +245,7 @@
 <nav class="bnav">
   <button class="nb active" data-t="t-ask" type="button">⛏️<span>Plan</span></button>
   <button class="nb" data-t="t-prof" type="button">📊<span>Profil</span></button>
-  <button class="nb" data-t="t-pre" type="button">⭐<span>Prest.</span></button>
   <button class="nb" data-t="t-skl" type="button">🌳<span>Drzewko</span></button>
-  <button class="nb" data-t="t-crd" type="button">🃏<span>Karty</span></button>
-  <button class="nb" data-t="t-upg" type="button">✅<span>Ulepsz.</span></button>
   <button class="nb" data-t="t-fuel" type="button">⛽<span>Paliwo</span></button>
   <button class="nb" data-t="t-set" type="button">⚙️<span>Opcje</span></button>
 </nav>
