@@ -113,7 +113,7 @@ var SYS = [
   "1. Drony i bomby NIE zadają obrażeń obeliskom i są wyłączone podczas walki — obelisk bije wyłącznie kilof + itemy + redukcja pancerza.",
   "2. Zero zewnętrznych autoclickerów (AFK: Auto-Bomber Cherry -> Battery -> Gem Bomb).",
   "3. Zakładaj, że wcześniejsze zalecenia zostały wykonane, chyba że JSON/screen/trackery mówią inaczej.",
-  "4. Nie zgaduj cen. Jeśli jest sekcja AKTUALNE DANE Z INTERNETU, oprzyj na niej odpowiedź.",
+  "4. Nie zgaduj cen. Jeśli jest sekcja DANE Z SIECI, oprzyj na niej odpowiedź.",
   "5. OB 18=Fuel (najpierw Coal/Fuel Generator, potem otwórz Gifts). OB 19=Tier 4/World 2/Veins/Construct. OB 23=Stargazing. OB 26=3. dron (40 SP).",
   "Pety: [0]=Crab, [1]=Dwarf, [2]=Duck, [3]=Rabbit. Gem Upg: [0]=Pickaxe 1.20x, [1]=Bomb Dmg/Cap.",
   "Drony: [0]=Bomb Bear, [1]=Chain, [2]=Midas, [3]=Frogger."
@@ -289,7 +289,7 @@ async function fetchLiveCodes() {
       var wk = await wWiki("Codes");
       txt = wk.t;
     }
-    var pr = 'Z poniższego tekstu wyciągnij AKTYWNE (nie wygasłe!) kody do gry Idle Obelisk Miner, ułożone OD NAJNOWSZEGO do najstarszego. Zwróć TYLKO czysty JSON tablicy obiektów: [{"c":"KOD","r":"nagroda"}]. Tekst:\n' + txt.slice(0, 5500);
+    var pr = 'Z poniższego tekstu wyciągnij AKTYWNE (nie wygasłe!) kody do gry Idle Obelisk Miner, ułożone OD NAJNOWSZEGO do najstarszego. Zwróć TYLKO czysty JSON tablicy obiektów: [{"c":"KOD","r":"nagroda"}]. Tekst:\n' + txt.slice(0, 4500);
     var res = await cFB({ contents: [{ role: "user", parts: [{ text: pr }] }] }, $("modS").value, k);
     var out = ((res.data.candidates && res.data.candidates[0] && res.data.candidates[0].content && res.data.candidates[0].content.parts) || []).map(function(x) { return x.text || ""; }).join("");
     var a = out.indexOf("["), b = out.lastIndexOf("]");
@@ -487,7 +487,7 @@ function skillText() {
   var unl = [], recs = getSkillRecommendations();
   SKILL_NODES.forEach(function(n) { if (st.skillTree.nodes[n.id]) unl.push(n.n); });
   return "DRZEWKO (SP=" + (st.skillTree.sp || "?") + "): Odblokowane (" + unl.length + "): " + (unl.join(", ") || "brak") +
-    " | Polecana kolejność: " + (recs.map(function(r, i) { return "#" + (i + 1) + " " + r.n + "(" + r.c + "SP)"; }).join(", ") || "MAX");
+    " | Kolejne: " + (recs.slice(0, 3).map(function(r, i) { return "#" + (i + 1) + " " + r.n + "(" + r.c + "SP)"; }).join(", ") || "MAX");
 }
 
 // ---------- CELE RUNU ----------
@@ -838,55 +838,80 @@ function sImgs(pb, cb, inE, gr, cn, get, set) {
 sImgs("bPkM", "bClM", "inM", "grM", "cM", function() { return mImgs; }, function(v) { mImgs = v; });
 sImgs("bPkS", "bClS", "inS", "grS", "cS", function() { return sImgsArr; }, function(v) { sImgsArr = v; });
 
-// ---------- SILNIK AI + LIVE WEB ----------
+// ---------- SILNIK AI + LIVE WEB (Z TIMEOUTAMI) ----------
 function fmtMd(md) {
   var s = String(md).replace(/\$\$([\s\S]*?)\$\$/g, "$1").replace(/\$([^$]+)\$/g, "$1").replace(/\\text\{([^}]*)\}/g, "$1").replace(/\\mathbf\{([^}]*)\}/g, "$1").replace(/\\times/g, "×").replace(/\\cdot/g, "·").replace(/\\approx/g, "≈").replace(/\\leq/g, "≤").replace(/\\geq/g, "≥");
   return esc(s).replace(/^###? (.*)$/gm, "<h3>$1</h3>").replace(/\*\*(.*?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^[*-] (.*)$/gm, "<li>$1</li>").replace(/(<li>.*<\/li>\n?)+/g, function(m) { return "<ul>" + m + "</ul>"; }).replace(/\n/g, "<br>");
 }
 
-async function cGem(b, m, k) {
-  var r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(m) + ":generateContent", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": k }, body: JSON.stringify(b) });
-  return { ok: r.ok, status: r.status, data: await r.json() };
+async function fetchTO(url, opts, ms) {
+  var ctrl = new AbortController();
+  var t = setTimeout(function() { ctrl.abort(); }, ms);
+  try {
+    var o = Object.assign({}, opts, { signal: ctrl.signal });
+    return await fetch(url, o);
+  } finally {
+    clearTimeout(t);
+  }
 }
-async function cFB(b, pm, k) {
-  var ord = $("noFB").checked ? [pm] : [pm, "gemini-4-hydrogen", "gemini-helium", "gemini-3.8-flash", "gemini-3.6-flash"].filter(function(v, i, a) { return v && a.indexOf(v) === i; });
+
+async function cGem(b, m, k) {
+  var body = JSON.parse(JSON.stringify(b));
+  body.generationConfig = body.generationConfig || {};
+  body.generationConfig.maxOutputTokens = 1000;
+  // gemini-4-hydrogen domyślnie używa thinkingLevel HIGH — obniżamy na LOW dla szybkich odpowiedzi
+  if (m === "gemini-4-hydrogen") {
+    body.generationConfig.thinkingConfig = { thinkingLevel: "LOW" };
+  }
+  var r = await fetchTO(
+    "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(m) + ":generateContent",
+    { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": k }, body: JSON.stringify(body) },
+    25000
+  );
+  var d = await r.json().catch(function() { return {}; });
+  return { ok: r.ok, status: r.status, data: d };
+}
+
+async function cFB(b, pm, k, onStatus) {
+  var ord = $("noFB").checked
+    ? [pm]
+    : [pm, "gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash"]
+        .filter(function(v, i, a) { return v && a.indexOf(v) === i; });
   var le = "", ns = [];
   for (var i = 0; i < ord.length; i++) {
-    var r = await cGem(b, ord[i], k);
-    if (r.ok) return { data: r.data, used: ord[i], fb: ns.join(",") };
-    le = (r.data && r.data.error && r.data.error.message) || ("HTTP " + r.status);
-    ns.push(ord[i] + ":" + r.status);
-    if (r.status === 401 || r.status === 403) break;
+    if (onStatus) onStatus("Model: " + ord[i] + "...");
+    try {
+      var r = await cGem(b, ord[i], k);
+      if (r.ok) return { data: r.data, used: ord[i], fb: ns.join(",") };
+      le = (r.data && r.data.error && r.data.error.message) || ("HTTP " + r.status);
+      ns.push(ord[i] + ":" + r.status);
+      if (r.status === 401 || r.status === 403) break;
+    } catch (err) {
+      le = err.name === "AbortError" ? ("Timeout 25s na " + ord[i]) : err.message;
+      ns.push(ord[i] + ":TO");
+    }
   }
   throw new Error(le);
 }
 
 function buildSearchQuery(q, p) {
-  var ver = (p && p.ver) || "v2.2.66", ob = (p && p.ob) || 17;
-  var ql = (q || "").toLowerCase(), terms = ["Idle Obelisk Miner"];
-  [
-    [/aktualiz|patch|wersj|v2\./, "patch notes " + ver],
-    [/obelisk|pancerz|armor|przebi/, "obelisk " + (ob + 1) + " armor rewards"],
-    [/pet|crab|dwarf|duck|rabbit/, "pets wiki.gg"],
-    [/dron|paliw|fuel|skafand/, "drones fuel suits"],
-    [/drzewk|skill/, "skill tree guide"],
-    [/artefakt|presti|pp/, "prestige artifacts tier"],
-    [/bomb|cherry|battery|auto/, "bombs cherry battery"],
-    [/wyzwani|challeng/, "challenges wiki.gg"],
-    [/workshop/, "workshop wiki.gg"],
-    [/kart|card/, "cards wiki.gg"],
-    [/relikt|relic/, "relics wiki.gg"],
-    [/kod|code/, "codes wiki.gg"]
-  ].forEach(function(pr) { if (pr[0].test(ql)) terms.push(pr[1]); });
-  if (terms.length === 1) terms.push("obelisk " + ob + " " + ver + " wiki.gg");
-  return terms.join(" ").slice(0, 280);
+  var ob = (p && p.ob) || 17;
+  var cleanQ = String(q || "").replace(/[^\w\sąćęłńóśźżĄĆĘŁŃÓŚŹŻ-]/g, " ").trim();
+  if (cleanQ && cleanQ.length <= 90) {
+    return ("Idle Obelisk Miner " + cleanQ + " wiki").slice(0, 220);
+  }
+  return ("Idle Obelisk Miner obelisk " + ob + " wiki.gg").slice(0, 220);
 }
 
 async function wTav(q, tk) {
   tk = (tk || "").replace(/\s+/g, ""); var hd = { "Content-Type": "application/json" };
   if (tk.indexOf("tvly-") === 0) hd.Authorization = "Bearer " + tk; else hd["X-Tavily-Access-Mode"] = "keyless";
   var cq = String(q || "Idle Obelisk Miner wiki").trim().slice(0, 350);
-  var r = await fetch("https://api.tavily.com/search", { method: "POST", headers: hd, body: JSON.stringify({ query: cq.length >= 5 ? cq : "Idle Obelisk Miner wiki", search_depth: "basic", max_results: 5 }) });
+  var r = await fetchTO("https://api.tavily.com/search", {
+    method: "POST",
+    headers: hd,
+    body: JSON.stringify({ query: cq.length >= 5 ? cq : "Idle Obelisk Miner wiki", search_depth: "basic", max_results: 4 })
+  }, 8000);
   var d = await r.json().catch(function() { return {}; });
   if (!r.ok) throw new Error("Tavily " + r.status + ": " + ((d.detail && d.detail.error) || d.error || d.message || "err"));
   st.tavUse.count++; sv("iom_tavily_use", JSON.stringify(st.tavUse)); refH();
@@ -895,8 +920,8 @@ async function wTav(q, tk) {
 }
 
 async function wWiki(q) {
-  var cq = q.replace(/Idle Obelisk Miner|wiki\.gg|v\d+\.\d+\.\d+/gi, "").trim() || "Obelisk";
-  var r = await fetch("https://idleobeliskminer.wiki.gg/api.php?action=query&list=search&srsearch=" + encodeURIComponent(cq) + "&srlimit=3&format=json&origin=*");
+  var cq = q.replace(/Idle Obelisk Miner|wiki\.gg|wiki|v\d+\.\d+\.\d+/gi, "").trim() || "Obelisk";
+  var r = await fetchTO("https://idleobeliskminer.wiki.gg/api.php?action=query&list=search&srsearch=" + encodeURIComponent(cq) + "&srlimit=3&format=json&origin=*", {}, 7000);
   if (!r.ok) throw new Error("Wiki " + r.status);
   var d = await r.json(), h = (d.query && d.query.search) || [];
   return { t: h.map(function(x) { return "[Wiki: " + x.title + "]\n" + x.snippet.replace(/<[^>]+>/g, ""); }).join("\n\n"), u: h.map(function(x) { return "Wiki: " + x.title; }) };
@@ -939,36 +964,57 @@ async function runA() {
   var k = $("apiK").value.trim(); if (!k) { goT("t-set"); tst("⚠️ Wklej klucz Gemini"); return; }
   var p = parsJ($("rawJson").value), btn = $("bAsk"), ld = $("lM"), lt = $("ltM"), stE = $("stM"), out = $("outM"), ims = mImgs;
   var q = ($("uPr").value.trim() || "Co mam teraz zrobić krok po kroku?");
-  btn.disabled = true; ld.classList.add("act"); var wc = "", wu = [];
+  btn.disabled = true; ld.classList.add("act"); var wc = "", wu = [], t0 = Date.now();
   try {
     if ($("uWeb").checked) {
-      var sq = buildSearchQuery(q, p); lt.textContent = "Szukam: " + sq.slice(0, 38) + "...";
+      var sq = buildSearchQuery(q, p); lt.textContent = "Szukam: " + sq.slice(0, 34) + "...";
       try { var w = await wTav(sq, $("tavK").value); wc = w.t; wu = w.u; $("apiS").textContent = "🌐 Szukanie OK (" + wu.length + " źródeł)"; }
       catch (we) { $("apiS").textContent = "❌ " + we.message; lt.textContent = "Sprawdzam wiki.gg..."; try { var wk = await wWiki(sq); wc = wk.t; wu = wk.u; } catch (wke) {} }
     }
+    var pSlim = null;
+    if (p && !p.error) {
+      pSlim = Object.assign({}, p);
+      delete pSlim.skArr;
+    }
     var fuelText = (p && !p.error && p.fu)
-      ? ("PALIWO (z JSON): coal=" + p.fu.sec + "s, dur=x" + p.fu.dur + ", cap=x" + p.fu.cap + ", save=" + p.fu.save + ", xp=x" + p.fu.xp + ", drony=" + p.fu.g.map(function(d) { return d.n + " G" + d.g; }).join(", "))
-      : "PALIWO: brak w JSON";
+      ? ("PALIWO: coal=" + p.fu.sec + "s, dur=x" + p.fu.dur + ", cap=x" + p.fu.cap + ", save=" + p.fu.save + ", xp=x" + p.fu.xp + ", drony=" + p.fu.g.map(function(d) { return d.n + " G" + d.g; }).join(", "))
+      : "";
     var ut = "PYTANIE: " + q + "\n" +
-      (st.runGoal && st.runGoal.title ? ("AKTUALNY CEL RUNU: " + st.runGoal.title + "\n") : "") +
+      (st.runGoal && st.runGoal.title ? ("CEL: " + st.runGoal.title + "\n") : "") +
       skillText() + "\n" +
-      fuelText + "\n" +
-      (ims.length ? ("DOŁĄCZONO SCREENÓW: " + ims.length + "\n") : "") +
-      (p && !p.error ? ("STATS: " + JSON.stringify(p) + "\n") : "") +
-      (wc ? ("AKTUALNE DANE Z INTERNETU:\n" + wc.slice(0, 6000)) : "");
-    var cts = []; st.history.slice(-6).forEach(function(t) { cts.push({ role: "user", parts: [{ text: t.user }] }); cts.push({ role: "model", parts: [{ text: t.model }] }); });
-    var cp = [{ text: ut }]; ims.forEach(function(im) { cp.push({ inline_data: { mime_type: im.m, data: im.b } }); }); cts.push({ role: "user", parts: cp });
-    lt.textContent = ims.length ? ("Wysyłam " + ims.length + " zdj....") : "Wykuwam plan...";
-    var res = await cFB({ system_instruction: { parts: [{ text: SYS }] }, contents: cts }, $("modS").value, k);
+      (fuelText ? (fuelText + "\n") : "") +
+      (pSlim ? ("STATS: " + JSON.stringify(pSlim) + "\n") : "") +
+      (wc ? ("DANE Z SIECI:\n" + wc.slice(0, 3200)) : "");
+
+    var cts = [];
+    st.history.slice(-2).forEach(function(t) {
+      cts.push({ role: "user", parts: [{ text: t.user }] });
+      cts.push({ role: "model", parts: [{ text: String(t.model || "").slice(0, 900) }] });
+    });
+    var cp = [{ text: ut }];
+    ims.forEach(function(im) { cp.push({ inline_data: { mime_type: im.m, data: im.b } }); });
+    cts.push({ role: "user", parts: cp });
+
+    var res = await cFB(
+      { system_instruction: { parts: [{ text: SYS }] }, contents: cts },
+      $("modS").value,
+      k,
+      function(msg) { lt.textContent = msg; }
+    );
     var rep = ((res.data.candidates && res.data.candidates[0] && res.data.candidates[0].content && res.data.candidates[0].content.parts) || []).map(function(x) { return x.text || ""; }).join("\n").trim() || "Brak odpowiedzi.";
     lRep = rep;
+    var sec = ((Date.now() - t0) / 1000).toFixed(1);
     out.innerHTML = fmtMd(rep) + (wu.length ? '<div class="srcs">🌐 ' + wu.map(esc).join(" • ") + '</div>' : "");
-    stE.textContent = "Gotowe (" + res.used + (wu.length ? " + Web" : "") + (ims.length ? ", " + ims.length + " zdj." : "") + (res.fb ? " | fb: " + res.fb : "") + ")";
+    stE.textContent = "Gotowe w " + sec + "s (" + res.used + (wu.length ? " + Web" : "") + (ims.length ? ", " + ims.length + " zdj." : "") + (res.fb ? " | fb: " + res.fb : "") + ")";
     st.history.push({ user: q + (p && !p.error ? " | OB:" + p.ob : ""), model: rep });
     if (st.history.length > 12) st.history = st.history.slice(-12);
-    sv("iom_history", JSON.stringify(st.history)); renHE(); tst("✅ Gotowe!");
-  } catch (e) { out.textContent = "Błąd: " + e.message; }
-  finally { btn.disabled = false; ld.classList.remove("act"); }
+    sv("iom_history", JSON.stringify(st.history)); renHE(); tst("✅ Gotowe (" + sec + "s)!");
+  } catch (e) {
+    out.textContent = "Błąd: " + e.message;
+    stE.textContent = "❌ Przerwano po " + ((Date.now() - t0) / 1000).toFixed(1) + "s";
+  } finally {
+    btn.disabled = false; ld.classList.remove("act");
+  }
 }
 
 // Init & Bindings
@@ -1022,7 +1068,8 @@ $("bGenG").onclick = async function() {
   var k = $("apiK").value.trim(), p = parsJ($("rawJson").value); if (!k || !p || p.error) return tst("Wklej klucz i JSON");
   $("gAiS").textContent = "Tworzę cel...";
   try {
-    var r = await cFB({ system_instruction: { parts: [{ text: SYS }] }, contents: [{ role: "user", parts: [{ text: 'Zwróć TYLKO JSON {"title":"...","reward":"...","steps":["1","2","3"]}. ' + skillText() + " " + JSON.stringify(p) }] }] }, $("modS").value, k);
+    var pSlim = Object.assign({}, p); delete pSlim.skArr;
+    var r = await cFB({ system_instruction: { parts: [{ text: SYS }] }, contents: [{ role: "user", parts: [{ text: 'Zwróć TYLKO JSON {"title":"...","reward":"...","steps":["1","2","3"]}. ' + skillText() + " " + JSON.stringify(pSlim) }] }] }, $("modS").value, k);
     var tx = ((r.data.candidates[0].content.parts) || []).map(function(x) { return x.text || ""; }).join(""), j = JSON.parse(extJ(tx));
     if (j.title && Array.isArray(j.steps)) {
       var steps = j.steps.slice(0, 4);
@@ -1035,7 +1082,7 @@ $("bTW").onclick = async function() { try { var r = await wTav("Idle Obelisk Min
 $("bFMod").onclick = async function() {
   var k = $("apiK").value.trim(); if (!k) return;
   try {
-    var r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(k)), d = await r.json();
+    var r = await fetchTO("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(k), {}, 10000), d = await r.json();
     var ms = (d.models || []).filter(function(m) { return (m.supportedGenerationMethods || []).indexOf("generateContent") !== -1 && m.name.indexOf("gemini") !== -1; }).map(function(m) { return m.name.replace("models/", ""); });
     if (ms.length) { $("modS").innerHTML = ""; ms.forEach(function(id) { var o = document.createElement("option"); o.value = id; o.textContent = id; $("modS").appendChild(o); }); $("modS").value = ms.indexOf("gemini-4-hydrogen") !== -1 ? "gemini-4-hydrogen" : ms[0]; sv("iom_model", $("modS").value); refH(); $("apiS").textContent = "Załadowano " + ms.length; }
   } catch (e) { $("apiS").textContent = "Błąd: " + e.message; }
