@@ -236,13 +236,15 @@ function syncSkillFromJson(p) {
   return true;
 }
 
+var skOB = 0;
 function isSkillAvail(n) {
-  if (st.skillTree.nodes[n.id]) return false;
+  if (st.skillTree.nodes[n.id] || (n.lv && skOB < n.lv)) return false;
   if (!n.p.length) return true;
   return n.p.some(function(pid) { return !!st.skillTree.nodes[pid]; });
 }
 
 function getSkillRecommendations() {
+  skOB = (parsJ(st.lastJson || "") || {}).ob || 0;
   var byId = {};
   SKILL_NODES.forEach(function(n) { byId[n.id] = n; });
   var recIds = [];
@@ -288,11 +290,11 @@ function renderSkillDetail(n) {
   selectedSkillId = n.id;
   var unl = !!st.skillTree.nodes[n.id];
   $("skDetTitle").textContent = n.n + (unl ? " ✅" : (isSkillAvail(n) ? " (Dostępny)" : " (Zablokowany)"));
-  $("skDetCost").textContent = n.c + " SP";
+  $("skDetCost").textContent = n.lv ? "OB " + n.lv : n.c + " SP";
   $("skDetDesc").textContent = n.d;
   var bt = $("bSkToggle");
-  bt.style.display = "inline-flex";
-  bt.textContent = unl ? "Odznacz (cofnij)" : "Odblokuj (" + n.c + " SP)";
+  bt.style.display = !unl && n.lv > skOB ? "none" : "inline-flex";
+  bt.textContent = unl ? "Odznacz (cofnij)" : (n.c ? "Odblokuj (" + n.c + " SP)" : "Zaznacz jako odblokowany");
   bt.className = unl ? "rd cmp" : "grn cmp";
   bt.onclick = function() {
     st.skillTree.nodes[n.id] = unl ? 0 : 1;
@@ -335,8 +337,9 @@ function renderSkillTree() {
   }
 
   var wrap = $("skCanvasWrap"), svg = $("skLines"), nodesEl = $("skNodes");
-  wrap.style.height = "1250px";
-  svg.setAttribute("viewBox", "0 0 100 1250");
+  var H = Math.max.apply(null, SKILL_NODES.map(function(n) { return n.y; })) + 50;
+  wrap.style.height = H + "px";
+  svg.setAttribute("viewBox", "0 0 100 " + H);
   svg.setAttribute("preserveAspectRatio", "none");
 
   var byId = {}; SKILL_NODES.forEach(function(n) { byId[n.id] = n; });
@@ -349,7 +352,7 @@ function renderSkillTree() {
       var par = byId[pid]; if (!par) return;
       var pu = !!st.skillTree.nodes[pid];
       var col = (u && pu) ? "#fbbf24" : (recMap[n.id] === 1 && pu) ? "#10b981" : (pu ? "#a855f7" : "#2b354f");
-      linesHtml += '<line x1="' + par.x + '" y1="' + par.y + '" x2="' + n.x + '" y2="' + n.y + '" stroke="' + col + '" stroke-width="2.5" vector-effect="non-scaling-stroke"/>';
+      linesHtml += '<polyline points="' + par.x + ',' + par.y + ' ' + n.x + ',' + par.y + ' ' + n.x + ',' + n.y + '" fill="none" stroke="' + col + '" stroke-width="2.5" vector-effect="non-scaling-stroke"/>';
     });
   });
   svg.innerHTML = linesHtml;
@@ -364,7 +367,7 @@ function renderSkillTree() {
     b.style.left = n.x + "%";
     b.style.top = n.y + "px";
     var badgeHtml = (rk && rk <= 3) ? ('<span class="sk-badge b' + rk + '">#' + rk + '</span>') : "";
-    b.innerHTML = badgeHtml + AI[n.ic] + '<span style="max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(n.n) + '</span><span class="sk-cost">' + (u ? "MAX" : (n.c + "SP")) + '</span>';
+    b.innerHTML = badgeHtml + (AI[n.ic] || "🔒") + '<span style="max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(n.n) + '</span><span class="sk-cost">' + (u ? "MAX" : n.lv ? "OB " + n.lv : n.c + "SP") + '</span>';
     b.onclick = function() { renderSkillDetail(n); renderSkillTree(); };
     nodesEl.appendChild(b);
   });

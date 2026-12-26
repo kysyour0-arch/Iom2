@@ -84,20 +84,21 @@ var SKILL_NODES = [
   { id: 28, n: "Optical Phenom.", c: 18, x: 84, y: 840, p: [26], ic: "vn", d: "All Pets level up chance +15%" },
   { id: 29, n: "Tried Luckier?", c: 15, x: 16, y: 915, p: [27], ic: "cr", d: "Dodatkowy rzut na rzadkie dropy" },
   { id: 31, n: "Gasoline Guzzler", c: 10, x: 38, y: 915, p: [29], ic: "dr", d: "Moc i oszczędność paliwa dronów" },
-  { id: 33, n: "Got More Veins?", c: 20, x: 62, y: 915, p: [28], ic: "vn", d: "Zwiększa pojawianie się żył Veins" },
   { id: 32, n: "I Have Wares", c: 25, x: 84, y: 915, p: [30], ic: "gt", d: "Bonusy itemów ze sklepu" },
-  { id: 35, n: "Asking For Bars?", c: 30, x: 38, y: 990, p: [31], ic: "br", d: "Bar Output i oszczędność sztabek" },
-  { id: 36, n: "Out Of Names", c: 30, x: 62, y: 990, p: [33], ic: "pk", d: "Mocny boost Pickaxe Damage" },
-  { id: 34, n: "Saving Rainy Day", c: 25, x: 84, y: 990, p: [32], ic: "gt", d: "Bank Lootbugów +1" },
-  { id: 37, n: "Tons Of Damage", c: 30, x: 84, y: 1065, p: [34], ic: "pk", d: "Ogromny mnożnik obrażeń kilofa" },
-  { id: 38, n: "Three's A Crowd", c: 40, x: 38, y: 1065, p: [35, 36], ic: "dr", d: "Odblokowuje 3. stałego drona (po OB 26)" },
-  { id: 39, n: "Polychrome Power", c: 35, x: 62, y: 1065, p: [36, 37], ic: "st", d: "Wzmacnia karty Polychrome" },
-  { id: 43, n: "Friend T1 Items", c: 20, x: 50, y: 1140, p: [38, 39], ic: "xp", d: "Wzmacnia działanie itemów T1" },
-  { id: 44, n: "Pick Up Pace", c: 20, x: 74, y: 1140, p: [39], ic: "wt", d: "Przyspiesza ticki gry" },
-  { id: 42, n: "Fishing Friends", c: 20, x: 26, y: 1140, p: [38], ic: "pt", d: "Bonusy do Fishing" }
 ];
 
 var SKILL_ORDER = [16, 15, 7, 20, 19, 22, 21, 24, 30, 23, 25, 17, 18, 6, 11, 26, 27, 28, 29, 31, 33, 32, 34, 35, 36, 37, 38, 39, 43, 44, 42];
+
+// Układ 1:1 z gry (v2.2.66): [x, y ze screenów, rodzic, wymagany poziom obelisku]; numer = indeks w skill_tree_nodes_array
+var SK_LAYOUT = [[595,445],[310,920,0],[878,920,0],[310,1392,1],[878,1392,2],[193,1868,3],[430,1868,3],[762,1868,4],[1000,1868,4],[193,2343,5],[1000,2343,8],[190,2816,9],[1000,2816,10],[430,3288,9],[762,3288,10],[430,3763,13],[762,3763,14],[190,4000,13],[1000,4000,14],[430,4237,15],[762,4237,16],[430,4712,19],[762,4712,20],[310,5185,21],[878,5185,22],[193,5660,23],[1000,5660,24],[430,6135,25],[762,6135,26],[430,6610,27],[762,6610,28],[147,6940,29],[1043,6940,30],
+[405,7035,35,20],[783,7035,36,20],[258,7400,31,19],[930,7400,32,19],[485,7565,33,23],[705,7565,34,23],[485,7825,37,30],[705,7825,38,30],[313,8040,37,26],[878,8040,38,26],[120,8210,31,37],[1070,8210,32,37],[310,8330,41,30],[878,8385,49,26],[120,8480,43,37],[1070,8480,44,37],[598,8505,41,26],[120,8740,47,50],[1070,8740,48,50],[275,8878,49,43],[595,8878,52,44],[912,8878,53,45],[120,9170,52,55],[595,9170,53,60],[912,9170,54,60],[275,9455,52,60],[595,9455,58,60],[912,9455,59,60],[275,9835,62,64],[595,9835,59,62],[912,9835,62,64],[595,10122,62,64],[275,10307,61,70],[912,10307,63,70],[275,10595,68,72],[595,10595,64,71],[595,10877,68,72]];
+SKILL_NODES = SK_LAYOUT.map(function(a, i) {
+  var n = SKILL_NODES.filter(function(o) { return o.id === i; })[0] || { id: i, n: "???", c: 0, ic: "", d: "Nazwa i koszt są w grze ukryte do wymaganego poziomu obelisku." };
+  n.x = +(a[0] / 11.89).toFixed(1); n.y = Math.round((a[1] + (i >= 52 ? 170 : i >= 41 ? 45 : 0) - 445) * 0.24) + 40;
+  n.p = a.length > 2 ? [a[2]] : []; n.lv = a[3] || 0;
+  return n;
+});
+SKILL_ORDER = SKILL_ORDER.filter(function(i) { return i < 33; });
 
 var CARD_CATS = ["Ores", "Bars", "Bombs", "Drones", "Pets", "Veins", "Stars", "Misc"];
 var CARD_DEFS = (function() {
