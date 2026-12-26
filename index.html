@@ -67,7 +67,7 @@
     <div class="pill" id="pOb"><small>Obelisk</small><strong id="hOb">-</strong></div>
     <div class="pill" id="pCap"><small>Cap</small><strong id="hCap">-</strong></div>
     <div class="pill" id="pFl"><small>Piętro</small><strong id="hFl">-</strong></div>
-    <div class="pill"><small>Paliwo</small><strong id="hFu">-</strong></div>
+    <div class="pill"><small>Węgiel</small><strong id="hFu">-</strong></div>
   </div>
 
   <div class="card gh" id="keyAl" style="display:none;border-color:var(--rd)">
@@ -89,16 +89,12 @@
         <span class="bdg gr" id="cdCnt">0/0</span>
       </div>
       <div class="st" style="margin:0 0 6px">W grze: <b>Cloud / Options → Enter Code</b> (wymagane konto Checkbox).</div>
-      <div class="row" style="margin-bottom:4px">
+      <div class="row" style="margin-bottom:6px">
         <button class="sec cmp" id="bCdNew" type="button">Nieodebrane</button>
         <button class="sec cmp" id="bCdAll" type="button">Wszystkie</button>
         <button class="gld cmp" id="bCdFetch" type="button">🌐 Sprawdź nowe kody</button>
       </div>
       <div id="cdStatus" class="st"></div>
-      <div class="cd-add">
-        <input type="text" id="cdAddIn" placeholder="Dodaj kod ręcznie (np. NOWYKOD)"/>
-        <button class="grn cmp" id="bCdAdd" type="button">➕ Dodaj</button>
-      </div>
       <div class="cd-list" id="cdList"></div>
     </div>
 
@@ -112,10 +108,8 @@
       </div>
       <input type="file" id="gameSaveFile" class="hid" accept=".json,.txt,application/json,text/plain"/>
       <textarea id="rawJson" placeholder="Wklej JSON z Export w Stats albo wczytaj plik JSON z gry..."></textarea>
-      <div class="st">Android: w grze otwórz Stats → Export, zapisz/udostępnij JSON, a następnie wybierz go tutaj. Po wczytaniu profil, drzewko i cel odświeżą się automatycznie.</div>
-      <label for="walIn">Portfel / Ceny (PP, Gemy, SP, Torba, Paliwo)</label>
-      <input type="text" id="walIn" placeholder="np. Gemy: 2331, SP: 6, Gifts: 160, Węgiel: 35, Fuel: 37"/>
-      <div class="row">
+      <div class="st">Po wczytaniu pliku JSON cały program (profil, symulator, gwiazdy, drzewko i paliwo) uzupełnia się automatycznie.</div>
+      <div class="row" style="margin-top:6px">
         <button class="sec" id="bPkM" type="button">🖼️ Zdjęcia (<span id="cM">0</span>/6)</button>
         <button class="sec" id="bClM" type="button" style="display:none">✖ Usuń</button>
       </div>
@@ -127,11 +121,11 @@
       <div class="ch"><h2 class="ct px">⛏️ TWÓJ RUCH</h2></div>
       <div class="chips">
         <button class="chip" data-q="Pokonałem kolejny obelisk. Co robić dalej krok po kroku?" type="button">🏆 Nowy obelisk</button>
-        <button class="chip" data-q="Zrobiłem Prestige. Jak optymalnie rozdać PP według mojej zakładki Prestige?" type="button">⭐ Rozdanie PP</button>
+        <button class="chip" data-q="Zrobiłem Prestige. Jak optymalnie rozdać PP?" type="button">⭐ Rozdanie PP</button>
         <button class="chip" data-q="Utknąłem przed obeliskiem. Jak najszybciej przebić pancerz?" type="button">🧱 Ściana na OB</button>
         <button class="chip" data-q="Co ulepszać teraz w Generatorze, Paliwie dronów i Węglu?" type="button">⛽ Paliwo &amp; Generator</button>
       </div>
-      <textarea id="uPr" style="min-height:54px;font-family:inherit" placeholder="Wpisz pytanie lub kliknij skrót..."></textarea>
+      <textarea id="uPr" style="min-height:54px;font-family:inherit" placeholder="Kliknij skrót powyżej lub wpisz pytanie..."></textarea>
       <button class="grn px" id="bAsk" type="button">⛏️ ANALIZUJ I KOP PLAN</button>
       <div class="lw" id="lM">
         <div class="ltop">
@@ -165,22 +159,11 @@
 
     <div class="card">
       <div class="ch">
-        <h2 class="ct px">⚔️ SYMULATOR WALKI Z OBELISKIEM</h2>
+        <h2 class="ct px">⚔️ SYMULATOR WALKI (AUTO: OB + 1)</h2>
         <span class="bdg gd" id="cOB">OB ?</span>
       </div>
 
-      <div class="row">
-        <div>
-          <label for="simOb">Cel (pusty = OB + 1)</label>
-          <input type="number" id="simOb" min="1" max="60" placeholder="auto (OB+1)"/>
-        </div>
-        <div>
-          <label for="hpIn">HP obelisku (np. 120b)</label>
-          <input type="text" id="hpIn" placeholder="np. 65b, 400b, 1.2t"/>
-        </div>
-      </div>
-
-      <div class="ch" style="margin:4px 0">
+      <div class="ch" style="margin:2px 0 6px">
         <span class="st" style="margin:0;font-weight:700">Aktywne itemy do walki:</span>
         <div style="display:flex;gap:4px">
           <button class="sec cmp" id="bSimAll" type="button">Wszystkie T1</button>
@@ -197,8 +180,8 @@
 
     <div class="card">
       <div class="ch">
-        <h2 class="ct px">🌟 TRACKER GWIAZD (OB 23+)</h2>
-        <span class="bdg gd" id="stBadge">0/12 odkryte</span>
+        <h2 class="ct px">🌟 STARGAZING &amp; GWIAZDY (AUTO)</h2>
+        <span class="bdg gd" id="stBadge">OB 23+</span>
       </div>
       <div class="st-rot" id="stRotTimer">🔄 Rotacja pięter gwiazd za --:--</div>
       <div class="sgrid" id="stStats"></div>
@@ -207,8 +190,7 @@
     </div>
 
     <div class="card">
-      <div class="ch"><h2 class="ct px">🍒 CHERRY → BATTERY</h2></div>
-      <div class="row"><div><label>Strzały Cherry</label><input type="number" id="chN" value="100"/></div><div><label>3x (%)</label><input type="number" id="ch3" value="50"/></div></div>
+      <div class="ch"><h2 class="ct px">🍒 CHERRY → BATTERY (AUTO)</h2><span class="bdg" id="chBdg">-</span></div>
       <div id="chRes" class="ok"></div>
     </div>
 
@@ -224,11 +206,9 @@
   <div class="tab" id="t-skl">
     <div class="card gh">
       <div class="ch"><h2 class="ct px" style="color:var(--gd)">🌳 DRZEWKO UMIEJĘTNOŚCI</h2><span class="bdg gd" id="skTot">0/70</span></div>
+      <div class="st" style="margin:0 0 6px">Synchronizuje się automatycznie po wczytaniu JSON-a z gry.</div>
       <div class="row">
-        <div><label>Wolne Skill Points (SP)</label><input type="number" id="skSP" min="0" placeholder="np. 6"/></div>
-        <div style="display:flex;align-items:flex-end"><button class="sec" id="bSyncSkJ" type="button">🔄 Zsynchronizuj z JSON</button></div>
-      </div>
-      <div class="row">
+        <button class="sec" id="bSyncSkJ" type="button">🔄 Odśwież z JSON</button>
         <button class="sec" id="bPkS" type="button">📷 Screeny (<span id="cS">0</span>/6)</button>
         <button class="sec" id="bClS" type="button" style="display:none">✖ Usuń</button>
       </div>
@@ -247,7 +227,7 @@
 
     <div class="card" id="skDetailCard">
       <div class="ch"><h2 class="ct px" id="skDetTitle">Stuknij węzeł poniżej</h2><span class="bdg" id="skDetCost">-</span></div>
-      <div id="skDetDesc" class="st">Kliknij dowolną ikonę na drzewku, żeby zobaczyć efekt, koszt SP i przełączyć stan.</div>
+      <div id="skDetDesc" class="st">Kliknij dowolną ikonę na drzewku, żeby zobaczyć efekt i koszt SP.</div>
       <button class="grn cmp" id="bSkToggle" type="button" style="display:none;margin-top:7px">Odblokuj / Odznacz</button>
     </div>
 
@@ -259,16 +239,14 @@
     </div>
   </div>
 
-  <!-- TAB 4: PALIWO -->
+  <!-- TAB 4: PALIWO (100% AUTO Z JSON) -->
   <div class="tab" id="t-fuel">
     <div class="card gh">
-      <div class="ch"><h2 class="ct px" style="color:var(--gd)">⛽ GENERATOR</h2><span class="bdg gd" id="fuelGenBadge"></span></div>
-      <div class="row"><div><label for="inGenLvl">Poziom</label><input type="number" id="inGenLvl" min="1"/></div><div><label for="inCoalAmt">Węgiel</label><input type="number" id="inCoalAmt" min="0"/></div></div>
-      <div class="row"><div><label for="inFuelAmt">Fuel</label><input type="number" id="inFuelAmt" min="0"/></div><div><label for="inGems">Gemy</label><input type="number" id="inGems" min="0"/></div></div>
+      <div class="ch"><h2 class="ct px" style="color:var(--gd)">⛽ GENERATOR &amp; WĘGIEL (AUTO)</h2><span class="bdg gd" id="fuelGenBadge">OB 18+</span></div>
       <div class="sgrid" id="gridFuelStats"></div>
-      <div class="st">1 fuel = 50 węgla + 5 gemów</div>
+      <div class="st">Wszystkie wartości odczytują się automatycznie z pliku JSON (1 fuel = 50 węgla + 5 gemów).</div>
     </div>
-    <div class="card"><div class="ch"><h2 class="ct px">🤖 DRONY</h2><span class="bdg" id="fuelNeed"></span></div><div id="gridFuelDrones"></div></div>
+    <div class="card"><div class="ch"><h2 class="ct px">🤖 GRADE DRONÓW</h2><span class="bdg" id="fuelNeed">z JSON</span></div><div id="gridFuelDrones"></div></div>
     <div class="card"><div class="ch"><h2 class="ct px">⚙️ COAL UPGRADES</h2></div><div id="gridCoalUp"></div></div>
   </div>
 
