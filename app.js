@@ -93,14 +93,11 @@ var st = {
   tavUse: Object.assign({ month: "", count: 0 }, sp(ld("iom_tavily_use", "{}"), {})),
   runGoal: sp(ld("iom_run_goal", "null"), { ob: -1, title: "", reward: "", steps: [], done: [], custom: false }),
   simState: sp(ld("iom_sim_state", "null"), defSim()),
-  codesUsed: sp(ld("iom_codes_used", "{}"), {}),
-  codesList: sp(ld("iom_codes_list", "null"), DEFAULT_CODES.slice())
 };
 if (!Array.isArray(st.history)) st.history = [];
 if (!st.skillTree || !st.skillTree.nodes) st.skillTree = { sp: "", nodes: {} };
 if (!st.simState || !st.simState.buffs) st.simState = defSim();
-if (!st.codesUsed || typeof st.codesUsed !== "object") st.codesUsed = {};
-if (!Array.isArray(st.codesList) || !st.codesList.length) st.codesList = DEFAULT_CODES.slice();
+try { localStorage.removeItem("iom_codes_used"); localStorage.removeItem("iom_codes_list"); } catch (e) {}
 var cm = new Date().toISOString().slice(0, 7);
 if (st.tavUse.month !== cm) { st.tavUse = { month: cm, count: 0 }; sv("iom_tavily_use", JSON.stringify(st.tavUse)); }
 if (!sOk) $("stN").textContent = "Uwaga: podgląd pliku blokuje zapis lokalny. Używaj na GitHub Pages.";
@@ -120,7 +117,7 @@ var SYS = [
 ].join("\n");
 
 var mImgs = [], sImgsArr = [];
-var lRep = "", selectedSkillId = null, cdFilterNew = true;
+var lRep = "", selectedSkillId = null;
 
 function goT(id) {
   document.querySelectorAll(".tab").forEach(function(e) { e.classList.remove("active"); });
@@ -258,108 +255,6 @@ function renJsonCard(p, raw) {
       '<div class="j-title">Zapis załadowany (' + esc(p.ver) + ')</div>' +
       '<div class="j-sub">OB <b>#' + p.ob + '</b> • Piętro <b>F' + p.fl + '</b> • DMG <b>' + fn(p.dmg) + '</b> • ' + kb + ' KB</div>' +
     '</div>';
-}
-
-// ---------- AKTYWNE KODY (OD NAJNOWSZEGO, AUTO) ----------
-function renCodes() {
-  var list = st.codesList || [];
-  var usedCount = 0;
-  list.forEach(function(it) { if (st.codesUsed[it.c]) usedCount++; });
-  $("cdCnt").textContent = usedCount + "/" + list.length + " użyte";
-  $("bCdNew").className = "sec cmp" + (cdFilterNew ? " act" : "");
-  $("bCdAll").className = "sec cmp" + (!cdFilterNew ? " act" : "");
-
-  var wrap = $("cdList");
-  wrap.innerHTML = "";
-  var shown = list.filter(function(it) { return !cdFilterNew || !st.codesUsed[it.c]; });
-  if (!shown.length) {
-    wrap.innerHTML = '<div class="ok" style="text-align:center;padding:8px">Wszystkie znane kody masz już odhaczone! ✅</div>';
-    return;
-  }
-  shown.forEach(function(it) {
-    var used = !!st.codesUsed[it.c];
-    var row = document.createElement("div");
-    row.className = "cd-row" + (used ? " used" : "") + (it.isNew && !used ? " isnew" : "");
-    row.innerHTML =
-      '<input type="checkbox"' + (used ? " checked" : "") + '/>' +
-      '<div class="cd-info">' +
-        '<div class="cd-code"><span>' + esc(it.c) + '</span>' + (it.isNew && !used ? '<span class="cd-tag">NOWY</span>' : '') + '</div>' +
-        '<div class="cd-rew">' + esc(it.r || "Darmowe nagrody") + '</div>' +
-      '</div>' +
-      '<button class="sec cmp" type="button">📋</button>';
-    row.querySelector("input").onchange = function(ev) {
-      st.codesUsed[it.c] = ev.target.checked ? 1 : 0;
-      sv("iom_codes_used", JSON.stringify(st.codesUsed));
-      renCodes();
-    };
-    row.querySelector("button").onclick = async function() {
-      try { await navigator.clipboard.writeText(it.c); tst("📋 Skopiowano: " + it.c); }
-      catch (e) { tst("Kod: " + it.c); }
-    };
-    wrap.appendChild(row);
-  });
-}
-
-function addCode(codeStr, rewStr) {
-  var c = String(codeStr || "").trim().toUpperCase().replace(/[^A-Z0-9_]/g, "");
-  if (!c || c.length < 2) return false;
-  if (st.codesList.some(function(x) { return x.c === c; })) return false;
-  st.codesList.unshift({ c: c, r: rewStr || "Z sieci", isNew: true });
-  sv("iom_codes_list", JSON.stringify(st.codesList));
-  return true;
-}
-
-async function fetchLiveCodes() {
-  var btn = $("bCdFetch"), stEl = $("cdStatus");
-  var k = $("apiK").value.trim();
-  if (!k) { goT("t-set"); tst("⚠️ Do sprawdzania z sieci wklej klucz Gemini"); return; }
-  btn.disabled = true; stEl.textContent = "Szukam najnowszych kodów...";
-  try {
-    var txt = "";
-    try {
-      var w = await wTav("Idle Obelisk Miner active codes December 2026 newest wiki", $("tavK").value);
-      txt = w.t;
-    } catch (e) {
-      var wk = await wWiki("Codes");
-      txt = wk.t;
-    }
-    if (!txt || !String(txt).trim()) throw new Error("Wyszukiwarka nie zwróciła treści o kodach");
-    var pr = 'Przeanalizuj źródła dotyczące gry Idle Obelisk Miner. Wyodrębnij wyłącznie kody, które źródła wyraźnie wskazują jako AKTYWNE i niewygasłe. Nie wymyślaj kodów. Jeśli nie ma potwierdzonych aktywnych kodów, zwróć pustą tablicę []. Ułóż wyniki od najnowszego do najstarszego. Zwróć wyłącznie poprawny JSON: [{"c":"KOD","r":"nagroda"}]. Bez Markdown i bez komentarza.\nŹRÓDŁA:\n' + txt.slice(0, 6500);
-    var res = await cFB({
-      contents: [{ role: "user", parts: [{ text: pr }] }],
-      generationConfig: { responseMimeType: "application/json" }
-    }, $("modS").value, k);
-    var cand = res.data && res.data.candidates && res.data.candidates[0];
-    var out = ((cand && cand.content && cand.content.parts) || []).map(function(x) { return x.text || ""; }).join("").trim();
-    if (!out) {
-      var reason = cand && cand.finishReason ? " (powód: " + cand.finishReason + ")" : "";
-      var block = res.data && res.data.promptFeedback && res.data.promptFeedback.blockReason;
-      if (block) reason += " (blokada: " + block + ")";
-      throw new Error("AI nie zwróciło tekstowej odpowiedzi" + reason);
-    }
-    out = out.replace(/^\uFEFF/, "").replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-    var arr;
-    try {
-      arr = JSON.parse(out);
-    } catch (parseErr) {
-      var a = out.indexOf("["), b = out.lastIndexOf("]");
-      if (a < 0 || b < a) throw new Error("AI zwróciło odpowiedź bez tablicy kodów: " + out.slice(0, 180).replace(/\s+/g, " "));
-      try { arr = JSON.parse(out.slice(a, b + 1)); }
-      catch (e) { throw new Error("Nie udało się odczytać JSON z AI: " + e.message); }
-    }
-    if (!Array.isArray(arr)) throw new Error("AI zwróciło nieprawidłowy format — oczekiwano tablicy kodów");
-    var added = 0;
-    for (var i = arr.length - 1; i >= 0; i--) {
-      if (arr[i] && arr[i].c && addCode(arr[i].c, arr[i].r || "Z sieci")) added++;
-    }
-    renCodes();
-    stEl.textContent = added > 0 ? ("✅ Dodano " + added + " nowych kodów na górę listy!") : "✅ Lista jest aktualna — brak potwierdzonych nowych kodów.";
-    tst(added > 0 ? ("🎟️ +" + added + " nowych kodów!") : "✅ Brak potwierdzonych nowych kodów");
-  } catch (er) {
-    stEl.textContent = "Błąd sprawdzania: " + er.message;
-  } finally {
-    btn.disabled = false;
-  }
 }
 
 // ---------- STARGAZING (100% AUTO Z JSON + LIVE TIMER) ----------
@@ -1080,10 +975,6 @@ $("modS").onchange = function() { sv("iom_model", $("modS").value); refH(); };
 $("noFB").onchange = function() { sv("iom_no_fb", $("noFB").checked ? "1" : "0"); };
 $("uWeb").onchange = function() { sv("iom_web_search", $("uWeb").checked ? "1" : "0"); refH(); };
 
-$("bCdNew").onclick = function() { cdFilterNew = true; renCodes(); };
-$("bCdAll").onclick = function() { cdFilterNew = false; renCodes(); };
-$("bCdFetch").onclick = function(e) { sparks(e); fetchLiveCodes(); };
-
 $("bSyncSkJ").onclick = function(e) { sparks(e); var p = parsJ($("rawJson").value); if (syncSkillFromJson(p)) { renderSkillTree(); tst("🔄 Zsynchronizowano Drzewko z JSON"); } else tst("⚠️ Wklej najpierw zapis"); };
 
 $("bSimAll").onclick = function(e) {
@@ -1165,7 +1056,6 @@ $("bExM").onclick = async function() {
   var o = {
     history: st.history, prevSnap: st.prevSnap, runGoal: st.runGoal,
     skillTree: st.skillTree, simState: st.simState,
-    codesUsed: st.codesUsed, codesList: st.codesList
   };
   if ($("exJ").checked) o.lastJson = $("rawJson").value;
   var d = JSON.stringify(o);
@@ -1183,15 +1073,13 @@ $("mOk").onclick = function() {
     if (p.runGoal) { st.runGoal = p.runGoal; sv("iom_run_goal", JSON.stringify(st.runGoal)); }
     if (p.prevSnap) { st.prevSnap = p.prevSnap; sv("iom_prev_snap", JSON.stringify(st.prevSnap)); }
     if (p.simState && p.simState.buffs) { st.simState = p.simState; svSim(); }
-    if (p.codesUsed && typeof p.codesUsed === "object") { st.codesUsed = p.codesUsed; sv("iom_codes_used", JSON.stringify(st.codesUsed)); }
-    if (Array.isArray(p.codesList) && p.codesList.length) { st.codesList = p.codesList; sv("iom_codes_list", JSON.stringify(st.codesList)); }
     if (p.lastJson) appJ(p.lastJson, false);
-    renCodes(); renProf(st.lastJson); $("mM").classList.remove("open"); tst("📥 Wgrano!");
+    renProf(st.lastJson); $("mM").classList.remove("open"); tst("📥 Wgrano!");
   } catch (e) { tst("❌ Błędny JSON"); }
 };
 $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) { st.history = []; sv("iom_history", "[]"); renHE(); } };
 
 if (st.lastJson) syncSkillFromJson(parsJ(st.lastJson));
-refH(); renCodes(); renderSkillTree(); renProf(st.lastJson); renHE();
+refH(); renderSkillTree(); renProf(st.lastJson); renHE();
 updStarTimer(); setInterval(updStarTimer, 1000);
 if ("serviceWorker" in navigator) window.addEventListener("load", function() { navigator.serviceWorker.register("./sw.js").catch(function() {}); });
