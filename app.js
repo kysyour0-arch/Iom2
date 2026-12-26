@@ -226,6 +226,40 @@ function dTag(c, p, pct) {
   var f = c - p; return '<span class="dlt' + (f < 0 ? " n" : "") + '">' + (f > 0 ? "↑+" : "↓") + fn(f) + '</span>';
 }
 
+// ---------- ŁADNA KARTA STATUSU ZAPISU ----------
+function renJsonCard(p, raw) {
+  var box = $("jPretty");
+  if (!box) return;
+  if (!p) {
+    box.className = "j-pretty empty";
+    box.innerHTML =
+      '<div class="j-ico">📦</div>' +
+      '<div class="j-meta">' +
+        '<div class="j-title">Brak wczytanego zapisu</div>' +
+        '<div class="j-sub">W grze: Stats → Export, potem kliknij <b>Wklej ze schowka</b>.</div>' +
+      '</div>';
+    return;
+  }
+  if (p.error) {
+    box.className = "j-pretty empty";
+    box.innerHTML =
+      '<div class="j-ico">⚠️</div>' +
+      '<div class="j-meta">' +
+        '<div class="j-title" style="color:#fecaca">Nieprawidłowy format zapisu</div>' +
+        '<div class="j-sub">Skopiuj ponownie w grze: Stats → Export.</div>' +
+      '</div>';
+    return;
+  }
+  var kb = (String(raw || "").length / 1024).toFixed(1);
+  box.className = "j-pretty loaded";
+  box.innerHTML =
+    '<div class="j-ico">✅</div>' +
+    '<div class="j-meta">' +
+      '<div class="j-title">Zapis załadowany (' + esc(p.ver) + ')</div>' +
+      '<div class="j-sub">OB <b>#' + p.ob + '</b> • Piętro <b>F' + p.fl + '</b> • DMG <b>' + fn(p.dmg) + '</b> • ' + kb + ' KB</div>' +
+    '</div>';
+}
+
 // ---------- AKTYWNE KODY (OD NAJNOWSZEGO, AUTO) ----------
 function renCodes() {
   var list = st.codesList || [];
@@ -323,7 +357,7 @@ function updStarTimer() {
 function renStars(p) {
   var ok = p && !p.error;
   var unlockedOb = ok && p.ob >= 23;
-  $("stBadge").textContent = !ok ? "Brak JSON" : (unlockedOb ? "Odblokowane ✅" : ("OB " + p.ob + " / 23"));
+  $("stBadge").textContent = !ok ? "Brak zapisu" : (unlockedOb ? "Odblokowane ✅" : ("OB " + p.ob + " / 23"));
   $("stStats").innerHTML =
     tile("✨", "Star Spawn Rate", ok ? (p.starSp.toFixed(2) + "×") : "-") +
     tile("🎯", "Auto-Catch %", ok ? (Math.round(p.starAC * (p.starAC <= 1 ? 100 : 1)) + "%") : "-");
@@ -510,7 +544,7 @@ function ensG(p, f) {
   }
 }
 function renG(p) {
-  if (!p || p.error) { $("mGB").textContent = $("gSB").textContent = "OB ?"; $("mGT").textContent = "Wklej JSON z gry."; $("gStp").innerHTML = ""; return; }
+  if (!p || p.error) { $("mGB").textContent = $("gSB").textContent = "OB ?"; $("mGT").textContent = "Wklej zapis z gry."; $("gStp").innerHTML = ""; return; }
   ensG(p, false); var g = st.runGoal, bt = "OB " + g.ob + " → " + (g.ob + 1) + (g.custom ? " (AI)" : "");
   $("mGB").textContent = $("gSB").textContent = bt; $("mGT").textContent = $("gTit").textContent = g.title; $("mGS").textContent = $("gRew").textContent = g.reward;
   var bx = $("gStp"); bx.innerHTML = "";
@@ -525,10 +559,10 @@ function renG(p) {
 // ---------- PALIWO & WĘGIEL (100% AUTO Z JSON) ----------
 function updFuelModule(p) {
   if (!p || p.error || !p.fu) {
-    $("fuelGenBadge").textContent = "Brak JSON";
+    $("fuelGenBadge").textContent = "Brak zapisu";
     $("hFu").textContent = "-";
     $("fuelNeed").textContent = "z JSON";
-    $("gridFuelStats").innerHTML = '<div class="st">Wklej JSON z gry (OB 18+), aby zobaczyć statystyki generatora i paliwa.</div>';
+    $("gridFuelStats").innerHTML = '<div class="st">Wklej zapis z gry (OB 18+), aby zobaczyć statystyki generatora i paliwa.</div>';
     $("gridFuelDrones").innerHTML = '<div class="st">Brak danych dronów.</div>';
     $("gridCoalUp").innerHTML = '<div class="st">Brak danych Coal Upgrades.</div>';
     return;
@@ -614,7 +648,7 @@ function updOC(p) {
   renSimBuffs();
   if (!p || p.error) {
     $("cOB").textContent = "OB ?";
-    g.innerHTML = '<div class="st">Wklej JSON w zakładce Plan.</div>';
+    g.innerHTML = '<div class="st">Wklej zapis w zakładce Plan.</div>';
     stat.className = "sim-status"; stat.innerHTML = "";
     crit.className = "sim-crit"; crit.innerHTML = "";
     res.textContent = "";
@@ -690,8 +724,8 @@ function updOC(p) {
 
 function updCh(p) {
   if (!p || p.error) {
-    $("chBdg").textContent = "Brak JSON";
-    $("chRes").textContent = "Wklej JSON, aby automatycznie policzyć konwersję Cherry → Battery.";
+    $("chBdg").textContent = "Brak zapisu";
+    $("chRes").textContent = "Wklej zapis, aby automatycznie policzyć konwersję Cherry → Battery.";
     return;
   }
   var pct = Math.round(p.ch3 * 100);
@@ -720,15 +754,16 @@ function renTrk(p) {
 
 function renProf(raw) {
   var p = parsJ(raw);
+  renJsonCard(p, raw);
   var bg = $("jBdg"), gp = $("gPk"), gb = $("gBm"), gt = $("gPt"), gn = $("gBn");
   if (!p) {
-    bg.textContent = "Brak JSON";
-    gp.innerHTML = '<div class="st">Wklej JSON w zakładce Plan.</div>';
+    bg.textContent = "Brak zapisu";
+    gp.innerHTML = '<div class="st">Wklej zapis w zakładce Plan.</div>';
     gb.innerHTML = ""; gt.innerHTML = ""; gn.innerHTML = ""; $("cDyn").classList.add("hid");
     $("hOb").textContent = $("hCap").textContent = $("hFl").textContent = "-";
     updOC(null); updCh(null); renStars(null); renTrk(null); renG(null); updFuelModule(null); return;
   }
-  if (p.error) { bg.textContent = "Błędny JSON"; return; }
+  if (p.error) { bg.textContent = "Błąd zapisu"; return; }
   var pv = st.prevSnap;
   bg.textContent = p.ver + " | OB " + p.ob; $("pVer").textContent = p.ver;
   $("hOb").textContent = "#" + p.ob; $("hCap").textContent = p.cap; $("hFl").textContent = "F" + p.fl;
@@ -740,7 +775,7 @@ function renProf(raw) {
     tile("🛡️", "Red. Pancerza", Math.round((1 - p.ar) * 100) + "%", pv ? dTag(pv.ar, p.ar, true) : "") +
     tile("💥", "Super/Ultra", p.sc + "% / " + p.uc + "%") +
     tile("💎", "Gem/Speed", p.gem.pk + "/10 | " + p.spd + "/s");
-  $("dSum").textContent = pv ? ("Porównano z poprzednim JSON (OB #" + pv.ob + ", F" + pv.fl + ").") : "Wklej kolejny JSON, aby zobaczyć delty przyrostu.";
+  $("dSum").textContent = pv ? ("Porównano z poprzednim zapisem (OB #" + pv.ob + ", F" + pv.fl + ").") : "Wklej kolejny zapis, aby zobaczyć delty przyrostu.";
 
   gb.innerHTML =
     tile("💣", "Bomb Cap", p.bCap, pv ? dTag(p.bCap, pv.cap) : "") +
@@ -788,11 +823,12 @@ function appJ(raw, noti) {
     syncSkillFromJson(p);
     renderSkillTree();
     renProf(cl);
+    var mw = $("jManualWrap"); if (mw) mw.classList.add("hid");
     ["pOb", "pCap", "pFl"].forEach(function(id) { var e = $(id); e.classList.remove("fl"); void e.offsetWidth; e.classList.add("fl"); setTimeout(function() { e.classList.remove("fl"); }, 600); });
     if (noti) tst(beat ? ("🏆 Nowy cel runu OB #" + p.ob + "!") : ("✅ OB #" + p.ob + " | F" + p.fl + " | " + fn(p.dmg)));
     return true;
   }
-  if (noti) tst("❌ Błędny JSON"); return false;
+  if (noti) tst("❌ Błędny zapis"); return false;
 }
 
 // ---------- MULTI-ZDJĘCIA ----------
@@ -859,7 +895,6 @@ async function cGem(b, m, k) {
   var body = JSON.parse(JSON.stringify(b));
   body.generationConfig = body.generationConfig || {};
   body.generationConfig.maxOutputTokens = 1000;
-  // gemini-4-hydrogen domyślnie używa thinkingLevel HIGH — obniżamy na LOW dla szybkich odpowiedzi
   if (m === "gemini-4-hydrogen") {
     body.generationConfig.thinkingConfig = { thinkingLevel: "LOW" };
   }
@@ -1030,7 +1065,7 @@ $("bCdNew").onclick = function() { cdFilterNew = true; renCodes(); };
 $("bCdAll").onclick = function() { cdFilterNew = false; renCodes(); };
 $("bCdFetch").onclick = function(e) { sparks(e); fetchLiveCodes(); };
 
-$("bSyncSkJ").onclick = function(e) { sparks(e); var p = parsJ($("rawJson").value); if (syncSkillFromJson(p)) { renderSkillTree(); tst("🔄 Zsynchronizowano Drzewko z JSON"); } else tst("⚠️ Wklej najpierw JSON"); };
+$("bSyncSkJ").onclick = function(e) { sparks(e); var p = parsJ($("rawJson").value); if (syncSkillFromJson(p)) { renderSkillTree(); tst("🔄 Zsynchronizowano Drzewko z JSON"); } else tst("⚠️ Wklej najpierw zapis"); };
 
 $("bSimAll").onclick = function(e) {
   sparks(e);
@@ -1044,7 +1079,25 @@ $("bSimClr").onclick = function(e) {
 };
 
 document.querySelectorAll(".chip").forEach(function(b) { b.onclick = function(e) { sparks(e); $("uPr").value = b.dataset.q; tst("Wybrano pytanie"); }; });
-$("bPaste").onclick = async function(e) { sparks(e); try { var c = await navigator.clipboard.readText(); if (c) appJ(c, true); else tst("Pusty schowek"); } catch (er) { tst("Przytrzymaj i Wklej"); } };
+$("bTogManual").onclick = function() {
+  var mw = $("jManualWrap");
+  if (!mw) return;
+  mw.classList.toggle("hid");
+  if (!mw.classList.contains("hid")) $("rawJson").focus();
+};
+$("bPaste").onclick = async function(e) {
+  sparks(e);
+  try {
+    var c = await navigator.clipboard.readText();
+    if (c) appJ(c, true);
+    else tst("Pusty schowek");
+  } catch (er) {
+    var mw = $("jManualWrap");
+    if (mw) mw.classList.remove("hid");
+    $("rawJson").focus();
+    tst("Przytrzymaj pole i wybierz Wklej");
+  }
+};
 $("bLoadGameFile").onclick = function(e) { sparks(e); $("gameSaveFile").click(); };
 $("gameSaveFile").addEventListener("change", async function() {
   var f = this.files && this.files[0]; if (!f) return;
@@ -1065,7 +1118,7 @@ $("bCpM").onclick = async function() { if (lRep) try { await navigator.clipboard
 $("bAsk").onclick = function(e) { sparks(e); runA(); };
 $("bRstG").onclick = function() { var p = parsJ($("rawJson").value); if (p && !p.error) { ensG(p, true); renG(p); tst("↺ Auto-cel"); } };
 $("bGenG").onclick = async function() {
-  var k = $("apiK").value.trim(), p = parsJ($("rawJson").value); if (!k || !p || p.error) return tst("Wklej klucz i JSON");
+  var k = $("apiK").value.trim(), p = parsJ($("rawJson").value); if (!k || !p || p.error) return tst("Wklej klucz i zapis");
   $("gAiS").textContent = "Tworzę cel...";
   try {
     var pSlim = Object.assign({}, p); delete pSlim.skArr;

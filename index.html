@@ -78,7 +78,7 @@
   <div class="tab active" id="t-ask">
     <div class="card gh">
       <div class="ch"><h2 class="ct px" style="color:var(--gd)">🎯 CEL NA TEN RUN</h2><span class="bdg gd" id="mGB">OB ?</span></div>
-      <div class="goal-main" id="mGT">Wklej JSON z gry, aby ustawić cel runu.</div>
+      <div class="goal-main" id="mGT">Wklej zapis z gry, aby ustawić cel runu.</div>
       <div class="goal-reward" id="mGS"></div>
       <button class="gld cmp" id="bOpenG" type="button">Szczegóły celu i kroki →</button>
     </div>
@@ -99,16 +99,27 @@
     </div>
 
     <div class="card">
-      <div class="ch"><h2 class="ct px">📦 DANE Z GRY (JSON)</h2><span class="bdg" id="jBdg">Brak JSON</span></div>
-      <div class="row">
-        <button class="sec" id="bPaste" type="button">📋 Wklej</button>
-        <button class="sec" id="bLoadGameFile" type="button">📂 Wczytaj plik gry</button>
-        <button class="sec" id="bParse" type="button">🔍 Przelicz</button>
-        <button class="sec" id="bClrJ" type="button">🧹 Wyczyść</button>
+      <div class="ch">
+        <h2 class="ct px">📦 ZAPIS Z GRY</h2>
+        <span class="bdg" id="jBdg">Brak zapisu</span>
       </div>
+
+      <div id="jPretty" class="j-pretty empty"></div>
+
+      <div class="row" style="margin-top:8px">
+        <button class="grn" id="bPaste" type="button">📋 Wklej ze schowka</button>
+        <button class="sec cmp" id="bLoadGameFile" type="button" title="Wczytaj plik">📂</button>
+        <button class="sec cmp" id="bTogManual" type="button" title="Wklej ręcznie">⌨️</button>
+        <button class="sec cmp" id="bClrJ" type="button" title="Wyczyść">🧹</button>
+      </div>
+
       <input type="file" id="gameSaveFile" class="hid" accept=".json,.txt,application/json,text/plain"/>
-      <textarea id="rawJson" placeholder="Wklej JSON z Export w Stats albo wczytaj plik JSON z gry..."></textarea>
-      <div class="st">Po wczytaniu pliku JSON cały program (profil, symulator, gwiazdy, drzewko i paliwo) uzupełnia się automatycznie.</div>
+
+      <div id="jManualWrap" class="hid" style="margin-top:6px">
+        <textarea id="rawJson" placeholder="Przytrzymaj i wybierz Wklej (pole schowa się automatycznie)..."></textarea>
+        <button class="sec cmp" id="bParse" type="button">🔍 Przelicz</button>
+      </div>
+
       <div class="row" style="margin-top:6px">
         <button class="sec" id="bPkM" type="button">🖼️ Zdjęcia (<span id="cM">0</span>/6)</button>
         <button class="sec" id="bClM" type="button" style="display:none">✖ Usuń</button>
@@ -139,7 +150,7 @@
 
     <div class="card">
       <div class="ch"><h2 class="ct px">💎 PLAN OD ASYSTENTA</h2><button class="sec cmp" id="bCpM" type="button">📋 Kopiuj plan</button></div>
-      <div id="outM" class="out">Wklej JSON lub zadaj pytanie powyżej.</div>
+      <div id="outM" class="out">Wklej zapis lub zadaj pytanie powyżej.</div>
     </div>
   </div>
 
@@ -147,7 +158,7 @@
   <div class="tab" id="t-prof">
     <div class="card gh">
       <div class="ch"><h2 class="ct px" style="color:var(--gd)">🎯 AKTUALNY CEL RUNU</h2><span class="bdg gd" id="gSB">OB ?</span></div>
-      <div class="goal-main" id="gTit">Wklej JSON w Plan.</div>
+      <div class="goal-main" id="gTit">Wklej zapis w Plan.</div>
       <div class="goal-reward" id="gRew"></div>
       <div id="gStp"></div>
       <div class="row" style="margin-top:6px">
@@ -206,7 +217,7 @@
   <div class="tab" id="t-skl">
     <div class="card gh">
       <div class="ch"><h2 class="ct px" style="color:var(--gd)">🌳 DRZEWKO UMIEJĘTNOŚCI</h2><span class="bdg gd" id="skTot">0/70</span></div>
-      <div class="st" style="margin:0 0 6px">Synchronizuje się automatycznie po wczytaniu JSON-a z gry.</div>
+      <div class="st" style="margin:0 0 6px">Synchronizuje się automatycznie po wczytaniu zapisu z gry.</div>
       <div class="row">
         <button class="sec" id="bSyncSkJ" type="button">🔄 Odśwież z JSON</button>
         <button class="sec" id="bPkS" type="button">📷 Screeny (<span id="cS">0</span>/6)</button>
@@ -244,7 +255,7 @@
     <div class="card gh">
       <div class="ch"><h2 class="ct px" style="color:var(--gd)">⛽ GENERATOR &amp; WĘGIEL (AUTO)</h2><span class="bdg gd" id="fuelGenBadge">OB 18+</span></div>
       <div class="sgrid" id="gridFuelStats"></div>
-      <div class="st">Wszystkie wartości odczytują się automatycznie z pliku JSON (1 fuel = 50 węgla + 5 gemów).</div>
+      <div class="st">Wszystkie wartości odczytują się automatycznie z zapisu gry (1 fuel = 50 węgla + 5 gemów).</div>
     </div>
     <div class="card"><div class="ch"><h2 class="ct px">🤖 GRADE DRONÓW</h2><span class="bdg" id="fuelNeed">z JSON</span></div><div id="gridFuelDrones"></div></div>
     <div class="card"><div class="ch"><h2 class="ct px">⚙️ COAL UPGRADES</h2></div><div id="gridCoalUp"></div></div>
