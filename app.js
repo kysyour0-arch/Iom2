@@ -97,7 +97,7 @@ var st = {
 if (!Array.isArray(st.history)) st.history = [];
 if (!st.skillTree || !st.skillTree.nodes) st.skillTree = { sp: "", nodes: {} };
 if (!st.simState || !st.simState.buffs) st.simState = defSim();
-try { localStorage.removeItem("iom_codes_used"); localStorage.removeItem("iom_codes_list"); } catch (e) {}
+
 var cm = new Date().toISOString().slice(0, 7);
 if (st.tavUse.month !== cm) { st.tavUse = { month: cm, count: 0 }; sv("iom_tavily_use", JSON.stringify(st.tavUse)); }
 if (!sOk) $("stN").textContent = "Uwaga: podgląd pliku blokuje zapis lokalny. Używaj na GitHub Pages.";
