@@ -246,6 +246,34 @@
     <div class="card"><div class="ch"><h2 class="ct px">⚙️ COAL UPGRADES</h2></div><div id="gridCoalUp"></div></div>
   </div>
 
+  <!-- TAB 6: WIKI -->
+  <div class="tab" id="t-wiki">
+    <div class="card wiki-shell">
+      <div class="ch"><h2 class="ct px" style="color:var(--gd)">📖 ENCYCLOPEDIA • IDLE OBELISK MINER</h2><span class="bdg gd">WIKI</span></div>
+      <div class="wiki-search">
+        <input id="wikiSearchInput" type="search" placeholder="Szukaj przedmiotów, systemów, ulepszeń..." autocomplete="off" aria-label="Szukaj w Wiki"/>
+        <button class="grn" id="wikiSearchBtn" type="button">Szukaj</button>
+      </div>
+      <div class="wiki-actions">
+        <button class="sec" id="wikiHomeBtn" type="button">⌂ Strona główna</button>
+        <button class="sec" id="wikiBackBtn" type="button" disabled>← Wstecz</button>
+        <button class="sec" id="wikiRandomBtn" type="button">⚄ Losowy artykuł</button>
+      </div>
+      <div class="wiki-status" id="wikiStatus">Łączenie z bazą wiedzy gry…</div>
+      <div id="wikiHomeView">
+        <h3 class="wiki-heading">Kategorie wiedzy</h3>
+        <div class="wiki-category-grid" id="wikiCategories"></div>
+        <h3 class="wiki-heading">Odkrywaj Wiki</h3>
+        <div id="wikiFeatured" class="wiki-featured"></div>
+      </div>
+      <div id="wikiResultsView" hidden>
+        <h3 class="wiki-heading" id="wikiResultsTitle">Wyniki wyszukiwania</h3>
+        <div id="wikiResults" class="wiki-results"></div>
+      </div>
+      <article id="wikiArticleView" class="wiki-article" hidden></article>
+    </div>
+  </div>
+
   <!-- TAB 5: OPCJE -->
   <div class="tab" id="t-set">
     <div class="card">
@@ -276,6 +304,7 @@
   <button class="nb" data-t="t-skl" type="button" aria-label="Drzewko"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V5M12 8 7 4M12 12l6-5M12 16l-6-4M12 18l6-3"/><circle cx="7" cy="4" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="18" cy="15" r="2"/><path d="M9 21h6"/></svg><span>Drzewko</span></button>
   <button class="nb" data-t="t-fuel" type="button" aria-label="Paliwo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11v17M3 21h15M8 7h5v5H8zM16 8h2l2 3v6a2 2 0 0 0 4 0v-5l-2-2"/></svg><span>Paliwo</span></button>
   <button class="nb" data-t="t-set" type="button" aria-label="Opcje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2 2.2 3-.1.8 2.8 2.6 1.5-.8 2.9.8 2.8-2.6 1.5-.8 2.8-3-.1L12 22l-2-2.2-3 .1-.8-2.8-2.6-1.5.8-2.9-.8-2.8 2.6-1.5.8-2.8 3 .1L12 3Z"/><circle cx="12" cy="12" r="3"/></svg><span>Opcje</span></button>
+  <button class="nb" data-t="t-wiki" type="button" aria-label="Wiki"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 6h13M8 9h8M8 12h7M8 15h5"/></svg><span>Wiki</span></button>
 </nav>
 
 <div class="mbd" id="mM"><div class="mdl"><h2 class="ct px" id="mTi" style="margin-bottom:6px">Pamięć</h2><textarea id="mTx" style="min-height:140px"></textarea><div class="row"><button class="grn" id="mOk" type="button">OK</button><button class="sec" id="mNo" type="button">Zamknij</button></div></div></div>
