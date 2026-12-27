@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./icon-192.png"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="./style.css?v=10"/>
+<link rel="stylesheet" href="./style.css?v=11"/>
 </head>
 <body>
 <div class="bg-stars" id="bgStars"></div>
@@ -249,25 +249,39 @@
   <!-- TAB 6: WIKI -->
   <div class="tab" id="t-wiki">
     <div class="card wiki-shell">
-      <div class="ch"><h2 class="ct px" style="color:var(--gd)">📖 ENCYCLOPEDIA • IDLE OBELISK MINER</h2><span class="bdg gd">WIKI</span></div>
+      <div class="wiki-hero">
+        <div class="wiki-kicker">BAZA WIEDZY GRY</div>
+        <h2 class="wiki-title">Wiki Idle Obelisk Miner</h2>
+        <p>Znajdź przedmioty, ulepszenia, systemy i poradniki.</p>
+      </div>
       <div class="wiki-search">
-        <input id="wikiSearchInput" type="search" placeholder="Szukaj przedmiotów, systemów, ulepszeń..." autocomplete="off" aria-label="Szukaj w Wiki"/>
-        <button class="grn" id="wikiSearchBtn" type="button">Szukaj</button>
+        <span class="wiki-search-icon" aria-hidden="true">⌕</span>
+        <input id="wikiSearchInput" type="search" placeholder="Czego szukasz? Np. Prestige, Drones..." autocomplete="off" aria-label="Szukaj w Wiki"/>
+        <button class="wiki-search-submit" id="wikiSearchBtn" type="button" aria-label="Szukaj">Szukaj <span aria-hidden="true">→</span></button>
       </div>
-      <div class="wiki-actions">
-        <button class="sec" id="wikiHomeBtn" type="button">⌂ Strona główna</button>
-        <button class="sec" id="wikiBackBtn" type="button" disabled>← Wstecz</button>
-        <button class="sec" id="wikiRandomBtn" type="button">⚄ Losowy artykuł</button>
+      <div class="wiki-toolbar">
+        <button class="wiki-tool" id="wikiHomeBtn" type="button"><span>⌂</span> Start</button>
+        <button class="wiki-tool" id="wikiBackBtn" type="button" disabled><span>←</span> Wstecz</button>
+        <button class="wiki-tool" id="wikiRandomBtn" type="button"><span>⚄</span> Losuj artykuł</button>
       </div>
-      <div class="wiki-status" id="wikiStatus">Łączenie z bazą wiedzy gry…</div>
+      <div class="wiki-status" id="wikiStatus" role="status">Łączenie z Wiki gry…</div>
       <div id="wikiHomeView">
-        <h3 class="wiki-heading">Kategorie wiedzy</h3>
+        <div class="wiki-section-head"><div><span class="wiki-eyebrow">NA SKRÓTY</span><h3>Popularne tematy</h3></div></div>
+        <div class="wiki-topic-grid" id="wikiTopics">
+          <button class="wiki-topic" data-query="Prestige" type="button"><span class="wiki-topic-icon">⭐</span><span><b>Prestige</b><small>Punkty PP i artefakty</small></span><i>›</i></button>
+          <button class="wiki-topic" data-query="Artifacts" type="button"><span class="wiki-topic-icon">💎</span><span><b>Artefakty</b><small>Bonusy i ulepszenia</small></span><i>›</i></button>
+          <button class="wiki-topic" data-query="Drones" type="button"><span class="wiki-topic-icon">🤖</span><span><b>Drony</b><small>Ulepszenia i paliwo</small></span><i>›</i></button>
+          <button class="wiki-topic" data-query="Skill Tree" type="button"><span class="wiki-topic-icon">🌳</span><span><b>Drzewko umiejętności</b><small>Węzły i efekty</small></span><i>›</i></button>
+          <button class="wiki-topic" data-query="Stargazing" type="button"><span class="wiki-topic-icon">🌟</span><span><b>Stargazing</b><small>Gwiazdy i bonusy</small></span><i>›</i></button>
+          <button class="wiki-topic" data-query="Codes" type="button"><span class="wiki-topic-icon">🎁</span><span><b>Kody</b><small>Darmowe nagrody</small></span><i>›</i></button>
+        </div>
+        <div class="wiki-section-head wiki-categories-head"><div><span class="wiki-eyebrow">KATALOG WIKI</span><h3>Kategorie</h3></div><span class="wiki-count" id="wikiCategoryCount">Ładowanie…</span></div>
         <div class="wiki-category-grid" id="wikiCategories"></div>
-        <h3 class="wiki-heading">Odkrywaj Wiki</h3>
+        <div class="wiki-section-head"><div><span class="wiki-eyebrow">POLECANE</span><h3>Artykuły do odkrycia</h3></div></div>
         <div id="wikiFeatured" class="wiki-featured"></div>
       </div>
       <div id="wikiResultsView" hidden>
-        <h3 class="wiki-heading" id="wikiResultsTitle">Wyniki wyszukiwania</h3>
+        <div class="wiki-results-head"><button class="wiki-tool" id="wikiResultsBack" type="button">← Wróć do tematów</button><h3 class="wiki-heading" id="wikiResultsTitle">Wyniki wyszukiwania</h3></div>
         <div id="wikiResults" class="wiki-results"></div>
       </div>
       <article id="wikiArticleView" class="wiki-article" hidden></article>
