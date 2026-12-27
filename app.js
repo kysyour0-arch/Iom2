@@ -1567,6 +1567,8 @@ $("bCpM").onclick = async function() { if (lRep) try { await navigator.clipboard
 $("bAsk").onclick = function(e) { sparks(e); runA(); };
 // Zdarzenia czatu są obsługiwane globalnie, niezależnie od inicjalizacji modułów.
 renderIomChat();
+wikiInit(); // Uruchom pobieranie kategorii, skrótów i artykułów Wiki przy starcie.
+
 $("bRstG").onclick = function() { var p = parsJ($("rawJson").value); if (p && !p.error) { ensG(p, true); renG(p); tst("↺ Auto-cel"); } };
 $("bGenG").onclick = async function() {
   var k = "", p = parsJ($("rawJson").value); if (!aiReady() || !p || p.error) return tst("Skonfiguruj AI i wklej zapis");
