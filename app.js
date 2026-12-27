@@ -806,7 +806,7 @@ async function fetchTO(url, opts, ms) {
 }
 
 function getAIEndpoint() {
-  return String(localStorage.getItem("iom_ai_endpoint") || "").trim().replace(/\/$/, "");
+  return String(localStorage.getItem("iom_ai_endpoint") || "https://iom-ai.iom2.workers.dev").trim().replace(/\/$/, "");
 }
 function aiReady() { return !!getAIEndpoint(); }
 var iomTurnstileWidgetId = null;
