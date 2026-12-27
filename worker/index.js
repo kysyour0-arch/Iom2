@@ -77,14 +77,29 @@ export default {
       generationConfig: { maxOutputTokens: Math.min(Math.max(Number(payload.max_output_tokens) || 1200, 100), 3000), temperature: 0.7 }
     };
     let upstream;
-    try {
-      upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
-        method: "POST",
-        headers: { "x-goog-api-key": env.GEMINI_API_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify(body)
-      });
-    } catch {
-      return json({ error: "Nie udało się połączyć z Google Gemini." }, 502, cors);
+    const geminiUrl = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
+    // Gemini Free Tier can occasionally respond slowly or return 503 during capacity spikes.
+    // Keep each attempt bounded and retry one transient overload response.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 48000);
+      try {
+        upstream = await fetch(geminiUrl, {
+          method: "POST",
+          headers: { "x-goog-api-key": env.GEMINI_API_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          signal: controller.signal
+        });
+      } catch {
+        if (controller.signal.aborted) {
+          return json({ error: "Google Gemini nie odpowiedziało w ciągu 48 sekund. Spróbuj ponownie za chwilę." }, 504, cors);
+        }
+        return json({ error: "Nie udało się połączyć z Google Gemini." }, 502, cors);
+      } finally {
+        clearTimeout(timeout);
+      }
+      if (![502, 503, 504].includes(upstream.status) || attempt === 1) break;
+      await new Promise(resolve => setTimeout(resolve, 1200));
     }
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
