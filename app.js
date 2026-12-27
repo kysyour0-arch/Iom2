@@ -829,6 +829,11 @@ async function fetchTO(url, opts, ms) {
   try {
     var o = Object.assign({}, opts, { signal: ctrl.signal });
     return await fetch(url, o);
+  } catch (error) {
+    if (ctrl.signal.aborted) {
+      throw new Error("Przekroczono limit czasu połączenia (" + Math.round(ms / 1000) + " s). Spróbuj ponownie za chwilę.");
+    }
+    throw error;
   } finally {
     clearTimeout(t);
   }
@@ -932,7 +937,7 @@ async function cFB(b, pm, _unusedKey, onStatus) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ model: pm || "gemini-3.8-flash", instructions: system, input: messages, max_output_tokens: 1200, turnstileToken: turnstileToken })
-    }, 60000);
+    }, 110000);
     var data = await response.json().catch(function() { return {}; });
     if (!response.ok) throw new Error((data && data.error) || ("Backend AI HTTP " + response.status));
     var answer = data.output_text || "";
