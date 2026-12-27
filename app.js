@@ -1100,6 +1100,19 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
   // Tłumaczenie treści Wiki na polski z kontrolą błędów i usługą zapasową.
   var translationCache = Object.create(null);
   var translationFailures = 0;
+  // Trwały słownik tłumaczeń na urządzeniu.
+  try {
+    var savedTranslations = JSON.parse(localStorage.getItem("iomWikiPlCache") || "{}");
+    Object.keys(savedTranslations).forEach(function(key){translationCache[key]=savedTranslations[key];});
+  } catch(e) {}
+  function persistTranslation(key,value) {
+    translationCache[key]=value;
+    try {
+      var keys=Object.keys(translationCache);
+      if(keys.length>1800){keys.slice(0,Math.floor(keys.length/3)).forEach(function(k){delete translationCache[k];});}
+      localStorage.setItem("iomWikiPlCache",JSON.stringify(translationCache));
+    } catch(e) {}
+  }
   async function translateText(value, targetLanguage) {
     var original = String(value || "");
     var trimmed = original.trim();
@@ -1130,7 +1143,7 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
     for (var i=0;i<providers.length;i++) {
       try {
         var translated = await providers[i](trimmed);
-        translationCache[cacheKey] = translated;
+        persistTranslation(cacheKey, translated);
         return original.replace(trimmed, translated);
       } catch (e) {}
     }
@@ -1226,7 +1239,7 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
       var data=await request({action:"query",list:"allcategories",aclimit:"max",acprop:"size"});
       var cats=data.query&&data.query.allcategories||[];
       cats=cats.map(function(c){return {name:c["*"]||"",pages:Number(c.pages||0),subcats:Number(c.subcats||0)};})
-        .filter(function(c){return c.name&&(c.pages>0||c.subcats>0)&&!/^(all |articles with |pages with |wikipedia |template:|tracking |maintenance |hidden )/i.test(c.name);})
+        .filter(function(c){return c.name&&(c.pages>0||c.subcats>0)&&!/^(all |articles with |pages with |wikipedia |template:|tracking |maintenance |hidden |szablon(y|ów)? |strony dokumentacji|przekierowania z ruchów|strony ujednoznaczniające|strony z )/i.test(c.name);})
         .sort(function(a,b){return b.pages-a.pages||a.name.localeCompare(b.name);});
       $w("wikiCategoryCount").textContent=cats.length+" kategorii";
       // Każda kategoria z Wiki dostaje własny kafelek na skróty.
@@ -1236,14 +1249,15 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
         var b=document.createElement("button");b.type="button";b.className="wiki-topic";b.setAttribute("data-category",c.name);
         var ico=document.createElement("span");ico.className="wiki-topic-icon";ico.textContent=iconFor(c.name);
         var copy=document.createElement("span");copy.className="wiki-topic-copy";
-        var strong=document.createElement("b");strong.textContent=c.name;copy.appendChild(strong);
-        translateText(c.name).then(function(t){strong.textContent=t;});
+        var strong=document.createElement("b");strong.textContent=translationCache["pl|"+c.name]||c.name;copy.appendChild(strong);
+        if(!translationCache["pl|"+c.name]) translateText(c.name).then(function(t){strong.textContent=t;});
         var small=document.createElement("small");small.textContent=c.pages+" "+(c.pages===1?"artykuł":"artykułów");copy.appendChild(small);
         var arrow=document.createElement("i");arrow.textContent="›";
         b.appendChild(ico);b.appendChild(copy);b.appendChild(arrow);
         b.addEventListener("click",function(){openCategory(c.name);});
         $w("wikiTopics").appendChild(b);
       });
+      $w("wikiShortcutCount").textContent=cats.length+" skrótów";
       cats.forEach(function(c){
         var b=makeButton(c.name,c.pages+" "+(c.pages===1?"artykuł":"artykułów"),"category",iconFor(c.name));
         b.classList.add("wiki-category-card");$w("wikiCategories").appendChild(b);
