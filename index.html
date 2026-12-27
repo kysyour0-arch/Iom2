@@ -63,12 +63,6 @@
     </div>
   </div>
 
-  <div class="card" id="iomTurnstileCard" style="display:none">
-    <div class="ch"><h2 class="ct px">🔐 WERYFIKACJA BEZPIECZEŃSTWA</h2></div>
-    <div class="st">Potwierdź weryfikację Cloudflare, aby wysłać zapytanie do asystenta AI.</div>
-    <div id="iomTurnstileWidget"></div>
-  </div>
-
   <div class="hud">
     <div class="pill" id="pOb"><small>Obelisk</small><strong id="hOb">-</strong></div>
     <div class="pill" id="pCap"><small>Cap</small><strong id="hCap">-</strong></div>
@@ -305,6 +299,7 @@
         <span class="bdg gd">GEMINI</span>
       </div>
       <div class="ai-chat-note">Asystent może korzystać z Twojego aktualnego zapisu gry wczytanego w zakładce Plan. Klucz API pozostaje po stronie Cloudflare.</div>
+      <div id="iomTurnstileWidget" class="iom-turnstile-hidden" aria-hidden="true"></div>
       <div id="aiChatMessages" class="ai-chat-messages" aria-live="polite">
         <div class="ai-chat-empty">Cześć! Jestem asystentem IOM. Zapytaj mnie o strategię lub swój kolejny krok.</div>
       </div>
