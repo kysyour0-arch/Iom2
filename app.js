@@ -1226,7 +1226,7 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
       var data=await request({action:"query",list:"allcategories",aclimit:"max",acprop:"size"});
       var cats=data.query&&data.query.allcategories||[];
       cats=cats.map(function(c){return {name:c["*"]||"",pages:Number(c.pages||0),subcats:Number(c.subcats||0)};})
-        .filter(function(c){return c.name&&c.pages>0&&!/^(all |articles with |pages with |wikipedia |template:|tracking |maintenance |hidden )/i.test(c.name);})
+        .filter(function(c){return c.name&&(c.pages>0||c.subcats>0)&&!/^(all |articles with |pages with |wikipedia |template:|tracking |maintenance |hidden )/i.test(c.name);})
         .sort(function(a,b){return b.pages-a.pages||a.name.localeCompare(b.name);});
       $w("wikiCategoryCount").textContent=cats.length+" kategorii";
       // Każda kategoria z Wiki dostaje własny kafelek na skróty.
