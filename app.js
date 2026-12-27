@@ -1229,7 +1229,22 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
         .filter(function(c){return c.name&&c.pages>0&&!/^(all |articles with |pages with |wikipedia |template:|tracking |maintenance |hidden )/i.test(c.name);})
         .sort(function(a,b){return b.pages-a.pages||a.name.localeCompare(b.name);});
       $w("wikiCategoryCount").textContent=cats.length+" kategorii";
-      cats.slice(0,30).forEach(function(c){
+      // Każda kategoria z Wiki dostaje własny kafelek na skróty.
+      $w("wikiTopics").replaceChildren();
+      $w("wikiShortcutCount").textContent=cats.length+" skrótów";
+      cats.forEach(function(c){
+        var b=document.createElement("button");b.type="button";b.className="wiki-topic";b.setAttribute("data-category",c.name);
+        var ico=document.createElement("span");ico.className="wiki-topic-icon";ico.textContent=iconFor(c.name);
+        var copy=document.createElement("span");copy.className="wiki-topic-copy";
+        var strong=document.createElement("b");strong.textContent=c.name;copy.appendChild(strong);
+        translateText(c.name).then(function(t){strong.textContent=t;});
+        var small=document.createElement("small");small.textContent=c.pages+" "+(c.pages===1?"artykuł":"artykułów");copy.appendChild(small);
+        var arrow=document.createElement("i");arrow.textContent="›";
+        b.appendChild(ico);b.appendChild(copy);b.appendChild(arrow);
+        b.addEventListener("click",function(){openCategory(c.name);});
+        $w("wikiTopics").appendChild(b);
+      });
+      cats.forEach(function(c){
         var b=makeButton(c.name,c.pages+" "+(c.pages===1?"artykuł":"artykułów"),"category",iconFor(c.name));
         b.classList.add("wiki-category-card");$w("wikiCategories").appendChild(b);
       });
@@ -1356,7 +1371,7 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
   });
   document.addEventListener("click",function(e){if(!$w("wikiSearchInput").contains(e.target)&&!$w("wikiSuggestions").contains(e.target))hideSuggestions();});
   $w("wikiSearchInput").addEventListener("keydown",function(e){if(e.key==="Enter"){var term=e.currentTarget.value.trim();if(term)searchTerm(term);}});
-  $w("wikiTopics").addEventListener("click",function(e){var b=e.target.closest("[data-query]");if(b)searchTerm(b.getAttribute("data-query"),b.querySelector("b").textContent);});
+  $w("wikiTopics").addEventListener("click",function(e){var b=e.target.closest("[data-category]");if(b)openCategory(b.getAttribute("data-category"));});
   $w("wikiHomeBtn").addEventListener("click",function(){history=[];currentTitle="";$w("wikiBackBtn").disabled=true;loadHome();});
   $w("wikiResultsBack").addEventListener("click",function(){show("home");setStatus("Wybierz temat lub wyszukaj artykuł.");});
   $w("wikiBackBtn").addEventListener("click",function(){if(busy)return;if(history.length){var previous=history.pop();if(previous.type==="article")openArticle(previous.title,false);else loadHome();}else{loadHome();}});
