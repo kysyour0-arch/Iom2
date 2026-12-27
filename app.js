@@ -1097,9 +1097,9 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
     for (var i=0;i<ICONS.length;i++) if (ICONS[i][0].test(name)) return ICONS[i][1];
     return "📘";
   }
-  // Tłumaczenie treści Wiki na polski. W razie braku usługi pokazujemy oryginał.
+  // Tłumaczenie treści Wiki na polski z kontrolą błędów i usługą zapasową.
   var translationCache = Object.create(null);
-  var translateQueue = Promise.resolve();
+  var translationFailures = 0;
   async function translateText(value, targetLanguage) {
     var original = String(value || "");
     var trimmed = original.trim();
@@ -1107,31 +1107,54 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
     var target = targetLanguage || "pl";
     var cacheKey = target + "|" + trimmed;
     if (translationCache[cacheKey]) return original.replace(trimmed, translationCache[cacheKey]);
-    try {
-      var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + target + "&dt=t&q=" + encodeURIComponent(trimmed);
-      var response = await fetch(url);
-      if (!response.ok) return original;
-      var data = await response.json();
-      var translated = (data[0] || []).map(function(part){return part[0] || "";}).join("");
-      if (!translated) return original;
-      translationCache[cacheKey] = translated;
-      return original.replace(trimmed, translated);
-    } catch (e) { return original; }
+    var providers = [
+      async function(text) {
+        var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + target + "&dt=t&q=" + encodeURIComponent(text);
+        var response = await fetch(url, {method:"GET", mode:"cors", credentials:"omit"});
+        if (!response.ok) throw new Error("Google Translate HTTP " + response.status);
+        var data = await response.json();
+        var result = (data[0] || []).map(function(part){return part[0] || "";}).join("");
+        if (!result) throw new Error("Pusta odpowiedź Google Translate");
+        return result;
+      },
+      async function(text) {
+        var url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text) + "&langpair=" + encodeURIComponent("en|" + target);
+        var response = await fetch(url, {method:"GET", mode:"cors", credentials:"omit"});
+        if (!response.ok) throw new Error("MyMemory HTTP " + response.status);
+        var data = await response.json();
+        var result = data && data.responseData && data.responseData.translatedText;
+        if (!result || data.responseStatus !== 200) throw new Error("MyMemory nie zwróciło tłumaczenia");
+        return result;
+      }
+    ];
+    for (var i=0;i<providers.length;i++) {
+      try {
+        var translated = await providers[i](trimmed);
+        translationCache[cacheKey] = translated;
+        return original.replace(trimmed, translated);
+      } catch (e) {}
+    }
+    translationFailures++;
+    return original;
   }
   async function translateArticle(root) {
-    if (!root) return;
+    if (!root) return {total:0,translated:0,failed:0};
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     var nodes = [], node;
     while ((node = walker.nextNode())) {
       if (node.nodeValue.trim() && /[A-Za-z]/.test(node.nodeValue) &&
           !node.parentElement.closest("script,style,code,pre,textarea,.mw-math-element")) nodes.push(node);
     }
-    // Małe partie ograniczają obciążenie i pozwalają zachować strukturę artykułu.
-    for (var i = 0; i < nodes.length; i += 4) {
-      var batch = nodes.slice(i, i + 4);
-      var originals = batch.map(function(n){return n.nodeValue;});
-      var translated = await Promise.all(originals.map(translateText));
-      batch.forEach(function(n,index){ if (n.isConnected) n.nodeValue = translated[index]; });
+    var translatedCount = 0, failedCount = 0;
+    for (var i = 0; i < nodes.length; i++) {
+      var original = nodes[i].nodeValue;
+      var result = await translateText(original);
+      if (result !== original) {
+        if (nodes[i].isConnected) nodes[i].nodeValue = result;
+        translatedCount++;
+      } else {
+        failedCount++;
+      }
     }
     var attrs = root.querySelectorAll("[alt],[title]");
     for (var j=0;j<attrs.length;j++) {
@@ -1139,6 +1162,7 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
       if(el.hasAttribute("alt")) el.setAttribute("alt",await translateText(el.getAttribute("alt")));
       if(el.hasAttribute("title")) el.setAttribute("title",await translateText(el.getAttribute("title")));
     }
+    return {total:nodes.length,translated:translatedCount,failed:failedCount};
   }
   function cleanSnippet(value) {
     var el=document.createElement("div"); el.innerHTML=value||"";
@@ -1171,7 +1195,7 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
     var strong=document.createElement("strong"); strong.textContent=title; copy.appendChild(strong);
     translateText(title).then(function(t){strong.textContent=t;});
     if(subtitle){var small=document.createElement("small");small.textContent=subtitle;copy.appendChild(small);
-    translateText(subtitle).then(function(t){small.textContent=t;});translateText(subtitle).then(function(t){small.textContent=t;});}
+    translateText(subtitle).then(function(t){small.textContent=t;});}
     var arrow=document.createElement("span");arrow.className="wiki-result-arrow";arrow.textContent="›";
     b.appendChild(mark);b.appendChild(copy);b.appendChild(arrow);
     b.addEventListener("click",function(){if(kind==="category")openCategory(title);else openArticle(title,true);});
@@ -1262,8 +1286,13 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
       });
       $w("wikiArticleView").appendChild(heading);$w("wikiArticleView").appendChild(body);
       setStatus("Tłumaczenie artykułu na język polski…");
-      await translateArticle(body);
-      setStatus("Artykuł Wiki • "+title);$w("wikiBackBtn").disabled=false;
+      var translationResult = await translateArticle(body);
+      if (translationResult.failed > 0) {
+        setStatus("Przetłumaczono " + translationResult.translated + " z " + translationResult.total + " fragmentów. Część tekstu pozostała po angielsku — usługa tłumaczenia jest chwilowo niedostępna.", true);
+      } else {
+        setStatus("Artykuł przetłumaczony na polski ✓");
+      }
+      $w("wikiBackBtn").disabled=false;
     } catch(e){
       setStatus("Nie udało się wczytać artykułu: "+e.message,true);
       var msg=document.createElement("p");msg.textContent="Spróbuj otworzyć inny artykuł lub wrócić do strony głównej.";
