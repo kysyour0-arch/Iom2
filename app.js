@@ -1387,8 +1387,8 @@ async function wikiOpenCategory(category, addHistory) {
   }
 }
 function wikiDecodePart(value) {
-  try { return decodeURIComponent(String(value || "").replace(/\\+/g, " ")); }
-  catch (_) { return String(value || "").replace(/_/g, " "); }
+  try { return decodeURIComponent(String(value || "").split("+").join(" ")); }
+  catch (_) { return String(value || "").split("_").join(" "); }
 }
 function wikiCleanArticle(html) {
   var parser = new DOMParser();
@@ -1401,16 +1401,14 @@ function wikiCleanArticle(html) {
       var url = new URL(href, "https://shminer.miraheze.org/");
       if (url.hostname === "shminer.miraheze.org") {
         var title = "";
-        var match = url.pathname.match(/\\/wiki\\/(.+)$/);
-        if (match) title = wikiDecodePart(match[1]).replace(/_/g, " ");
-        if (!title && /\\/w\\/index\\.php$/.test(url.pathname)) title = url.searchParams.get("title") || "";
+        if (url.pathname.indexOf("/wiki/") === 0) title = wikiDecodePart(url.pathname.slice(6)).split("_").join(" ");
+        if (!title && url.pathname.endsWith("/w/index.php")) title = url.searchParams.get("title") || "";
         if (title) {
           a.dataset.wikiTitle = title;
           if (url.hash) a.dataset.wikiSection = wikiDecodePart(url.hash.slice(1));
           a.setAttribute("href", "#wiki-internal-link");
           return;
         }
-        // Link do kotwicy lub innej lokalnej ścieżki pozostaje lokalny.
         if (url.hash) {
           a.setAttribute("href", url.hash);
           return;
