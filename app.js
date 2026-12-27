@@ -45,6 +45,7 @@ function sparks(e) {
 }
 
 var mem = {}, sOk = true;
+try { localStorage.removeItem("iom_api_key"); } catch (e) {}
 try { localStorage.setItem("__iom_t", "1"); localStorage.removeItem("__iom_t"); }
 catch (e) { sOk = false; }
 function sv(k, v) { mem[k] = v; if (sOk) { try { localStorage.setItem(k, v); } catch (e) {} } }
