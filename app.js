@@ -1399,6 +1399,7 @@ function wikiCleanArticle(html, currentTitle) {
   doc.querySelectorAll("a").forEach(function(a) {
     var href = a.getAttribute("href") || "";
     if (!href || href.charAt(0) === "#") return;
+    a.dataset.wikiOriginalHref = href;
     try {
       var url = new URL(href, baseUrl);
       if (url.hostname === "shminer.miraheze.org") {
@@ -1552,11 +1553,29 @@ function wikiInit() {
     $("wikiSearchInput").focus();
   });
   document.addEventListener("click", function(event) {
-    var link = event.target.closest("[data-wiki-title]");
+    var link = event.target.closest(".wiki-content a");
     if (link) {
-      event.preventDefault();
-      wikiOpenArticle(link.dataset.wikiTitle, true, link.dataset.wikiSection || "");
-      return;
+      var title = link.dataset.wikiTitle || "";
+      var section = link.dataset.wikiSection || "";
+      if (!title) {
+        var rawHref = link.dataset.wikiOriginalHref || link.getAttribute("href") || "";
+        try {
+          var currentTitle = $("wikiArticleView").dataset.title || "";
+          var baseUrl = "https://shminer.miraheze.org/wiki/" + encodeURIComponent(currentTitle.replace(/ /g, "_"));
+          var targetUrl = new URL(rawHref, baseUrl);
+          if (targetUrl.hostname === "shminer.miraheze.org") {
+            if (targetUrl.pathname.indexOf("/wiki/") === 0) title = wikiDecodePart(targetUrl.pathname.slice(6)).split("_").join(" ");
+            if (!title && targetUrl.searchParams.has("title")) title = targetUrl.searchParams.get("title") || "";
+            if (targetUrl.hash) section = wikiDecodePart(targetUrl.hash.slice(1));
+          }
+        } catch (_) {}
+      }
+      if (title) {
+        event.preventDefault();
+        event.stopPropagation();
+        wikiOpenArticle(title, true, section);
+        return;
+      }
     }
     var item = event.target.closest("[data-wiki-action]");
     if (!item) return;
