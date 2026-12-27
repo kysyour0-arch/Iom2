@@ -1450,3 +1450,51 @@ button:disabled { filter:grayscale(.45); opacity:.58; }
 .wiki-suggestion-copy small{display:block;margin-top:2px;color:#aaa39a;font-size:10px}
 .wiki-suggestion-arrow{color:#d9b66f;font-size:20px}
 @media(max-width:370px){.wiki-search{padding:8px}.wiki-search-field{min-height:56px;padding:0 9px}.wiki-search-field input::placeholder{font-size:11px}}
+
+
+/* Performance profile: keep the visual identity, reduce expensive mobile paint work. */
+@media (max-width: 700px) {
+  html { scroll-behavior: auto; }
+  body { background-attachment: scroll; }
+  body::before,
+  .star-dot,
+  .hero::after,
+  .glow {
+    animation: none !important;
+  }
+  .star-dot { opacity: .22; box-shadow: none; }
+  .glow { filter: none; opacity: .45; }
+  .hero,
+  .nb,
+  .card,
+  .panel,
+  .modal,
+  .toast,
+  .wiki-topic,
+  .wiki-category-card,
+  .bottom-nav,
+  .nav-bar,
+  .mdl,
+  .mbd {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .hero,
+  .nb,
+  .card,
+  .panel,
+  .wiki-topic,
+  .wiki-category-card,
+  .bottom-nav,
+  .nav-bar {
+    box-shadow: 0 4px 14px rgba(0,0,0,.22) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
