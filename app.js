@@ -145,7 +145,6 @@ var SYS = [
   "Drony: [0]=Bomb Bear, [1]=Chain, [2]=Midas, [3]=Frogger."
 ].join("\n");
 
-var mImgs = [], sImgsArr = [];
 var lRep = "", selectedSkillId = null;
 
 function goT(id) {
@@ -319,6 +318,7 @@ function syncSkillFromJson(p) {
   SKILL_NODES.forEach(function(n) {
     if (p.skArr[n.id] !== undefined) st.skillTree.nodes[n.id] = p.skArr[n.id] > 0 ? 1 : 0;
   });
+  st.skillTree.sp = "";
   sv("iom_skill_tree", JSON.stringify(st.skillTree));
   return true;
 }
@@ -379,16 +379,7 @@ function renderSkillDetail(n) {
   $("skDetTitle").textContent = n.n + (unl ? " ✅" : (isSkillAvail(n) ? " (Dostępny)" : " (Zablokowany)"));
   $("skDetCost").textContent = n.lv ? "OB " + n.lv : n.c + " SP";
   $("skDetDesc").textContent = n.d;
-  var bt = $("bSkToggle");
-  bt.style.display = (!unl && n.lv && n.lv > skOB) ? "none" : "inline-flex";
-  bt.textContent = unl ? "Odznacz (cofnij)" : (n.c ? "Odblokuj (" + n.c + " SP)" : "Zaznacz jako odblokowany");
-  bt.className = unl ? "rd cmp" : "grn cmp";
-  bt.onclick = function() {
-    st.skillTree.nodes[n.id] = unl ? 0 : 1;
-    sv("iom_skill_tree", JSON.stringify(st.skillTree));
-    renderSkillTree();
-    renderSkillDetail(n);
-  };
+
 }
 
 function renderSkillTree() {
@@ -695,6 +686,78 @@ function renTrk(p) {
   ].map(function(x) { return '<div class="chk' + (x[1] ? " dn" : "") + '">' + (x[1] ? "✅ " : "⬜ ") + esc(x[0]) + '</div>'; }).join("");
 }
 
+
+function iomLoadProgressHistory() {
+  try {
+    var rows = JSON.parse(localStorage.getItem("iom_progress_history") || "[]");
+    return Array.isArray(rows) ? rows : [];
+  } catch (e) { return []; }
+}
+function iomRecordProgress(p) {
+  if (!p || p.error) return;
+  var rows = iomLoadProgressHistory();
+  var snap = { at: Date.now(), ob: p.ob, floor: p.fl, dmg: p.dmg, armor: p.ar, skills: p.sk, pets: p.pets.Crab+p.pets.Dwarf+p.pets.Duck+p.pets.Rabbit, gem: p.gem.pk };
+  var last = rows[rows.length - 1];
+  if (last && last.ob === snap.ob && last.floor === snap.floor && last.dmg === snap.dmg && last.skills === snap.skills && last.pets === snap.pets && last.gem === snap.gem) return;
+  rows.push(snap);
+  rows = rows.slice(-40);
+  try { localStorage.setItem("iom_progress_history", JSON.stringify(rows)); } catch (e) {}
+}
+function renderIomInsights(p) {
+  var stats = $("iomDashStats"), recHost = $("iomRecommendations"), histHost = $("iomProgressHistory");
+  if (!stats || !recHost || !histHost) return;
+  if (!p || p.error) {
+    stats.innerHTML = '<div class="st">Wklej poprawny JSON z gry, aby zobaczyć analizę.</div>';
+    recHost.innerHTML = '<div class="st">Brak danych do rekomendacji.</div>';
+    histHost.innerHTML = '<div class="st">Historia zostanie utworzona automatycznie po imporcie zapisu.</div>';
+    $("iomRecCount").textContent = "—";
+    $("iomHistoryCount").textContent = "0 zapisów";
+    return;
+  }
+  var petsTotal = p.pets.Crab + p.pets.Dwarf + p.pets.Duck + p.pets.Rabbit;
+  stats.innerHTML =
+    tile("🏛️","Obelisk","OB #"+p.ob) +
+    tile("▦","Piętro","F"+p.fl+" · W"+p.w) +
+    tile("⛏️","Obrażenia kilofa",fn(p.dmg)) +
+    tile("🛡️","Redukcja pancerza",Math.round((1-p.ar)*100)+"%") +
+    tile("🌳","Drzewko",p.sk+"/"+SKILL_NODES.length) +
+    tile("🐾","Poziomy petów",petsTotal+"/40") +
+    tile("💎","Gem Pickaxe",p.gem.pk+"/10") +
+    tile("⚙️","Tempo ataku",p.spd.toFixed(2)+"/s");
+
+  var recs = [];
+  function add(priority,title,detail) { recs.push({priority:priority,title:title,detail:detail}); }
+  if (p.gem.pk < 10) add("WYSOKI","Dokończ ulepszenie Gem Pickaxe","Aktualnie "+p.gem.pk+"/10. To bezpośredni, mierzalny brak w danych zapisu.");
+  if (p.ob < 18) add("CEL ODBLOKOWANIA","Przygotuj się do OB 18","Ten próg odblokowuje Generator Paliwa. Aktualny postęp: OB "+p.ob+".");
+  else if (p.fu) {
+    var grades = p.fu.g.reduce(function(sum,x){return sum+x.g;},0);
+    if (grades < 40) add("ROZWÓJ SYSTEMU","Rozwijaj poziomy paliwa dronów","Łącznie "+grades+"/40 poziomów Grade odczytanych z JSON-a.");
+    add("ROZWÓJ SYSTEMU","Kontroluj Generator Węgla","Czas generowania: "+p.fu.sec+" s; mnożnik czasu paliwa ×"+p.fu.dur.toFixed(2)+".");
+  }
+  if (p.ob >= 19 && !p.hasV) add("DO SPRAWDZENIA","Sprawdź odblokowanie Veins","Zapis nie wykazuje odblokowanego systemu Veins.");
+  if (p.ob >= 19 && !p.hasSt) add("DO SPRAWDZENIA","Sprawdź rozwój Statues","W aktualnym JSON-ie nie wykryto aktywnych poziomów posągów.");
+  if (p.ob < 23) add("CEL ODBLOKOWANIA","Kolejny ważny próg: OB 23","Odblokowuje Stargazing. Aktualnie brakuje "+(23-p.ob)+" poziomów OB.");
+  else add("ROZWÓJ SYSTEMU","Wykorzystuj Stargazing","Spawn Rate ×"+p.starSp.toFixed(2)+"; Auto-Catch "+Math.round(p.starAC*(p.starAC<=1?100:1))+"%.");
+  if (p.sk < SKILL_NODES.length) {
+    var nextSkills = getSkillRecommendations();
+    if (nextSkills.length) add("DRZEWKO","Następne węzły umiejętności",nextSkills.slice(0,3).map(function(n){return n.n;}).join(" → "));
+  }
+  if (p.pets.Duck === 0 && p.ob >= 19) add("DO SPRAWDZENIA","Zweryfikuj rozwój Ducka","JSON wskazuje poziom 0; Duck jest powiązany z systemem Veins.");
+  if (p.pets.Rabbit === 0 && p.ob >= 19) add("DO SPRAWDZENIA","Zweryfikuj rozwój Rabbita","JSON wskazuje poziom 0; Rabbit jest powiązany z Contracts.");
+  if (!recs.length) add("DOBRY POSTĘP","Brak oczywistego braku w podstawowych kontrolach","Podstawowe progi i statystyki odczytane z tego JSON-a wyglądają na uzupełnione. AI może przeprowadzić głębszą analizę.");
+  $("iomRecCount").textContent = recs.length+" wskazówek";
+  recHost.innerHTML = recs.slice(0,6).map(function(r,i) {
+    return '<article class="iom-rec-row"><span class="iom-rec-index">'+(i+1)+'</span><div class="iom-rec-copy"><span class="iom-rec-priority">'+esc(r.priority)+'</span><b>'+esc(r.title)+'</b><p>'+esc(r.detail)+'</p></div></article>';
+  }).join("");
+
+  var rows = iomLoadProgressHistory();
+  $("iomHistoryCount").textContent = rows.length+" zapisów";
+  if (!rows.length) { histHost.innerHTML = '<div class="st">Brak historii — importuj zapis ponownie, aby rozpocząć śledzenie.</div>'; return; }
+  histHost.innerHTML = rows.slice(-5).reverse().map(function(x) {
+    return '<div class="iom-history-row"><span>OB #'+x.ob+' · F'+x.floor+'</span><b>'+fn(x.dmg)+' DMG</b><small>'+x.skills+' um. · '+x.pets+' poziomów petów</small><time>'+new Date(x.at).toLocaleString("pl-PL",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+'</time></div>';
+  }).join("");
+}
+
 function renProf(raw) {
   var p = parsJ(raw);
   renJsonCard(p, raw);
@@ -704,9 +767,11 @@ function renProf(raw) {
     gp.innerHTML = '<div class="st">Wklej zapis w zakładce Plan.</div>';
     gb.innerHTML = ""; gt.innerHTML = ""; gn.innerHTML = ""; $("cDyn").classList.add("hid");
     $("hOb").textContent = $("hCap").textContent = $("hFl").textContent = "-";
+    renderIomInsights(null);
     updOC(null); updCh(null); renStars(null); renTrk(null); renG(null); updFuelModule(null); return;
   }
-  if (p.error) { bg.textContent = "Błąd zapisu"; return; }
+  if (p.error) { bg.textContent = "Błąd zapisu"; renderIomInsights(null); return; }
+  iomRecordProgress(p); renderIomInsights(p);
   var pv = st.prevSnap;
   bg.textContent = p.ver + " | OB " + p.ob; $("pVer").textContent = p.ver;
   $("hOb").textContent = "#" + p.ob; $("hCap").textContent = p.cap; $("hFl").textContent = "F" + p.fl;
@@ -818,49 +883,6 @@ function appJ(raw, noti) {
   }
   if (noti) tst("❌ Błędny zapis"); return false;
 }
-
-// ---------- MULTI-ZDJĘCIA ----------
-function pImg(f) {
-  return new Promise(function(r) {
-    var fr = new FileReader();
-    fr.onload = function() {
-      var u = fr.result;
-      if (f.size <= 2e6) { r({ b: u.split(",")[1], m: f.type || "image/jpeg", u: u }); return; }
-      var im = new Image();
-      im.onload = function() {
-        var w = im.width, h = im.height, k = Math.min(1, 1920 / Math.max(w, h));
-        w = Math.round(w * k); h = Math.round(h * k);
-        var c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(im, 0, 0, w, h);
-        var d = c.toDataURL("image/jpeg", 0.9); r({ b: d.split(",")[1], m: "image/jpeg", u: d });
-      };
-      im.onerror = function() { r({ b: u.split(",")[1], m: f.type || "image/jpeg", u: u }); };
-      im.src = u;
-    };
-    fr.readAsDataURL(f);
-  });
-}
-
-function sImgs(pb, cb, inE, gr, cn, get, set) {
-  function rn() {
-    var l = get(); $(cn).textContent = l.length; $(cb).style.display = l.length ? "inline-flex" : "none"; $(gr).innerHTML = "";
-    l.forEach(function(it, i) {
-      var bx = document.createElement("div"); bx.className = "tbox"; bx.innerHTML = '<img src="' + it.u + '"/>';
-      var dl = document.createElement("button"); dl.type = "button"; dl.className = "tdel"; dl.textContent = "×";
-      dl.onclick = function() { set(get().filter(function(_, j) { return j !== i; })); rn(); };
-      bx.appendChild(dl); $(gr).appendChild(bx);
-    });
-  }
-  $(pb).onclick = function() { $(inE).click(); };
-  $(inE).onchange = async function() {
-    var fs = Array.prototype.slice.call($(inE).files || []), cur = get().slice(), left = 6 - cur.length;
-    if (!fs.length || left <= 0) { $(inE).value = ""; return; }
-    for (var i = 0; i < Math.min(left, fs.length); i++) cur.push(await pImg(fs[i]));
-    set(cur); rn(); $(inE).value = ""; tst("📷 " + cur.length + "/6");
-  };
-  $(cb).onclick = function() { set([]); $(inE).value = ""; rn(); };
-}
-sImgs("bPkM", "bClM", "inM", "grM", "cM", function() { return mImgs; }, function(v) { mImgs = v; });
-sImgs("bPkS", "bClS", "inS", "grS", "cS", function() { return sImgsArr; }, function(v) { sImgsArr = v; });
 
 // ---------- SILNIK AI + LIVE WEB (Z TIMEOUTAMI) ----------
 function fmtMd(md) {
@@ -1032,26 +1054,6 @@ async function wWiki(q) {
   return { t: h.map(function(x) { return "[Wiki: " + x.title + "]\n" + x.snippet.replace(/<[^>]+>/g, ""); }).join("\n\n"), u: h.map(function(x) { return "Wiki: " + x.title; }) };
 }
 
-$("bScanS").onclick = async function(e) {
-  sparks(e);
-  var k = ""; if (!aiReady()) { goT("t-set"); tst("⚠️ Skonfiguruj backend AI"); return; }
-  if (!sImgsArr.length) { tst("⚠️ Dodaj screeny z Drzewka!"); return; }
-  $("bScanS").disabled = true; $("lS").classList.add("act"); $("stS").textContent = "Skanuję Drzewko...";
-  try {
-    var ids = SKILL_NODES.map(function(n) { return n.id + "=" + n.n; }).join(", ");
-    var pr = 'Odczytaj ze screenów Skill Tree w Idle Obelisk Miner widoczne węzły (złota ramka = odblokowany 1, fioletowe kolce/ciemny = zablokowany 0) oraz aktualną liczbę Skill Points (SP). Zwróć TYLKO czysty JSON: {"sp":"5","nodes":{"0":1,"1":1,"7":0}}. Lista ID: ' + ids;
-    var pts = [{ text: pr }]; sImgsArr.forEach(function(im) { pts.push({ inline_data: { mime_type: im.m, data: im.b } }); });
-    var res = await cFB({ contents: [{ role: "user", parts: pts }] }, $("modS").value, k);
-    var txt = ((res.data.candidates && res.data.candidates[0] && res.data.candidates[0].content && res.data.candidates[0].content.parts) || []).map(function(x) { return x.text || ""; }).join("");
-    var j = JSON.parse(extJ(txt)), cnt = 0;
-    if (j.sp !== undefined && j.sp !== "") st.skillTree.sp = String(j.sp);
-    if (j.nodes) Object.keys(j.nodes).forEach(function(id) { st.skillTree.nodes[id] = j.nodes[id] ? 1 : 0; cnt++; });
-    sv("iom_skill_tree", JSON.stringify(st.skillTree)); renderSkillTree();
-    $("stS").textContent = "✅ Zaktualizowano " + cnt + " węzłów (" + res.used + ")!"; tst("🌳 Drzewko zaktualizowane (" + cnt + ")");
-  } catch (er) { $("stS").textContent = "Błąd skanowania: " + er.message; }
-  finally { $("bScanS").disabled = false; $("lS").classList.remove("act"); }
-};
-
 function renHE() {
   $("hCnt").textContent = st.history.length + " tur";
   var e = $("hEd");
@@ -1067,7 +1069,7 @@ function renHE() {
 
 async function runA() {
   var k = ""; if (!aiReady()) { goT("t-set"); tst("⚠️ Skonfiguruj backend AI"); return; }
-  var p = parsJ($("rawJson").value), btn = $("bAsk"), ld = $("lM"), lt = $("ltM"), stE = $("stM"), out = $("outM"), ims = mImgs;
+  var p = parsJ($("rawJson").value), btn = $("bAsk"), ld = $("lM"), lt = $("ltM"), stE = $("stM"), out = $("outM");
   var q = ($("uPr").value.trim() || "Co mam teraz zrobić krok po kroku?");
   btn.disabled = true; ld.classList.add("act"); var wc = "", wu = [], t0 = Date.now();
   try {
@@ -1096,9 +1098,7 @@ async function runA() {
       cts.push({ role: "user", parts: [{ text: t.user }] });
       cts.push({ role: "model", parts: [{ text: String(t.model || "").slice(0, 900) }] });
     });
-    var cp = [{ text: ut }];
-    ims.forEach(function(im) { cp.push({ inline_data: { mime_type: im.m, data: im.b } }); });
-    cts.push({ role: "user", parts: cp });
+    cts.push({ role: "user", parts: [{ text: ut }] });
 
     var res = await cFB(
       { system_instruction: { parts: [{ text: SYS }] }, contents: cts },
@@ -1110,7 +1110,7 @@ async function runA() {
     lRep = rep;
     var sec = ((Date.now() - t0) / 1000).toFixed(1);
     out.innerHTML = fmtMd(rep) + (wu.length ? '<div class="srcs">🌐 ' + wu.map(esc).join(" • ") + '</div>' : "");
-    stE.textContent = "Gotowe w " + sec + "s (" + res.used + (wu.length ? " + Web" : "") + (ims.length ? ", " + ims.length + " zdj." : "") + (res.fb ? " | fb: " + res.fb : "") + ")";
+    stE.textContent = "Gotowe w " + sec + "s (" + res.used + (wu.length ? " + Web" : "") + + (res.fb ? " | fb: " + res.fb : "") + ")";
     st.history.push({ user: q + (p && !p.error ? " | OB:" + p.ob : ""), model: rep });
     if (st.history.length > 12) st.history = st.history.slice(-12);
     sv("iom_history", JSON.stringify(st.history)); renHE(); tst("✅ Gotowe (" + sec + "s)!");
