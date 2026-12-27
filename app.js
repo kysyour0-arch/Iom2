@@ -1138,7 +1138,7 @@ function defSim() {
 
 var st = {
   tavilyKey: ld("iom_tavily_key", ""),
-  model: ld("iom_model", "gemini-4-hydrogen"),
+  model: ld("iom_model", "gpt-6.3-astra"),
   noFallback: ld("iom_no_fb", "0") === "1",
   useWeb: ld("iom_web_search", "1") === "1",
   lastJson: ld("iom_last_json", ""),
