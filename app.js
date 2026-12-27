@@ -752,8 +752,53 @@ function renProf(raw) {
   $("cDyn").classList.toggle("hid", !dy.length); $("gDyn").innerHTML = dy.join("");
 }
 
+
+// Duży zapis gry przechowujemy również w IndexedDB (większy limit niż localStorage).
+var IOM_GAME_DB = "iom2-local-data";
+function withGameStore(mode, callback) {
+  return new Promise(function(resolve, reject) {
+    if (!window.indexedDB) return reject(new Error("IndexedDB niedostępne"));
+    var request = window.indexedDB.open(IOM_GAME_DB, 1);
+    request.onupgradeneeded = function() {
+      var db = request.result;
+      if (!db.objectStoreNames.contains("saves")) db.createObjectStore("saves");
+    };
+    request.onerror = function() { reject(request.error || new Error("Nie można otworzyć lokalnej pamięci")); };
+    request.onsuccess = function() {
+      var db = request.result, tx;
+      try {
+        tx = db.transaction("saves", mode);
+        callback(tx.objectStore("saves"), resolve, reject);
+        tx.oncomplete = function() { db.close(); };
+        tx.onerror = function() { db.close(); reject(tx.error || new Error("Błąd zapisu lokalnego")); };
+        tx.onabort = function() { db.close(); reject(tx.error || new Error("Zapis lokalny przerwany")); };
+      } catch (e) { db.close(); reject(e); }
+    };
+  });
+}
+function savePersistentGameJson(raw) {
+  if (!raw) return clearPersistentGameJson();
+  withGameStore("readwrite", function(store) { store.put(raw, "lastGameJson"); }).catch(function() {
+    // localStorage pozostaje kopią zgodności dla starszych wersji aplikacji.
+  });
+}
+function clearPersistentGameJson() {
+  withGameStore("readwrite", function(store) { store.delete("lastGameJson"); }).catch(function() {});
+}
+function restorePersistentGameJson() {
+  return withGameStore("readonly", function(store, resolve, reject) {
+    var req = store.get("lastGameJson");
+    req.onsuccess = function() { resolve(req.result || ""); };
+    req.onerror = function() { reject(req.error || new Error("Nie można odczytać zapisu")); };
+  }).catch(function() { return ""; });
+}
+
 function appJ(raw, noti) {
-  var cl = extJ(raw); if (!cl) { sv("iom_last_json", ""); st.lastJson = ""; renProf(""); return false; }
+  var cl = extJ(raw); if (!cl) {
+    sv("iom_last_json", ""); st.lastJson = "";
+    clearPersistentGameJson();
+    renProf(""); return false;
+  }
   var p = parsJ(cl);
   if (p && !p.error) {
     var o = parsJ(st.lastJson), beat = o && !o.error && p.ob > o.ob;
@@ -761,7 +806,7 @@ function appJ(raw, noti) {
       st.prevSnap = { ob: o.ob, fl: o.fl, dmg: o.dmg, cap: o.bCap, bat: o.bat, ar: o.ar };
       sv("iom_prev_snap", JSON.stringify(st.prevSnap));
     }
-    st.lastJson = cl; $("rawJson").value = cl; sv("iom_last_json", cl);
+    st.lastJson = cl; $("rawJson").value = cl; sv("iom_last_json", cl); savePersistentGameJson(cl);
     if (beat) ensG(p, true);
     syncSkillFromJson(p);
     renderSkillTree();
@@ -865,17 +910,15 @@ function loadIomTurnstile() {
 
 async function getIomTurnstileToken() {
   await loadIomTurnstile();
-  var card = $("iomTurnstileCard");
   var target = $("iomTurnstileWidget");
-  if (!card || !target) throw new Error("Brak kontenera weryfikacji Turnstile.");
-  card.style.display = "block";
-  if (card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "center" });
+  if (!target) throw new Error("Brak kontenera weryfikacji Turnstile.");
   var tokenPromise = new Promise(function(resolve, reject) {
     iomTurnstilePending = { resolve: resolve, reject: reject };
   });
   var options = {
     sitekey: IOM_TURNSTILE_SITEKEY,
     action: "iom_ai_chat",
+    size: "invisible",
     callback: function(token) {
       if (iomTurnstilePending) {
         var pending = iomTurnstilePending;
@@ -903,6 +946,7 @@ async function getIomTurnstileToken() {
   } else {
     window.turnstile.reset(iomTurnstileWidgetId);
   }
+  window.turnstile.execute(iomTurnstileWidgetId);
   return tokenPromise;
 }
 
@@ -910,8 +954,6 @@ function resetIomTurnstile() {
   if (window.turnstile && iomTurnstileWidgetId !== null) {
     try { window.turnstile.reset(iomTurnstileWidgetId); } catch (e) {}
   }
-  var card = $("iomTurnstileCard");
-  if (card) card.style.display = "none";
 }
 
 async function cFB(b, pm, _unusedKey, onStatus) {
@@ -1172,6 +1214,13 @@ async function sendIomChat() {
 
 // Init & Bindings
 $("aiEndpoint").value = getAIEndpoint(); $("tavK").value = st.tavilyKey; $("modS").value = st.model; $("noFB").checked = st.noFallback; $("uWeb").checked = st.useWeb; $("rawJson").value = st.lastJson;
+// Przy starcie odtwarzamy pełny zapis i od razu odbudowujemy wszystkie widoki aplikacji.
+(function restoreGameOnStartup() {
+  restorePersistentGameJson().then(function(saved) {
+    var raw = saved || st.lastJson || "";
+    if (raw) appJ(raw, false);
+  });
+})();
 
 $("aiEndpoint").onchange = function() { localStorage.setItem("iom_ai_endpoint", $("aiEndpoint").value.trim().replace(/\/$/, "")); refH(); };
 $("tavK").oninput = function() { sv("iom_tavily_key", $("tavK").value.replace(/\s+/g, "")); };
