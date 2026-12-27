@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./icon-192.png"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="./style.css?v=14"/>
+<link rel="stylesheet" href="./style.css?v=15"/>
 </head>
 <body>
 <div class="bg-stars" id="bgStars"></div>
@@ -105,12 +105,6 @@
         <button class="sec cmp" id="bParse" type="button">🔍 Przelicz</button>
       </div>
 
-      <div class="row" style="margin-top:6px">
-        <button class="sec" id="bPkM" type="button">🖼️ Zdjęcia (<span id="cM">0</span>/6)</button>
-        <button class="sec" id="bClM" type="button" style="display:none">✖ Usuń</button>
-      </div>
-      <input type="file" id="inM" class="hid" accept="image/*" multiple/>
-      <div id="grM" class="pgrid"></div>
     </div>
 
     <div class="card">
@@ -141,6 +135,21 @@
 
   <!-- TAB 2: PROFIL -->
   <div class="tab" id="t-prof">
+    <section class="iom-dashboard card gh" id="iomDashboard">
+      <div class="iom-dash-heading">
+        <div><div class="iom-eyebrow">IOM INTELLIGENCE / ANALIZA ZAPISU</div><h2 class="iom-dash-title">Centrum dowodzenia</h2><p class="iom-dash-subtitle">Statystyki, wąskie gardła i następne cele wyliczane z importowanego JSON-a.</p></div>
+        <span class="iom-live-dot">LIVE JSON</span>
+      </div>
+      <div class="iom-dash-stats" id="iomDashStats"><div class="st">Wczytaj zapis gry, aby zbudować analizę konta.</div></div>
+      <div class="iom-recommendations">
+        <div class="iom-section-head"><div><div class="iom-eyebrow">NEXT BEST ACTIONS</div><h3>Co warto zrobić teraz?</h3></div><span class="bdg gd" id="iomRecCount">—</span></div>
+        <div id="iomRecommendations"><div class="st">Rekomendacje pojawią się po imporcie JSON-a.</div></div>
+      </div>
+      <div class="iom-history">
+        <div class="iom-section-head"><div><div class="iom-eyebrow">ACCOUNT TIMELINE</div><h3>Ostatnie zmiany konta</h3></div><span class="bdg" id="iomHistoryCount">0 zapisów</span></div>
+        <div id="iomProgressHistory"><div class="st">Historia zacznie zbierać dane po kolejnych importach JSON-a.</div></div>
+      </div>
+    </section>
     <div class="card gh">
       <div class="ch"><h2 class="ct px" style="color:var(--gd)">🎯 AKTUALNY CEL RUNU</h2><span class="bdg gd" id="gSB">OB ?</span></div>
       <div class="goal-main" id="gTit">Wklej zapis w Plan.</div>
@@ -203,16 +212,8 @@
     <div class="card gh">
       <div class="ch"><h2 class="ct px" style="color:var(--gd)">🌳 DRZEWKO UMIEJĘTNOŚCI</h2><span class="bdg gd" id="skTot">0/70</span></div>
       <div class="st" style="margin:0 0 6px">Synchronizuje się automatycznie po wczytaniu zapisu z gry.</div>
-      <div class="row">
-        <button class="sec" id="bSyncSkJ" type="button">🔄 Odśwież z JSON</button>
-        <button class="sec" id="bPkS" type="button">📷 Screeny (<span id="cS">0</span>/6)</button>
-        <button class="sec" id="bClS" type="button" style="display:none">✖ Usuń</button>
-      </div>
-      <input type="file" id="inS" class="hid" accept="image/*" multiple/>
-      <div id="grS" class="pgrid"></div>
-      <button class="gld px" id="bScanS" type="button">🤖 ODCZYTAJ DRZEWKO ZE ZDJĘĆ</button>
-      <div class="lw" id="lS"><div class="ltop"><span id="ltS">Skanuję Drzewko...</span></div><div class="pt"><div class="pb2"></div></div></div>
-      <div id="stS" class="st"></div>
+      <div class="st" style="margin:0 0 6px">Drzewko jest synchronizowane bezpośrednio z JSON-em. Dane nie są nadpisywane ręcznie.</div>
+      <button class="sec" id="bSyncSkJ" type="button">🔄 Odśwież z JSON</button>
     </div>
 
     <div class="card" id="skRecCard">
@@ -224,7 +225,6 @@
     <div class="card" id="skDetailCard">
       <div class="ch"><h2 class="ct px" id="skDetTitle">Stuknij węzeł poniżej</h2><span class="bdg" id="skDetCost">-</span></div>
       <div id="skDetDesc" class="st">Kliknij dowolną ikonę na drzewku, żeby zobaczyć efekt i koszt SP.</div>
-      <button class="grn cmp" id="bSkToggle" type="button" style="display:none;margin-top:7px">Odblokuj / Odznacz</button>
     </div>
 
     <div class="card" style="padding:8px;overflow-x:auto">
@@ -352,6 +352,6 @@
 <div class="mbd" id="mM"><div class="mdl"><h2 class="ct px" id="mTi" style="margin-bottom:6px">Pamięć</h2><textarea id="mTx" style="min-height:140px"></textarea><div class="row"><button class="grn" id="mOk" type="button">OK</button><button class="sec" id="mNo" type="button">Zamknij</button></div></div></div>
 <div class="toast" id="tst"></div>
 <script src="./data.js"></script>
-<script src="./app.js?v=32"></script>
+<script src="./app.js?v=33"></script>
 </body>
 </html>
