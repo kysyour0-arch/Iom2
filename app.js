@@ -1081,7 +1081,7 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
 
 /* ==================== GAME WIKI ==================== */
 (function initGameWiki() {
-  var api = "https://shminer.miraheze.org/w/api.php";
+  var api = "https://idleobeliskminer.wiki.gg/api.php";
   var history = [], currentTitle = "", loaded = false, busy = false;
   var $w = function(id) { return document.getElementById(id); };
   if (!$w("wikiSearchBtn")) return;
@@ -1168,13 +1168,24 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
     busy = true; show("results"); $w("wikiResultsTitle").textContent = "Kategoria: " + category;
     $w("wikiResults").replaceChildren(); setStatus("Wczytywanie kategorii…");
     try {
-      var data = await request({action:"query",list:"categorymembers",cmtitle:"Category:"+category,cmlimit:100,cmtype:"page|subcat"});
+      var data = await request({action:"query",list:"categorymembers",cmtitle:"Category:"+category,cmlimit:"max",cmtype:"page|subcat"});
       var items = data.query && data.query.categorymembers || [];
       items.forEach(function(item) {
-        $w("wikiResults").appendChild(makeButton(item.ns === 14 ? item.title.replace(/^Category:/, "") : item.title, item.ns === 14 ? "Podkategoria" : "Artykuł", item.ns === 14 ? "category" : "article"));
+        var title = item.title || "";
+        var isCategory = item.ns === 14 || title.indexOf("Category:") === 0;
+        $w("wikiResults").appendChild(makeButton(isCategory ? title.replace(/^Category:/, "") : title, isCategory ? "Podkategoria" : "Artykuł", isCategory ? "category" : "article"));
       });
-      if (!items.length) $w("wikiResults").textContent = "Ta kategoria nie zawiera widocznych artykułów.";
-      setStatus("Elementy kategorii: " + items.length);
+      if (!items.length) {
+        var fallback = await request({action:"query",list:"search",srsearch:category,srlimit:30});
+        var matches = fallback.query && fallback.query.search || [];
+        matches.forEach(function(item) {
+          $w("wikiResults").appendChild(makeButton(item.title, item.snippet ? item.snippet.replace(/<[^>]*>/g,"").replace(/&quot;/g,'"').replace(/&amp;/g,"&") : "Artykuł powiązany z kategorią", "article"));
+        });
+        if (!matches.length) $w("wikiResults").textContent = "Nie znaleziono artykułów dla tej kategorii. Spróbuj wyszukać jej nazwę.";
+        setStatus("Artykuły powiązane: " + matches.length);
+      } else {
+        setStatus("Elementy kategorii: " + items.length);
+      }
     } catch(e) { setStatus("Błąd kategorii: " + e.message, true); }
     finally { busy = false; }
   }
