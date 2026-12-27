@@ -1,0 +1,7 @@
+name = "iom-ai"
+main = "worker/index.js"
+compatibility_date = "2026-12-27"
+
+[vars]
+APP_ORIGIN = "https://kysyour0-arch.github.io"
+OPENAI_MODEL = "gpt-6.3-astra"
