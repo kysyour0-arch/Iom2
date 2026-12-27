@@ -293,6 +293,31 @@
     </div>
   </div>
 
+  <!-- TAB 7: ASYSTENT AI -->
+  <div class="tab" id="t-ai">
+    <div class="card ai-chat-shell">
+      <div class="ai-chat-head">
+        <div>
+          <div class="ai-kicker">IOM INTELLIGENCE</div>
+          <h2 class="ct px">🤖 ASYSTENT AI</h2>
+          <p>Porozmawiaj o strategii, ulepszeniach, obeliskach i postępach w grze.</p>
+        </div>
+        <span class="bdg gd">GEMINI</span>
+      </div>
+      <div class="ai-chat-note">Asystent może korzystać z Twojego aktualnego zapisu gry wczytanego w zakładce Plan. Klucz API pozostaje po stronie Cloudflare.</div>
+      <div id="aiChatMessages" class="ai-chat-messages" aria-live="polite">
+        <div class="ai-chat-empty">Cześć! Jestem asystentem IOM. Zapytaj mnie o strategię lub swój kolejny krok.</div>
+      </div>
+      <div id="aiChatStatus" class="ai-chat-status" role="status">Gotowy do rozmowy.</div>
+      <label class="ai-chat-label" for="aiChatInput">Twoja wiadomość</label>
+      <textarea id="aiChatInput" class="ai-chat-input" rows="3" placeholder="Np. Jak najlepiej przygotować się do kolejnego obelisku?"></textarea>
+      <div class="ai-chat-actions">
+        <button class="grn px" id="aiChatSend" type="button">Wyślij wiadomość →</button>
+        <button class="sec" id="aiChatClear" type="button">Wyczyść czat</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TAB 5: OPCJE -->
   <div class="tab" id="t-set">
     <div class="card">
@@ -326,6 +351,7 @@
   <button class="nb" data-t="t-fuel" type="button" aria-label="Paliwo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11v17M3 21h15M8 7h5v5H8zM16 8h2l2 3v6a2 2 0 0 0 4 0v-5l-2-2"/></svg><span>Paliwo</span></button>
   <button class="nb" data-t="t-set" type="button" aria-label="Opcje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2 2.2 3-.1.8 2.8 2.6 1.5-.8 2.9.8 2.8-2.6 1.5-.8 2.8-3-.1L12 22l-2-2.2-3 .1-.8-2.8-2.6-1.5.8-2.9-.8-2.8 2.6-1.5.8-2.8 3 .1L12 3Z"/><circle cx="12" cy="12" r="3"/></svg><span>Opcje</span></button>
   <button class="nb" data-t="t-wiki" type="button" aria-label="Wiki"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 6h13M8 9h8M8 12h7M8 15h5"/></svg><span>Wiki</span></button>
+  <button class="nb" data-t="t-ai" type="button" aria-label="Asystent AI"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a7 7 0 0 0-4 12.75V19h8v-3.25A7 7 0 0 0 12 3Z"/><path d="M9 22h6M9 8h.01M15 8h.01M9 12h6M12 6v1"/></svg><span>Asystent AI</span></button>
 </nav>
 
 <div class="mbd" id="mM"><div class="mdl"><h2 class="ct px" id="mTi" style="margin-bottom:6px">Pamięć</h2><textarea id="mTx" style="min-height:140px"></textarea><div class="row"><button class="grn" id="mOk" type="button">OK</button><button class="sec" id="mNo" type="button">Zamknij</button></div></div></div>
