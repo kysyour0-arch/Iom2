@@ -76,13 +76,23 @@ export default {
       contents,
       generationConfig: { maxOutputTokens: Math.min(Math.max(Number(payload.max_output_tokens) || 1200, 100), 3000), temperature: 0.7 }
     };
-    let upstream;
-    const geminiUrl = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
-    // Gemini Free Tier can occasionally respond slowly or return 503 during capacity spikes.
-    // Keep each attempt bounded and retry one transient overload response.
-    for (let attempt = 0; attempt < 2; attempt++) {
+    let upstream = null;
+    let usedModel = model;
+    let timedOut = false;
+    const fallbackModel = env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite";
+    const modelAttempts = [
+      { name: model, timeoutMs: 22000 },
+      ...(fallbackModel !== model ? [{ name: fallbackModel, timeoutMs: 32000 }] : [])
+    ];
+
+    // Keep the preferred model, but switch to the lighter free-tier model if it stalls or is overloaded.
+    for (let index = 0; index < modelAttempts.length; index++) {
+      const attempt = modelAttempts[index];
+      usedModel = attempt.name;
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 48000);
+      const startedAt = Date.now();
+      const timeout = setTimeout(() => controller.abort(), attempt.timeoutMs);
+      const geminiUrl = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(attempt.name) + ":generateContent";
       try {
         upstream = await fetch(geminiUrl, {
           method: "POST",
@@ -90,16 +100,34 @@ export default {
           body: JSON.stringify(body),
           signal: controller.signal
         });
-      } catch {
+      } catch (error) {
         if (controller.signal.aborted) {
-          return json({ error: "Google Gemini nie odpowiedziało w ciągu 48 sekund. Spróbuj ponownie za chwilę." }, 504, cors);
+          timedOut = true;
+          console.warn("Gemini request timed out", { model: attempt.name, elapsedMs: Date.now() - startedAt });
+        } else {
+          console.error("Gemini transport error", { model: attempt.name, message: String(error && error.message || error) });
         }
-        return json({ error: "Nie udało się połączyć z Google Gemini." }, 502, cors);
+        upstream = null;
+        continue;
       } finally {
         clearTimeout(timeout);
       }
-      if (![502, 503, 504].includes(upstream.status) || attempt === 1) break;
-      await new Promise(resolve => setTimeout(resolve, 1200));
+
+      if (upstream.ok) break;
+      if ([502, 503, 504].includes(upstream.status) && index < modelAttempts.length - 1) {
+        console.warn("Gemini temporary upstream error; trying fallback", { model: attempt.name, status: upstream.status });
+        upstream = null;
+        continue;
+      }
+      break;
+    }
+
+    if (!upstream) {
+      return json({
+        error: timedOut
+          ? "Gemini nie odpowiedziało na czas — próba z modelem zapasowym również się nie powiodła. Spróbuj ponownie za chwilę."
+          : "Nie udało się połączyć z Google Gemini ani z modelem zapasowym."
+      }, timedOut ? 504 : 502, cors);
     }
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
@@ -109,6 +137,6 @@ export default {
     const outputText = (((data.candidates || [])[0] || {}).content || {}).parts || [];
     const answer = outputText.map(part => part.text || "").join("");
     if (!answer.trim()) return json({ error: "Gemini nie zwróciło tekstowej odpowiedzi." }, 502, cors);
-    return json({ output_text: answer, model: data.modelVersion || model }, 200, cors);
+    return json({ output_text: answer, model: data.modelVersion || usedModel }, 200, cors);
   }
 };
