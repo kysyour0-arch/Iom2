@@ -1386,52 +1386,109 @@ async function wikiOpenCategory(category, addHistory) {
     }
   }
 }
+function wikiDecodePart(value) {
+  try { return decodeURIComponent(String(value || "").replace(/\\+/g, " ")); }
+  catch (_) { return String(value || "").replace(/_/g, " "); }
+}
 function wikiCleanArticle(html) {
   var parser = new DOMParser();
   var doc = parser.parseFromString(html || "", "text/html");
   doc.querySelectorAll("script,style,iframe,form,button,.mw-editsection,.navbox,.metadata,.reference,.reflist,.printfooter").forEach(function(node){ node.remove(); });
   doc.querySelectorAll("a").forEach(function(a) {
     var href = a.getAttribute("href") || "";
-    if (href.indexOf("/wiki/") === 0) {
-      a.dataset.wikiTitle = decodeURIComponent(href.slice(6).replace(/_/g," "));
-      a.setAttribute("href", "#wiki");
-    } else if (href.indexOf("http") === 0) {
-      a.setAttribute("target","_blank");
-      a.setAttribute("rel","noopener noreferrer");
-    } else {
+    if (!href || href.charAt(0) === "#") return;
+    try {
+      var url = new URL(href, "https://shminer.miraheze.org/");
+      if (url.hostname === "shminer.miraheze.org") {
+        var title = "";
+        var match = url.pathname.match(/\\/wiki\\/(.+)$/);
+        if (match) title = wikiDecodePart(match[1]).replace(/_/g, " ");
+        if (!title && /\\/w\\/index\\.php$/.test(url.pathname)) title = url.searchParams.get("title") || "";
+        if (title) {
+          a.dataset.wikiTitle = title;
+          if (url.hash) a.dataset.wikiSection = wikiDecodePart(url.hash.slice(1));
+          a.setAttribute("href", "#wiki-internal-link");
+          return;
+        }
+        // Link do kotwicy lub innej lokalnej ścieżki pozostaje lokalny.
+        if (url.hash) {
+          a.setAttribute("href", url.hash);
+          return;
+        }
+      }
+      if (url.protocol === "http:" || url.protocol === "https:") {
+        a.setAttribute("href", url.href);
+        a.setAttribute("target", "_blank");
+        a.setAttribute("rel", "noopener noreferrer");
+      } else {
+        a.removeAttribute("href");
+      }
+    } catch (_) {
       a.removeAttribute("href");
     }
   });
   doc.querySelectorAll("img").forEach(function(img) {
     var src = img.getAttribute("src") || "";
     if (src.indexOf("//") === 0) img.setAttribute("src","https:" + src);
+    else if (src.charAt(0) === "/") img.setAttribute("src","https://shminer.miraheze.org" + src);
     img.removeAttribute("srcset");
     img.style.maxWidth = "100%";
     img.style.height = "auto";
   });
   return doc.body.innerHTML;
 }
-async function wikiOpenArticle(title, addHistory) {
+function wikiScrollToSection(section) {
+  if (!section) return false;
+  var content = $("wikiArticleView").querySelector(".wiki-content");
+  if (!content) return false;
+  var wanted = wikiDecodePart(section).replace(/_/g, " ").toLowerCase();
+  var nodes = content.querySelectorAll("[id],a[name]");
+  var target = null;
+  nodes.forEach(function(node) {
+    if (target) return;
+    var id = node.id || node.getAttribute("name") || "";
+    var normalized = wikiDecodePart(id).replace(/_/g, " ").toLowerCase();
+    if (normalized === wanted) target = node;
+  });
+  if (!target) {
+    var headings = content.querySelectorAll("h1,h2,h3,h4,h5,h6");
+    headings.forEach(function(node) {
+      if (target) return;
+      if ((node.textContent || "").trim().toLowerCase() === wanted) target = node;
+    });
+  }
+  if (target) {
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    return true;
+  }
+  return false;
+}
+async function wikiOpenArticle(title, addHistory, section) {
   title = String(title || "").trim();
   if (!title) return;
+  var article = $("wikiArticleView");
+  if (!article.hidden && article.dataset.title === title && section) {
+    if (!wikiScrollToSection(section)) wikiStatus("Nie znaleziono sekcji: " + section);
+    return;
+  }
   if (addHistory !== false) {
-    var current = $("wikiArticleView").hidden
+    var current = article.hidden
       ? { view: $("wikiResultsView").hidden ? "home" : "results", title: $("wikiResultsTitle").textContent, query: iomWiki.lastSearch }
-      : { view:"article", title: $("wikiArticleView").dataset.title };
+      : { view:"article", title: article.dataset.title, section: article.dataset.section || "" };
     iomWiki.history.push(current);
     if (iomWiki.history.length > 30) iomWiki.history.shift();
   }
   $("wikiHomeView").hidden = true;
   $("wikiResultsView").hidden = true;
-  var article = $("wikiArticleView");
   article.hidden = false;
   article.dataset.title = title;
+  article.dataset.section = section || "";
   article.innerHTML = '<div class="wiki-status">Otwieram artykuł…</div>';
   $("wikiBackBtn").disabled = iomWiki.history.length === 0;
   wikiStatus("Otwieram artykuł: " + title + "…");
   try {
     var data = await wikiApi({ action:"parse", page:title, prop:"text|displaytitle", disableeditsection:"1" }, 15000);
-    if (!data.parse) throw new Error("Wiki nie zwróciło treści artykułu.");
+    if (!data.parse) throw new Error("Wiki nie zwróciła treści artykułu.");
     var heading = document.createElement("h2");
     heading.className = "wiki-article-title";
     heading.textContent = data.parse.title || title;
@@ -1440,6 +1497,11 @@ async function wikiOpenArticle(title, addHistory) {
     content.innerHTML = wikiCleanArticle(data.parse.text || "");
     article.textContent = "";
     article.append(heading, content);
+    if (section) {
+      window.setTimeout(function() {
+        if (!wikiScrollToSection(section)) wikiStatus("Artykuł otwarty, ale nie znaleziono sekcji: " + section);
+      }, 80);
+    }
     wikiStatus("Artykuł załadowany: " + (data.parse.title || title));
   } catch (error) {
     article.textContent = "";
@@ -1453,7 +1515,7 @@ function wikiBack() {
   var previous = iomWiki.history.pop();
   if (!previous) { wikiShowHome(); return; }
   $("wikiBackBtn").disabled = iomWiki.history.length === 0;
-  if (previous.view === "article") wikiOpenArticle(previous.title, false);
+  if (previous.view === "article") wikiOpenArticle(previous.title, false, previous.section);
   else if (previous.view === "results" && previous.category) {
     wikiOpenCategory(previous.category, false);
   } else if (previous.view === "results" && previous.query) {
@@ -1491,7 +1553,7 @@ function wikiInit() {
     var link = event.target.closest("[data-wiki-title]");
     if (link) {
       event.preventDefault();
-      wikiOpenArticle(link.dataset.wikiTitle);
+      wikiOpenArticle(link.dataset.wikiTitle, true, link.dataset.wikiSection || "");
       return;
     }
     var item = event.target.closest("[data-wiki-action]");
