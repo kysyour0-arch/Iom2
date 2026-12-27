@@ -83,7 +83,7 @@ function defSim() {
 
 var st = {
   tavilyKey: ld("iom_tavily_key", ""),
-  model: ld("iom_model", "gpt-6.3-astra"),
+  model: ld("iom_model", "gemini-3.8-flash"),
   noFallback: ld("iom_no_fb", "0") === "1",
   useWeb: ld("iom_web_search", "1") === "1",
   lastJson: ld("iom_last_json", ""),
@@ -902,7 +902,7 @@ async function cFB(b, pm, _unusedKey, onStatus) {
     var response = await fetchTO(endpoint + "/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: pm || "gpt-6.3-astra", instructions: system, input: messages, max_output_tokens: 1200, turnstileToken: turnstileToken })
+      body: JSON.stringify({ model: pm || "gemini-3.8-flash", instructions: system, input: messages, max_output_tokens: 1200, turnstileToken: turnstileToken })
     }, 60000);
     var data = await response.json().catch(function() { return {}; });
     if (!response.ok) throw new Error((data && data.error) || ("Backend AI HTTP " + response.status));
@@ -915,7 +915,7 @@ async function cFB(b, pm, _unusedKey, onStatus) {
     if (!answer.trim()) throw new Error("Model zwrócił pustą odpowiedź.");
     return {
       data: { candidates: [{ content: { parts: [{ text: answer }] } }] },
-      used: data.model || pm || "OpenAI",
+      used: data.model || pm || "Google Gemini",
       fb: ""
     };
   } finally {
@@ -1129,7 +1129,7 @@ $("bFMod").onclick = async function() {
     var r = await fetchTO(endpoint + "/health", {}, 10000);
     var d = await r.json();
     if (!r.ok || !d.ok) throw new Error(d.error || ("HTTP " + r.status));
-    $("apiS").textContent = "✅ Backend AI działa. Model: " + (d.model || "OpenAI");
+    $("apiS").textContent = "✅ Backend AI działa. Model: " + (d.model || "Google Gemini");
     tst("Połączenie z AI działa");
   } catch (e) { $("apiS").textContent = "❌ " + e.message; }
 };ndow.onerror = function(m, s, l) {
@@ -1216,7 +1216,7 @@ function defSim() {
 
 var st = {
   tavilyKey: ld("iom_tavily_key", ""),
-  model: ld("iom_model", "gpt-6.3-astra"),
+  model: ld("iom_model", "gemini-3.8-flash"),
   noFallback: ld("iom_no_fb", "0") === "1",
   useWeb: ld("iom_web_search", "1") === "1",
   lastJson: ld("iom_last_json", ""),
@@ -1961,7 +1961,7 @@ async function cFB(b, pm, _unusedKey, onStatus) {
   var response = await fetchTO(endpoint + "/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ model: pm || "gpt-6.3-astra", instructions: system, input: messages, max_output_tokens: 1200 })
+    body: JSON.stringify({ model: pm || "gemini-3.8-flash", instructions: system, input: messages, max_output_tokens: 1200 })
   }, 60000);
   var data = await response.json().catch(function() { return {}; });
   if (!response.ok) throw new Error((data && data.error) || ("Backend AI HTTP " + response.status));
@@ -1974,7 +1974,7 @@ async function cFB(b, pm, _unusedKey, onStatus) {
   if (!answer.trim()) throw new Error("Model zwrócił pustą odpowiedź.");
   return {
     data: { candidates: [{ content: { parts: [{ text: answer }] } }] },
-    used: data.model || pm || "OpenAI",
+    used: data.model || pm || "Google Gemini",
     fb: ""
   };
 }
@@ -2185,7 +2185,7 @@ $("bFMod").onclick = async function() {
     var r = await fetchTO(endpoint + "/health", {}, 10000);
     var d = await r.json();
     if (!r.ok || !d.ok) throw new Error(d.error || ("HTTP " + r.status));
-    $("apiS").textContent = "✅ Backend AI działa. Model: " + (d.model || "OpenAI");
+    $("apiS").textContent = "✅ Backend AI działa. Model: " + (d.model || "Google Gemini");
     tst("Połączenie z AI działa");
   } catch (e) { $("apiS").textContent = "❌ " + e.message; }
 };
