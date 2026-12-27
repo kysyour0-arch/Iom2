@@ -1222,7 +1222,7 @@ $("iomAskAi").onclick = function() {
 
 /* IOM WIKI MODULE — live MediaWiki API */
 var iomWiki = { history: [], categories: [], ready: false, loading: false, lastSearch: "" };
-var IOM_WIKI_API = "https://idleobeliskminer.wiki.gg/api.php";
+var IOM_WIKI_API = "https://iom-ai.iom2.workers.dev/api/wiki";
 var IOM_WIKI_TOPICS = [
   ["⛏️","Pickaxes","Pickaxe"],["🏛️","Obelisks","Obelisk"],
   ["🐾","Pets","Pets"],["🤖","Drones","Drones"],
