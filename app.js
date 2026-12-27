@@ -1110,7 +1110,7 @@ async function runA() {
     lRep = rep;
     var sec = ((Date.now() - t0) / 1000).toFixed(1);
     out.innerHTML = fmtMd(rep) + (wu.length ? '<div class="srcs">🌐 ' + wu.map(esc).join(" • ") + '</div>' : "");
-    stE.textContent = "Gotowe w " + sec + "s (" + res.used + (wu.length ? " + Web" : "") + + (res.fb ? " | fb: " + res.fb : "") + ")";
+    stE.textContent = "Gotowe w " + sec + "s (" + res.used + (wu.length ? " + Web" : "") + (res.fb ? " | fb: " + res.fb : "") + ")";
     st.history.push({ user: q + (p && !p.error ? " | OB:" + p.ob : ""), model: rep });
     if (st.history.length > 12) st.history = st.history.slice(-12);
     sv("iom_history", JSON.stringify(st.history)); renHE(); tst("✅ Gotowe (" + sec + "s)!");
