@@ -769,7 +769,7 @@ function withGameStore(mode, callback) {
       try {
         tx = db.transaction("saves", mode);
         callback(tx.objectStore("saves"), resolve, reject);
-        tx.oncomplete = function() { db.close(); };
+        tx.oncomplete = function() { db.close(); resolve(); };
         tx.onerror = function() { db.close(); reject(tx.error || new Error("Błąd zapisu lokalnego")); };
         tx.onabort = function() { db.close(); reject(tx.error || new Error("Zapis lokalny przerwany")); };
       } catch (e) { db.close(); reject(e); }
