@@ -1171,7 +1171,7 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
       var data = await request({action:"query",list:"categorymembers",cmtitle:"Category:"+category,cmlimit:100,cmtype:"page|subcat"});
       var items = data.query && data.query.categorymembers || [];
       items.forEach(function(item) {
-        $w("wikiResults").appendChild(makeButton(item.title, item.ns === 14 ? "Podkategoria" : "Artykuł", item.ns === 14 ? "category" : "article"));
+        $w("wikiResults").appendChild(makeButton(item.ns === 14 ? item.title.replace(/^Category:/, "") : item.title, item.ns === 14 ? "Podkategoria" : "Artykuł", item.ns === 14 ? "category" : "article"));
       });
       if (!items.length) $w("wikiResults").textContent = "Ta kategoria nie zawiera widocznych artykułów.";
       setStatus("Elementy kategorii: " + items.length);
