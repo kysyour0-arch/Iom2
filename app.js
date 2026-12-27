@@ -1581,6 +1581,7 @@ function wikiInit() {
     if (!item) return;
     var value = item.dataset.wikiValue;
     if (item.dataset.wikiAction === "category") wikiOpenCategory(value);
+    else if (item.dataset.wikiAction === "article") wikiOpenArticle(value, true);
     else wikiSearch(value);
   });
   wikiLoadHome(false);
