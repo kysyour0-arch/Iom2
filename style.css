@@ -1526,3 +1526,7 @@ button:disabled { filter:grayscale(.45); opacity:.58; }
   .ai-chat-actions { flex-wrap:wrap; }
   .ai-chat-actions button { min-height:42px; }
 }
+
+
+/* Turnstile invisible: weryfikacja działa w tle bez widocznego panelu i przewijania strony. */
+.iom-turnstile-hidden{position:fixed!important;left:-10000px!important;top:0!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important;}
