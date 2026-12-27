@@ -1219,6 +1219,285 @@ $("iomAskAi").onclick = function() {
   $("aiChatInput").focus();
 };
 
+
+/* IOM WIKI MODULE — live MediaWiki API */
+var iomWiki = { history: [], categories: [], ready: false, loading: false, lastSearch: "" };
+var IOM_WIKI_API = "https://idleobeliskminer.wiki.gg/api.php";
+var IOM_WIKI_TOPICS = [
+  ["⛏️","Pickaxes","Pickaxe"],["🏛️","Obelisks","Obelisk"],
+  ["🐾","Pets","Pets"],["🤖","Drones","Drones"],
+  ["🌳","Skill Tree","Skill Tree"],["✨","Stargazing","Stargazing"],
+  ["⛽","Fuel & Generator","Fuel"],["💣","Bombs","Bombs"],
+  ["🗿","Statues","Statues"],["🎴","Cards","Cards"],
+  ["🏆","Challenges","Challenges"],["💎","Gems & Ores","Ores"]
+];
+
+function wikiStatus(message, isError) {
+  var el = $("wikiStatus");
+  if (!el) return;
+  el.textContent = message;
+  el.classList.toggle("error", !!isError);
+}
+async function wikiApi(params, timeout) {
+  var query = new URLSearchParams(Object.assign({ format:"json", formatversion:"2", origin:"*" }, params));
+  var response = await fetchTO(IOM_WIKI_API + "?" + query.toString(), {}, timeout || 10000);
+  var data = await response.json().catch(function(){ return {}; });
+  if (!response.ok || data.error) throw new Error((data.error && data.error.info) || ("Wiki HTTP " + response.status));
+  return data;
+}
+function wikiMakeCard(title, subtitle, icon, kind, value) {
+  var button = document.createElement("button");
+  button.type = "button";
+  button.className = kind === "topic" ? "wiki-topic" : "wiki-result";
+  button.dataset.wikiAction = kind === "category" ? "category" : "article";
+  button.dataset.wikiValue = value || title;
+  var ico = document.createElement("span");
+  ico.className = kind === "topic" ? "wiki-topic-icon" : "wiki-result-icon";
+  ico.textContent = icon || "📘";
+  var copy = document.createElement("span");
+  copy.className = kind === "topic" ? "" : "wiki-result-copy";
+  var strong = document.createElement("b");
+  strong.textContent = title;
+  copy.appendChild(strong);
+  if (subtitle) {
+    var small = document.createElement("small");
+    small.textContent = subtitle;
+    copy.appendChild(small);
+  }
+  var arrow = document.createElement("i");
+  arrow.className = kind === "topic" ? "" : "wiki-result-arrow";
+  arrow.textContent = "›";
+  button.append(ico, copy, arrow);
+  return button;
+}
+function wikiRenderTopics() {
+  var host = $("wikiTopics");
+  if (!host) return;
+  host.textContent = "";
+  IOM_WIKI_TOPICS.forEach(function(item) {
+    host.appendChild(wikiMakeCard(item[1], "Otwórz artykuły z tego obszaru", item[0], "topic", item[2]));
+  });
+  var count = $("wikiShortcutCount");
+  if (count) count.textContent = IOM_WIKI_TOPICS.length + " skrótów";
+}
+function wikiRenderCategories(categories) {
+  var host = $("wikiCategories");
+  if (!host) return;
+  host.textContent = "";
+  categories.forEach(function(item) {
+    var name = typeof item === "string" ? item : item.category;
+    if (!name) return;
+    host.appendChild(wikiMakeCard(name.replace(/_/g," "), "Zobacz artykuły w kategorii", "▦", "category", name));
+  });
+  var count = $("wikiCategoryCount");
+  if (count) count.textContent = categories.length + " kategorii";
+  if (!categories.length) host.textContent = "Wiki nie zwróciło kategorii.";
+}
+function wikiRenderFeatured(pages) {
+  var host = $("wikiFeatured");
+  if (!host) return;
+  host.textContent = "";
+  (pages || []).forEach(function(page) {
+    host.appendChild(wikiMakeCard(page.title, "Artykuł z oficjalnej Wiki gry", "📖", "article", page.title));
+  });
+}
+function wikiShowHome() {
+  $("wikiHomeView").hidden = false;
+  $("wikiResultsView").hidden = true;
+  $("wikiArticleView").hidden = true;
+  $("wikiBackBtn").disabled = iomWiki.history.length === 0;
+  $("wikiResults").textContent = "";
+}
+function wikiShowResults(title, pages) {
+  $("wikiHomeView").hidden = true;
+  $("wikiResultsView").hidden = false;
+  $("wikiArticleView").hidden = true;
+  $("wikiResultsTitle").textContent = title;
+  var host = $("wikiResults");
+  host.textContent = "";
+  if (!pages.length) {
+    host.textContent = "Brak wyników. Spróbuj innej nazwy.";
+  } else {
+    pages.forEach(function(page) {
+      host.appendChild(wikiMakeCard(page.title, (page.snippet || page.description || "Otwórz artykuł").replace(/<[^>]*>/g,""), "📘", "article", page.title));
+    });
+  }
+  $("wikiBackBtn").disabled = iomWiki.history.length === 0;
+}
+async function wikiLoadHome(force) {
+  if (iomWiki.loading || (iomWiki.ready && !force)) return;
+  iomWiki.loading = true;
+  wikiStatus("Pobieram kategorie i polecane artykuły z Wiki…");
+  wikiRenderTopics();
+  try {
+    var results = await Promise.all([
+      wikiApi({ action:"query", list:"allcategories", aclimit:"40", acdir:"ascending" }, 12000),
+      wikiApi({ action:"query", list:"random", rnnamespace:"0", rnlimit:"5" }, 12000)
+    ]);
+    iomWiki.categories = (results[0].query && results[0].query.allcategories) || [];
+    wikiRenderCategories(iomWiki.categories);
+    wikiRenderFeatured((results[1].query && results[1].query.random) || []);
+    iomWiki.ready = true;
+    wikiStatus("Połączono z Wiki Idle Obelisk Miner. Wybierz kategorię, skrót lub wyszukaj artykuł.");
+  } catch (error) {
+    wikiStatus("Nie udało się pobrać danych Wiki: " + error.message + ". Dotknij Start, aby spróbować ponownie.", true);
+    var cat = $("wikiCategories");
+    if (cat && !cat.children.length) cat.textContent = "Kategorie są chwilowo niedostępne.";
+    var featured = $("wikiFeatured");
+    if (featured && !featured.children.length) featured.textContent = "Artykuły są chwilowo niedostępne.";
+  } finally {
+    iomWiki.loading = false;
+  }
+}
+async function wikiSearch(query) {
+  query = String(query || "").trim();
+  if (!query) { wikiStatus("Wpisz nazwę artykułu lub kategorii."); return; }
+  iomWiki.lastSearch = query;
+  wikiStatus("Szukam w Wiki: " + query + "…");
+  try {
+    var data = await wikiApi({ action:"query", list:"search", srsearch:query, srlimit:"25", srnamespace:"0" }, 12000);
+    var pages = (data.query && data.query.search) || [];
+    wikiShowResults("Wyniki: " + query, pages);
+    wikiStatus("Znaleziono " + pages.length + " wyników.");
+    $("wikiSuggestions").hidden = true;
+  } catch (error) {
+    wikiStatus("Wyszukiwanie nie powiodło się: " + error.message, true);
+  }
+}
+async function wikiOpenCategory(category) {
+  wikiStatus("Wczytuję kategorię: " + category + "…");
+  try {
+    var data = await wikiApi({ action:"query", list:"categorymembers", cmtitle:"Category:" + category, cmlimit:"50", cmtype:"page|subcat" }, 12000);
+    var pages = (data.query && data.query.categorymembers) || [];
+    wikiShowResults("Kategoria: " + category, pages);
+    wikiStatus("Wczytano " + pages.length + " elementów kategorii.");
+  } catch (error) {
+    // Nie każda wersja MediaWiki obsługuje cmtype z kilkoma wartościami.
+    try {
+      var fallback = await wikiApi({ action:"query", list:"categorymembers", cmtitle:"Category:" + category, cmlimit:"50" }, 12000);
+      var items = (fallback.query && fallback.query.categorymembers) || [];
+      wikiShowResults("Kategoria: " + category, items);
+      wikiStatus("Wczytano " + items.length + " elementów kategorii.");
+    } catch (secondError) {
+      wikiStatus("Nie udało się otworzyć kategorii: " + secondError.message, true);
+    }
+  }
+}
+function wikiCleanArticle(html) {
+  var parser = new DOMParser();
+  var doc = parser.parseFromString(html || "", "text/html");
+  doc.querySelectorAll("script,style,iframe,form,button,.mw-editsection,.navbox,.metadata,.reference,.reflist,.printfooter").forEach(function(node){ node.remove(); });
+  doc.querySelectorAll("a").forEach(function(a) {
+    var href = a.getAttribute("href") || "";
+    if (href.indexOf("/wiki/") === 0) {
+      a.dataset.wikiTitle = decodeURIComponent(href.slice(6).replace(/_/g," "));
+      a.setAttribute("href", "#wiki");
+    } else if (href.indexOf("http") === 0) {
+      a.setAttribute("target","_blank");
+      a.setAttribute("rel","noopener noreferrer");
+    } else {
+      a.removeAttribute("href");
+    }
+  });
+  doc.querySelectorAll("img").forEach(function(img) {
+    var src = img.getAttribute("src") || "";
+    if (src.indexOf("//") === 0) img.setAttribute("src","https:" + src);
+    img.removeAttribute("srcset");
+    img.style.maxWidth = "100%";
+    img.style.height = "auto";
+  });
+  return doc.body.innerHTML;
+}
+async function wikiOpenArticle(title, addHistory) {
+  title = String(title || "").trim();
+  if (!title) return;
+  if (addHistory !== false) {
+    var current = $("wikiArticleView").hidden
+      ? { view: $("wikiResultsView").hidden ? "home" : "results", title: $("wikiResultsTitle").textContent, query: iomWiki.lastSearch }
+      : { view:"article", title: $("wikiArticleView").dataset.title };
+    iomWiki.history.push(current);
+    if (iomWiki.history.length > 30) iomWiki.history.shift();
+  }
+  $("wikiHomeView").hidden = true;
+  $("wikiResultsView").hidden = true;
+  var article = $("wikiArticleView");
+  article.hidden = false;
+  article.dataset.title = title;
+  article.innerHTML = '<div class="wiki-status">Otwieram artykuł…</div>';
+  $("wikiBackBtn").disabled = iomWiki.history.length === 0;
+  wikiStatus("Otwieram artykuł: " + title + "…");
+  try {
+    var data = await wikiApi({ action:"parse", page:title, prop:"text|displaytitle", disableeditsection:"1" }, 15000);
+    if (!data.parse) throw new Error("Wiki nie zwróciło treści artykułu.");
+    var heading = document.createElement("h2");
+    heading.className = "wiki-article-title";
+    heading.textContent = data.parse.title || title;
+    var content = document.createElement("div");
+    content.className = "wiki-content";
+    content.innerHTML = wikiCleanArticle(data.parse.text || "");
+    article.textContent = "";
+    article.append(heading, content);
+    wikiStatus("Artykuł załadowany: " + (data.parse.title || title));
+  } catch (error) {
+    article.textContent = "";
+    var msg = document.createElement("p");
+    msg.textContent = "Nie udało się otworzyć artykułu: " + error.message;
+    article.appendChild(msg);
+    wikiStatus("Błąd artykułu: " + error.message, true);
+  }
+}
+function wikiBack() {
+  var previous = iomWiki.history.pop();
+  if (!previous) { wikiShowHome(); return; }
+  $("wikiBackBtn").disabled = iomWiki.history.length === 0;
+  if (previous.view === "article") wikiOpenArticle(previous.title, false);
+  else if (previous.view === "results") {
+    wikiSearch(previous.query || "");
+  } else wikiShowHome();
+}
+function wikiInit() {
+  if (!$("wikiTopics")) return;
+  wikiRenderTopics();
+  $("wikiHomeBtn").addEventListener("click", function(){ iomWiki.history = []; wikiShowHome(); wikiLoadHome(true); });
+  $("wikiBackBtn").addEventListener("click", wikiBack);
+  $("wikiResultsBack").addEventListener("click", function(){ wikiBack(); });
+  $("wikiRandomBtn").addEventListener("click", async function(){
+    wikiStatus("Losuję artykuł…");
+    try {
+      var data = await wikiApi({ action:"query", list:"random", rnnamespace:"0", rnlimit:"1" }, 10000);
+      var page = data.query && data.query.random && data.query.random[0];
+      if (page) wikiOpenArticle(page.title);
+      else throw new Error("Brak losowego artykułu.");
+    } catch(error) { wikiStatus("Nie udało się wylosować artykułu: " + error.message, true); }
+  });
+  $("wikiSearchBtn").addEventListener("click", function(){ wikiSearch($("wikiSearchInput").value); });
+  $("wikiSearchInput").addEventListener("keydown", function(event){ if (event.key === "Enter") { event.preventDefault(); wikiSearch(this.value); } });
+  $("wikiSearchInput").addEventListener("input", function(){
+    var clear = $("wikiSearchClear");
+    clear.hidden = !this.value;
+  });
+  $("wikiSearchClear").addEventListener("click", function(){
+    $("wikiSearchInput").value = "";
+    this.hidden = true;
+    $("wikiSuggestions").hidden = true;
+    $("wikiSearchInput").focus();
+  });
+  document.addEventListener("click", function(event) {
+    var link = event.target.closest("[data-wiki-title]");
+    if (link) {
+      event.preventDefault();
+      wikiOpenArticle(link.dataset.wikiTitle);
+      return;
+    }
+    var item = event.target.closest("[data-wiki-action]");
+    if (!item) return;
+    var value = item.dataset.wikiValue;
+    if (item.dataset.wikiAction === "category") wikiOpenCategory(value);
+    else wikiSearch(value);
+  });
+  wikiLoadHome(false);
+}
+
 // Init & Bindings
 $("aiEndpoint").value = getAIEndpoint(); $("tavK").value = st.tavilyKey; $("modS").value = st.model; $("noFB").checked = st.noFallback; $("uWeb").checked = st.useWeb; $("rawJson").value = st.lastJson;
 // Przy starcie odtwarzamy pełny zapis i od razu odbudowujemy wszystkie widoki aplikacji.
