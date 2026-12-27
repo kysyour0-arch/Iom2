@@ -71,7 +71,7 @@
   </div>
 
   <div class="card gh" id="keyAl" style="display:none;border-color:var(--rd)">
-    <div class="ch" style="margin:0"><span>⚠️ Wklej klucz <b>Gemini API</b> w Opcjach.</span><button class="gld cmp" id="bGoSet" type="button">Opcje</button></div>
+    <div class="ch" style="margin:0"><span>⚠️ Skonfiguruj <b>backend IOM AI</b> w Opcjach.</span><button class="gld cmp" id="bGoSet" type="button">Opcje</button></div>
   </div>
 
   <!-- TAB 1: PLAN -->
@@ -291,12 +291,14 @@
   <div class="tab" id="t-set">
     <div class="card">
       <div class="ch"><h2 class="ct px">⚙️ SILNIK &amp; INTERNET</h2></div>
-      <label>Klucz Gemini API (Google AI Studio)</label><input type="password" id="apiK" placeholder="AIza..."/>
+      <label>Adres backendu IOM AI (Cloudflare Worker)</label>
+      <input type="url" id="aiEndpoint" placeholder="https://iom-ai.twoja-nazwa.workers.dev"/>
+      <div class="st">Klucz OpenAI jest przechowywany wyłącznie w Cloudflare, nigdy w aplikacji ani przeglądarce.</div>
       <div class="row">
-        <div><label>Model</label><select id="modS"><option value="gemini-4-hydrogen">gemini-4-hydrogen</option><option value="gemini-helium">gemini-helium</option><option value="gemini-3.8-flash">gemini-3.8-flash</option><option value="gemini-3.6-flash">gemini-3.6-flash</option></select></div>
-        <div style="display:flex;align-items:flex-end"><button class="sec" id="bFMod" type="button">Odśwież</button></div>
+        <div><label>Model OpenAI</label><select id="modS"><option value="gpt-6.3-astra">GPT-6.3 Astra</option><option value="gpt-6.2-sol">GPT-6.2 Sol</option><option value="gpt-6.1-instant">GPT-6.1 Instant</option></select></div>
+        <div style="display:flex;align-items:flex-end"><button class="sec" id="bFMod" type="button">Testuj AI</button></div>
       </div>
-      <div class="crow"><input type="checkbox" id="noFB"/><label style="margin:0">🔒 Tylko wybrany model (bez fallbacku)</label></div>
+      <div class="crow"><input type="checkbox" id="noFB" checked/><label style="margin:0">🔒 Tylko wybrany model</label></div>
       <label>Klucz Tavily Search (tvly-...)</label><input type="password" id="tavK" placeholder="tvly-..."/>
       <div class="row"><button class="sec" id="bTW" type="button">🧪 Testuj Web</button><span class="bdg" id="tavU" style="justify-content:center">0/1000</span></div>
       <div class="crow"><input type="checkbox" id="uWeb" checked/><label style="margin:0">🌐 Live Web (wiki.gg / patch notes)</label></div>
