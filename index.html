@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./icon-192.png"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="./style.css?v=11"/>
+<link rel="stylesheet" href="./style.css?v=12"/>
 </head>
 <body>
 <div class="bg-stars" id="bgStars"></div>
@@ -254,10 +254,16 @@
         <h2 class="wiki-title">Wiki Idle Obelisk Miner</h2>
         <p>Znajdź przedmioty, ulepszenia, systemy i poradniki.</p>
       </div>
-      <div class="wiki-search">
-        <span class="wiki-search-icon" aria-hidden="true">⌕</span>
-        <input id="wikiSearchInput" type="search" placeholder="Czego szukasz? Np. Prestige, Drones..." autocomplete="off" aria-label="Szukaj w Wiki"/>
-        <button class="wiki-search-submit" id="wikiSearchBtn" type="button" aria-label="Szukaj">Szukaj <span aria-hidden="true">→</span></button>
+      <div class="wiki-search-area">
+        <div class="wiki-search">
+          <div class="wiki-search-field">
+            <span class="wiki-search-icon" aria-hidden="true">⌕</span>
+            <input id="wikiSearchInput" type="search" placeholder="Wpisz nazwę artykułu lub kategorii…" autocomplete="off" aria-label="Szukaj w Wiki" aria-controls="wikiSuggestions" aria-expanded="false"/>
+            <button class="wiki-search-clear" id="wikiSearchClear" type="button" aria-label="Wyczyść wyszukiwanie" hidden>×</button>
+          </div>
+          <button class="wiki-search-submit" id="wikiSearchBtn" type="button" aria-label="Szukaj">Szukaj <span aria-hidden="true">→</span></button>
+        </div>
+        <div id="wikiSuggestions" class="wiki-suggestions" role="listbox" aria-label="Podpowiedzi wyszukiwania" hidden></div>
       </div>
       <div class="wiki-toolbar">
         <button class="wiki-tool" id="wikiHomeBtn" type="button"><span>⌂</span> Start</button>
