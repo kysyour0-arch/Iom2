@@ -1390,23 +1390,27 @@ function wikiDecodePart(value) {
   try { return decodeURIComponent(String(value || "").split("+").join(" ")); }
   catch (_) { return String(value || "").split("_").join(" "); }
 }
-function wikiCleanArticle(html) {
+function wikiCleanArticle(html, currentTitle) {
   var parser = new DOMParser();
   var doc = parser.parseFromString(html || "", "text/html");
   doc.querySelectorAll("script,style,iframe,form,button,.mw-editsection,.navbox,.metadata,.reference,.reflist,.printfooter").forEach(function(node){ node.remove(); });
+  var basePath = "/wiki/" + encodeURIComponent(String(currentTitle || "").replace(/ /g, "_"));
+  var baseUrl = "https://shminer.miraheze.org" + basePath;
   doc.querySelectorAll("a").forEach(function(a) {
     var href = a.getAttribute("href") || "";
     if (!href || href.charAt(0) === "#") return;
     try {
-      var url = new URL(href, "https://shminer.miraheze.org/");
+      var url = new URL(href, baseUrl);
       if (url.hostname === "shminer.miraheze.org") {
         var title = "";
         if (url.pathname.indexOf("/wiki/") === 0) title = wikiDecodePart(url.pathname.slice(6)).split("_").join(" ");
-        if (!title && url.pathname.endsWith("/w/index.php")) title = url.searchParams.get("title") || "";
+        if (!title && (url.pathname.endsWith("/w/index.php") || url.searchParams.has("title"))) title = url.searchParams.get("title") || "";
         if (title) {
           a.dataset.wikiTitle = title;
           if (url.hash) a.dataset.wikiSection = wikiDecodePart(url.hash.slice(1));
           a.setAttribute("href", "#wiki-internal-link");
+          a.removeAttribute("target");
+          a.removeAttribute("rel");
           return;
         }
         if (url.hash) {
@@ -1492,7 +1496,7 @@ async function wikiOpenArticle(title, addHistory, section) {
     heading.textContent = data.parse.title || title;
     var content = document.createElement("div");
     content.className = "wiki-content";
-    content.innerHTML = wikiCleanArticle(data.parse.text || "");
+    content.innerHTML = wikiCleanArticle(data.parse.text || "", data.parse.title || title);
     article.textContent = "";
     article.append(heading, content);
     if (section) {
