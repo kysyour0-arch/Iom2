@@ -1,6 +1,17 @@
-const corsHeaders = (origin, env) => {
-  const allowed = (env.APP_ORIGIN || "").trim();
-  const okOrigin = origin && allowed && origin === allowed;
+const APP_HOST = "kysyour0-arch.github.io";
+const LOCAL_HOSTS = ["localhost", "127.0.0.1"];
+
+function isAllowedOrigin(origin) {
+  if (!origin) return true;
+  try {
+    const parsed = new URL(origin);
+    return parsed.origin === "https://" + APP_HOST ||
+      (parsed.protocol === "http:" && LOCAL_HOSTS.includes(parsed.hostname));
+  } catch { return false; }
+}
+
+const corsHeaders = (origin) => {
+  const okOrigin = origin && isAllowedOrigin(origin);
   return {
     "Access-Control-Allow-Origin": okOrigin ? origin : "null",
     "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
@@ -20,9 +31,9 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const origin = request.headers.get("Origin") || "";
-    const cors = corsHeaders(origin, env);
+    const cors = corsHeaders(origin);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
-    if (origin && origin !== (env.APP_ORIGIN || "")) return json({ error: "Origin not allowed." }, 403, cors);
+    if (!isAllowedOrigin(origin)) return json({ error: "Origin not allowed." }, 403, cors);
     if (url.pathname === "/health" && request.method === "GET") {
       return json({ ok: true, model: env.OPENAI_MODEL || "gpt-6.3-astra" }, 200, cors);
     }
@@ -40,7 +51,12 @@ export default {
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY, response: turnstileToken, remoteip: request.headers.get("CF-Connecting-IP") || "" })
     }).then(r => r.json()).catch(() => null);
-    if (!verification || !verification.success) return json({ error: "Weryfikacja antybotowa nie powiodła się." }, 403, cors);
+    const allowedHosts = [APP_HOST, "localhost", "127.0.0.1"];
+    if (!verification || verification.success !== true ||
+        verification.action !== "iom_ai_chat" ||
+        !allowedHosts.includes(String(verification.hostname || "").toLowerCase())) {
+      return json({ error: "Weryfikacja antybotowa nie powiodła się (token, akcja lub domena)." }, 403, cors);
+    }
     const model = String(payload.model || env.OPENAI_MODEL || "gpt-6.3-astra");
     const allowedModels = ["gpt-6.3-astra"];
     if (!allowedModels.includes(model)) return json({ error: "Niedozwolony model." }, 400, cors);
