@@ -94,6 +94,7 @@ var st = {
   runGoal: sp(ld("iom_run_goal", "null"), { ob: -1, title: "", reward: "", steps: [], done: [], custom: false }),
   simState: sp(ld("iom_sim_state", "null"), defSim()),
 };
+if (st.model !== "gemini-3.8-flash") { st.model = "gemini-3.8-flash"; sv("iom_model", st.model); }
 if (!Array.isArray(st.history)) st.history = [];
 if (!st.skillTree || !st.skillTree.nodes) st.skillTree = { sp: "", nodes: {} };
 if (!st.simState || !st.simState.buffs) st.simState = defSim();
