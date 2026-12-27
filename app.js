@@ -809,6 +809,77 @@ function getAIEndpoint() {
   return String(localStorage.getItem("iom_ai_endpoint") || "").trim().replace(/\/$/, "");
 }
 function aiReady() { return !!getAIEndpoint(); }
+var iomTurnstileWidgetId = null;
+var iomTurnstilePending = null;
+var iomTurnstileScriptPromise = null;
+var IOM_TURNSTILE_SITEKEY = "0x4AAAAAAHDvpQhnTR2X7QLf";
+
+function loadIomTurnstile() {
+  if (window.turnstile) return Promise.resolve();
+  if (!iomTurnstileScriptPromise) {
+    iomTurnstileScriptPromise = new Promise(function(resolve, reject) {
+      var script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      script.onload = resolve;
+      script.onerror = function() { iomTurnstileScriptPromise = null; reject(new Error("Nie udało się załadować Cloudflare Turnstile.")); };
+      document.head.appendChild(script);
+    });
+  }
+  return iomTurnstileScriptPromise;
+}
+
+async function getIomTurnstileToken() {
+  await loadIomTurnstile();
+  var card = $("iomTurnstileCard");
+  var target = $("iomTurnstileWidget");
+  if (!card || !target) throw new Error("Brak kontenera weryfikacji Turnstile.");
+  card.style.display = "block";
+  if (card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "center" });
+  var tokenPromise = new Promise(function(resolve, reject) {
+    iomTurnstilePending = { resolve: resolve, reject: reject };
+  });
+  var options = {
+    sitekey: IOM_TURNSTILE_SITEKEY,
+    action: "iom_ai_chat",
+    callback: function(token) {
+      if (iomTurnstilePending) {
+        var pending = iomTurnstilePending;
+        iomTurnstilePending = null;
+        pending.resolve(token);
+      }
+    },
+    "expired-callback": function() {
+      if (iomTurnstilePending) {
+        var pending = iomTurnstilePending;
+        iomTurnstilePending = null;
+        pending.reject(new Error("Token Turnstile wygasł. Spróbuj ponownie."));
+      }
+    },
+    "error-callback": function() {
+      if (iomTurnstilePending) {
+        var pending = iomTurnstilePending;
+        iomTurnstilePending = null;
+        pending.reject(new Error("Weryfikacja Turnstile nie powiodła się."));
+      }
+    }
+  };
+  if (iomTurnstileWidgetId === null) {
+    iomTurnstileWidgetId = window.turnstile.render(target, options);
+  } else {
+    window.turnstile.reset(iomTurnstileWidgetId);
+  }
+  return tokenPromise;
+}
+
+function resetIomTurnstile() {
+  if (window.turnstile && iomTurnstileWidgetId !== null) {
+    try { window.turnstile.reset(iomTurnstileWidgetId); } catch (e) {}
+  }
+  var card = $("iomTurnstileCard");
+  if (card) card.style.display = "none";
+}
+
 async function cFB(b, pm, _unusedKey, onStatus) {
   var endpoint = getAIEndpoint();
   if (!endpoint) throw new Error("Najpierw skonfiguruj adres backendu AI w Opcjach.");
@@ -824,26 +895,32 @@ async function cFB(b, pm, _unusedKey, onStatus) {
     }).filter(Boolean);
     return { role: msg.role === "model" ? "assistant" : "user", content: content };
   });
-  if (onStatus) onStatus("Łączenie z asystentem IOM AI…");
-  var response = await fetchTO(endpoint + "/api/chat", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ model: pm || "gpt-6.3-astra", instructions: system, input: messages, max_output_tokens: 1200 })
-  }, 60000);
-  var data = await response.json().catch(function() { return {}; });
-  if (!response.ok) throw new Error((data && data.error) || ("Backend AI HTTP " + response.status));
-  var answer = data.output_text || "";
-  if (!answer && Array.isArray(data.output)) {
-    answer = data.output.reduce(function(all, item) {
-      return all + (item.content || []).map(function(c) { return c.text || ""; }).join("");
-    }, "");
+  if (onStatus) onStatus("Potwierdź weryfikację bezpieczeństwa…");
+  var turnstileToken = await getIomTurnstileToken();
+  try {
+    if (onStatus) onStatus("Łączenie z asystentem IOM AI…");
+    var response = await fetchTO(endpoint + "/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: pm || "gpt-6.3-astra", instructions: system, input: messages, max_output_tokens: 1200, turnstileToken: turnstileToken })
+    }, 60000);
+    var data = await response.json().catch(function() { return {}; });
+    if (!response.ok) throw new Error((data && data.error) || ("Backend AI HTTP " + response.status));
+    var answer = data.output_text || "";
+    if (!answer && Array.isArray(data.output)) {
+      answer = data.output.reduce(function(all, item) {
+        return all + (item.content || []).map(function(c) { return c.text || ""; }).join("");
+      }, "");
+    }
+    if (!answer.trim()) throw new Error("Model zwrócił pustą odpowiedź.");
+    return {
+      data: { candidates: [{ content: { parts: [{ text: answer }] } }] },
+      used: data.model || pm || "OpenAI",
+      fb: ""
+    };
+  } finally {
+    resetIomTurnstile();
   }
-  if (!answer.trim()) throw new Error("Model zwrócił pustą odpowiedź.");
-  return {
-    data: { candidates: [{ content: { parts: [{ text: answer }] } }] },
-    used: data.model || pm || "OpenAI",
-    fb: ""
-  };
 }
 
 function buildSearchQuery(q, p) {
