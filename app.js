@@ -1048,7 +1048,7 @@ async function wTav(q, tk) {
 
 async function wWiki(q) {
   var cq = q.replace(/Idle Obelisk Miner|wiki\.gg|wiki|v\d+\.\d+\.\d+/gi, "").trim() || "Obelisk";
-  var r = await fetchTO("https://idleobeliskminer.wiki.gg/api.php?action=query&list=search&srsearch=" + encodeURIComponent(cq) + "&srlimit=3&format=json&origin=*", {}, 7000);
+  var r = await fetchTO("https://shminer.miraheze.org/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(cq) + "&srlimit=3&format=json&origin=*", {}, 7000);
   if (!r.ok) throw new Error("Wiki " + r.status);
   var d = await r.json(), h = (d.query && d.query.search) || [];
   return { t: h.map(function(x) { return "[Wiki: " + x.title + "]\n" + x.snippet.replace(/<[^>]+>/g, ""); }).join("\n\n"), u: h.map(function(x) { return "Wiki: " + x.title; }) };
