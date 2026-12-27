@@ -1132,7 +1132,8 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
     b.addEventListener("click",function(){if(kind==="category")openCategory(title);else openArticle(title,true);});
     return b;
   }
-  async function searchTerm(term,title) {\n    hideSuggestions();
+  async function searchTerm(term,title) {
+    hideSuggestions();
     if(busy)return;
     busy=true;show("results");
     $w("wikiResultsTitle").textContent=title||('Wyniki dla: "'+term+'"');
