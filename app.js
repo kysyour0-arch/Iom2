@@ -1206,9 +1206,8 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
     var mark=document.createElement("span"); mark.className="wiki-result-icon"; mark.textContent=icon||"📄";
     var copy=document.createElement("span"); copy.className="wiki-result-copy";
     var strong=document.createElement("strong"); strong.textContent=title; copy.appendChild(strong);
-    translateText(title).then(function(t){strong.textContent=t;});
     if(subtitle){var small=document.createElement("small");small.textContent=subtitle;copy.appendChild(small);
-    translateText(subtitle).then(function(t){small.textContent=t;});}
+}
     var arrow=document.createElement("span");arrow.className="wiki-result-arrow";arrow.textContent="›";
     b.appendChild(mark);b.appendChild(copy);b.appendChild(arrow);
     b.addEventListener("click",function(){if(kind==="category")openCategory(title);else openArticle(title,true);});
@@ -1219,10 +1218,9 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
     if(busy)return;
     busy=true;show("results");
     $w("wikiResultsTitle").textContent=title||('Wyniki dla: "'+term+'"');
-    translateText($w("wikiResultsTitle").textContent).then(function(t){$w("wikiResultsTitle").textContent=t;});
     $w("wikiResults").replaceChildren();setStatus("Szukam artykułów…");
     try {
-      var englishTerm=await translateText(term,"en");
+      var englishTerm=term;
       var data=await request({action:"query",list:"search",srsearch:englishTerm,srnamespace:0,srlimit:30});
       var results=data.query&&data.query.search||[];
       results.forEach(function(item){$w("wikiResults").appendChild(makeButton(item.title,cleanSnippet(item.snippet),"article","📄"));});
@@ -1242,22 +1240,28 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
         .filter(function(c){return c.name&&(c.pages>0||c.subcats>0)&&!/^(all |articles with |pages with |wikipedia |template:|tracking |maintenance |hidden |szablon(y|ów)? |strony dokumentacji|przekierowania z ruchów|strony ujednoznaczniające|strony z )/i.test(c.name);})
         .sort(function(a,b){return b.pages-a.pages||a.name.localeCompare(b.name);});
       $w("wikiCategoryCount").textContent=cats.length+" kategorii";
-      // Każda kategoria z Wiki dostaje własny kafelek na skróty.
+      // Stałe skróty do najważniejszych systemów gry — oryginalna angielska Wiki.
+      var topics=[
+        {name:"Prestige",label:"Prestige",desc:"Prestige Points and reset",icon:"⭐"},
+        {name:"Artifacts",label:"Artifacts",desc:"Bonuses and upgrades",icon:"💎"},
+        {name:"Drones",label:"Drones",desc:"Drones and their upgrades",icon:"🤖"},
+        {name:"Skill Tree",label:"Skill Tree",desc:"Skills and passive bonuses",icon:"🌳"},
+        {name:"Stargazing",label:"Stargazing",desc:"Stars and bonuses",icon:"🌟"},
+        {name:"Codes",label:"Codes",desc:"Game codes and rewards",icon:"🎁"}
+      ];
       $w("wikiTopics").replaceChildren();
-      $w("wikiShortcutCount").textContent=cats.length+" skrótów";
-      cats.forEach(function(c){
-        var b=document.createElement("button");b.type="button";b.className="wiki-topic";b.setAttribute("data-category",c.name);
-        var ico=document.createElement("span");ico.className="wiki-topic-icon";ico.textContent=iconFor(c.name);
+      $w("wikiShortcutCount").textContent=topics.length+" skrótów";
+      topics.forEach(function(topic){
+        var b=document.createElement("button");b.type="button";b.className="wiki-topic";b.setAttribute("data-query",topic.name);
+        var ico=document.createElement("span");ico.className="wiki-topic-icon";ico.textContent=topic.icon;
         var copy=document.createElement("span");copy.className="wiki-topic-copy";
-        var strong=document.createElement("b");strong.textContent=translationCache["pl|"+c.name]||c.name;copy.appendChild(strong);
-        if(!translationCache["pl|"+c.name]) translateText(c.name).then(function(t){strong.textContent=t;});
-        var small=document.createElement("small");small.textContent=c.pages+" "+(c.pages===1?"artykuł":"artykułów");copy.appendChild(small);
+        var strong=document.createElement("b");strong.textContent=topic.label;copy.appendChild(strong);
+        var small=document.createElement("small");small.textContent=topic.desc;copy.appendChild(small);
         var arrow=document.createElement("i");arrow.textContent="›";
         b.appendChild(ico);b.appendChild(copy);b.appendChild(arrow);
-        b.addEventListener("click",function(){openCategory(c.name);});
+        b.addEventListener("click",function(){searchTerm(topic.name,topic.label);});
         $w("wikiTopics").appendChild(b);
       });
-      $w("wikiShortcutCount").textContent=cats.length+" skrótów";
       cats.forEach(function(c){
         var b=makeButton(c.name,c.pages+" "+(c.pages===1?"artykuł":"artykułów"),"category",iconFor(c.name));
         b.classList.add("wiki-category-card");$w("wikiCategories").appendChild(b);
@@ -1267,7 +1271,7 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
       (featured.query&&featured.query.search||[]).forEach(function(item){
         $w("wikiFeatured").appendChild(makeButton(item.title,cleanSnippet(item.snippet),"article","📖"));
       });
-      setStatus("Połączono z Wiki gry • kategorie i artykuły są tłumaczone na polski");
+      setStatus("Connected to the Idle Obelisk Miner Wiki.");
       loaded=true;
     } catch(e) {
       setStatus("Nie udało się połączyć z Wiki: "+e.message,true);
@@ -1286,7 +1290,6 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
         $w("wikiResults").appendChild(makeButton(item.title.replace(/^Category:/,""),isCat?"Podkategoria":"Artykuł",isCat?"category":"article",isCat?"📂":"📄"));
       });
       if(!items.length)$w("wikiResults").textContent="Ta kategoria nie ma bezpośrednich wpisów. Użyj wyszukiwarki powyżej, aby znaleźć artykuły o tej tematyce.";
-      $w("wikiResultsTitle").textContent=await translateText(category);
       setStatus(items.length+" elementów w kategorii");
     } catch(e){setStatus("Błąd kategorii: "+e.message,true);}
     finally{busy=false;}
@@ -1301,7 +1304,6 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
       if(push&&currentTitle&&currentTitle!==title)history.push({type:"article",title:currentTitle});
       currentTitle=title;
       var heading=document.createElement("h2");heading.className="wiki-article-title";heading.textContent=parsed.title||title;
-      heading.textContent=await translateText(heading.textContent);
       var body=document.createElement("div");body.className="wiki-content";
       body.innerHTML=parsed.text&&(parsed.text["*"]||parsed.text)||"<p>Brak treści artykułu.</p>";
       body.querySelectorAll("script,style,form,.mw-editsection,.printfooter,.catlinks").forEach(function(el){el.remove();});
@@ -1314,13 +1316,7 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
         } else if(/^https?:/.test(href)){link.target="_blank";link.rel="noopener noreferrer";}
       });
       $w("wikiArticleView").appendChild(heading);$w("wikiArticleView").appendChild(body);
-      setStatus("Tłumaczenie artykułu na język polski…");
-      var translationResult = await translateArticle(body);
-      if (translationResult.failed > 0) {
-        setStatus("Przetłumaczono " + translationResult.translated + " z " + translationResult.total + " fragmentów. Część tekstu pozostała po angielsku — usługa tłumaczenia jest chwilowo niedostępna.", true);
-      } else {
-        setStatus("Artykuł przetłumaczony na polski ✓");
-      }
+      setStatus("Article loaded from the game Wiki.");
       $w("wikiBackBtn").disabled=false;
     } catch(e){
       setStatus("Nie udało się wczytać artykułu: "+e.message,true);
@@ -1357,7 +1353,7 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
     box.hidden=false;box.replaceChildren();$w("wikiSearchInput").setAttribute("aria-expanded","true");
     var loading=document.createElement("div");loading.className="wiki-suggestion-label";loading.textContent="Szukam pasujących tematów…";box.appendChild(loading);
     try{
-      var englishTerm=await translateText(term);
+      var englishTerm=term;
       var found=await Promise.all([
         request({action:"query",list:"search",srsearch:englishTerm,srnamespace:0,srlimit:6}),
         request({action:"query",list:"search",srsearch:englishTerm,srnamespace:14,srlimit:5})
@@ -1385,7 +1381,7 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
   });
   document.addEventListener("click",function(e){if(!$w("wikiSearchInput").contains(e.target)&&!$w("wikiSuggestions").contains(e.target))hideSuggestions();});
   $w("wikiSearchInput").addEventListener("keydown",function(e){if(e.key==="Enter"){var term=e.currentTarget.value.trim();if(term)searchTerm(term);}});
-  $w("wikiTopics").addEventListener("click",function(e){var b=e.target.closest("[data-category]");if(b)openCategory(b.getAttribute("data-category"));});
+  $w("wikiTopics").addEventListener("click",function(e){var b=e.target.closest("[data-query]");if(b)searchTerm(b.getAttribute("data-query"),b.querySelector("b").textContent);});
   $w("wikiHomeBtn").addEventListener("click",function(){history=[];currentTitle="";$w("wikiBackBtn").disabled=true;loadHome();});
   $w("wikiResultsBack").addEventListener("click",function(){show("home");setStatus("Wybierz temat lub wyszukaj artykuł.");});
   $w("wikiBackBtn").addEventListener("click",function(){if(busy)return;if(history.length){var previous=history.pop();if(previous.type==="article")openArticle(previous.title,false);else loadHome();}else{loadHome();}});
