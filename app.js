@@ -1047,6 +1047,96 @@ async function runA() {
   }
 }
 
+
+/* Dedicated IOM AI chat */
+var iomChatHistory = [];
+try {
+  var savedIomChat = JSON.parse(localStorage.getItem("iom_ai_chat_history") || "[]");
+  if (Array.isArray(savedIomChat)) iomChatHistory = savedIomChat.slice(-24);
+} catch (e) {}
+
+function renderIomChat() {
+  var host = $("aiChatMessages");
+  if (!host) return;
+  host.textContent = "";
+  if (!iomChatHistory.length) {
+    var empty = document.createElement("div");
+    empty.className = "ai-chat-empty";
+    empty.textContent = "Cześć! Jestem asystentem IOM. Zapytaj mnie o strategię lub swój kolejny krok.";
+    host.appendChild(empty);
+  }
+  iomChatHistory.forEach(function(item) {
+    var bubble = document.createElement("div");
+    bubble.className = "ai-chat-message " + (item.role === "user" ? "user" : "assistant");
+    var label = document.createElement("span");
+    label.className = "ai-chat-message-label";
+    label.textContent = item.role === "user" ? "Ty" : "Asystent IOM";
+    var body = document.createElement("div");
+    body.textContent = item.text || "";
+    bubble.appendChild(label);
+    bubble.appendChild(body);
+    host.appendChild(bubble);
+  });
+  host.scrollTop = host.scrollHeight;
+}
+
+function saveIomChat() {
+  try { localStorage.setItem("iom_ai_chat_history", JSON.stringify(iomChatHistory.slice(-24))); } catch (e) {}
+}
+
+async function sendIomChat() {
+  var input = $("aiChatInput"), send = $("aiChatSend"), status = $("aiChatStatus");
+  var question = input.value.trim();
+  if (!question || send.disabled) return;
+  if (!aiReady()) {
+    status.textContent = "Brak skonfigurowanego adresu backendu AI. Sprawdź zakładkę Opcje.";
+    status.classList.add("error");
+    return;
+  }
+  var previous = iomChatHistory.slice(-10);
+  iomChatHistory.push({ role: "user", text: question });
+  input.value = "";
+  renderIomChat();
+  saveIomChat();
+  send.disabled = true;
+  status.classList.remove("error");
+  status.textContent = "Przygotowuję odpowiedź…";
+  var p = parsJ($("rawJson").value);
+  var context = "Jesteś asystentem IOM 2.0 dla gry Idle Obelisk Miner. Odpowiadaj po polsku, konkretnie i krok po kroku. Nie zmyślaj danych ani mechanik. Jeśli czegoś nie wiesz, powiedz to wprost.\n\n" +
+    "KONTEKST GRACZA:\n" +
+    (p && !p.error ? ("ZAPIS GRY: " + JSON.stringify(Object.assign({}, p, { skArr: undefined })) + "\n") : "Nie wczytano aktualnego JSON gry.\n") +
+    (st.runGoal && st.runGoal.title ? ("CEL RUNU: " + st.runGoal.title + "\n") : "") +
+    skillText();
+  var contents = previous.map(function(item) {
+    return { role: item.role === "assistant" ? "model" : "user", parts: [{ text: item.text }] };
+  });
+  contents.push({ role: "user", parts: [{ text: question }] });
+  try {
+    var result = await cFB({
+      system_instruction: { parts: [{ text: SYS + "\n\n" + context }] },
+      contents: contents
+    }, $("modS").value, "", function(message) {
+      status.textContent = message;
+    });
+    var answer = (((result.data || {}).candidates || [])[0] || {}).content;
+    answer = answer && answer.parts ? answer.parts.map(function(part) { return part.text || ""; }).join("\n").trim() : "";
+    if (!answer) throw new Error("Asystent zwrócił pustą odpowiedź.");
+    iomChatHistory.push({ role: "assistant", text: answer });
+    status.textContent = "Odpowiedź gotowa · " + (result.used || "Gemini");
+    saveIomChat();
+    renderIomChat();
+  } catch (error) {
+    iomChatHistory.push({ role: "assistant", text: "Nie udało się uzyskać odpowiedzi: " + error.message });
+    status.textContent = "Wystąpił błąd podczas łączenia z AI.";
+    status.classList.add("error");
+    saveIomChat();
+    renderIomChat();
+  } finally {
+    send.disabled = false;
+    input.focus();
+  }
+}
+
 // Init & Bindings
 $("aiEndpoint").value = getAIEndpoint(); $("tavK").value = st.tavilyKey; $("modS").value = st.model; $("noFB").checked = st.noFallback; $("uWeb").checked = st.useWeb; $("rawJson").value = st.lastJson;
 
@@ -1107,6 +1197,21 @@ $("rawJson").addEventListener("paste", function(e) { var t = e.clipboardData && 
 var rT = null; $("rawJson").addEventListener("input", function() { clearTimeout(rT); rT = setTimeout(function() { var v = $("rawJson").value.trim(); if (!v) { appJ("", false); return; } var t = parsJ(v); if (t && !t.error) appJ(v, true); }, 300); });
 $("bCpM").onclick = async function() { if (lRep) try { await navigator.clipboard.writeText(lRep); tst("📋 Skopiowano plan!"); } catch (e) {} };
 $("bAsk").onclick = function(e) { sparks(e); runA(); };
+$("aiChatSend").onclick = function() { sendIomChat(); };
+$("aiChatClear").onclick = function() {
+  iomChatHistory = [];
+  saveIomChat();
+  renderIomChat();
+  $("aiChatStatus").textContent = "Historia czatu została wyczyszczona.";
+  $("aiChatStatus").classList.remove("error");
+};
+$("aiChatInput").addEventListener("keydown", function(event) {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendIomChat();
+  }
+});
+renderIomChat();
 $("bRstG").onclick = function() { var p = parsJ($("rawJson").value); if (p && !p.error) { ensG(p, true); renG(p); tst("↺ Auto-cel"); } };
 $("bGenG").onclick = async function() {
   var k = "", p = parsJ($("rawJson").value); if (!aiReady() || !p || p.error) return tst("Skonfiguruj AI i wklej zapis");
