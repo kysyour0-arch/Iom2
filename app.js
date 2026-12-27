@@ -1247,6 +1247,9 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
         {name:"Drones",label:"Drones",desc:"Drones and their upgrades",icon:"🤖"},
         {name:"Skill Tree",label:"Skill Tree",desc:"Skills and passive bonuses",icon:"🌳"},
         {name:"Stargazing",label:"Stargazing",desc:"Stars and bonuses",icon:"🌟"},
+        {name:"Cards",label:"Cards",desc:"Card collection and upgrades",icon:"🃏"},
+        {name:"Pets",label:"Pets",desc:"Pets and their bonuses",icon:"🐾"},
+        {name:"Constructs",label:"Constructs",desc:"Constructs and their upgrades",icon:"⚙️"},
         {name:"Codes",label:"Codes",desc:"Game codes and rewards",icon:"🎁"}
       ];
       $w("wikiTopics").replaceChildren();
