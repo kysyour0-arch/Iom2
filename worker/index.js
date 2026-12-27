@@ -27,13 +27,22 @@ export default {
       return json({ ok: true, model: env.OPENAI_MODEL || "gpt-6.3-astra" }, 200, cors);
     }
     if (url.pathname !== "/api/chat" || request.method !== "POST") return json({ error: "Not found." }, 404, cors);
+    if (!env.TURNSTILE_SECRET_KEY) return json({ error: "Backend wymaga konfiguracji Cloudflare Turnstile." }, 503, cors);
     if (!env.OPENAI_API_KEY) return json({ error: "Backend nie ma skonfigurowanego OPENAI_API_KEY." }, 503, cors);
     const length = Number(request.headers.get("Content-Length") || 0);
     if (length > 1_500_000) return json({ error: "Żądanie jest zbyt duże." }, 413, cors);
     let payload;
     try { payload = await request.json(); } catch { return json({ error: "Nieprawidłowy JSON." }, 400, cors); }
+    const turnstileToken = String(payload.turnstileToken || "");
+    if (!turnstileToken) return json({ error: "Brak tokenu weryfikacji Turnstile." }, 403, cors);
+    const verification = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY, response: turnstileToken, remoteip: request.headers.get("CF-Connecting-IP") || "" })
+    }).then(r => r.json()).catch(() => null);
+    if (!verification || !verification.success) return json({ error: "Weryfikacja antybotowa nie powiodła się." }, 403, cors);
     const model = String(payload.model || env.OPENAI_MODEL || "gpt-6.3-astra");
-    const allowedModels = ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-instant"];
+    const allowedModels = ["gpt-6.3-astra"];
     if (!allowedModels.includes(model)) return json({ error: "Niedozwolony model." }, 400, cors);
     const input = Array.isArray(payload.input) ? payload.input : [];
     if (!input.length || input.length > 12) return json({ error: "Nieprawidłowa liczba wiadomości." }, 400, cors);
