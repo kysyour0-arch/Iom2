@@ -1266,7 +1266,7 @@ label { color:#c0b7a9; }
 .ch { position:relative; padding-bottom:9px; border-bottom:1px solid rgba(194,164,104,.14); }
 .ct { text-shadow:0 1px 12px rgba(232,196,126,.12); }
 .bnav {
-  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px;
+  display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px;
   padding:8px; border:1px solid rgba(232,196,126,.34);
   background:linear-gradient(180deg,rgba(34,30,31,.97),rgba(10,11,18,.98));
   backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
