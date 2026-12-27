@@ -13,7 +13,7 @@ var $ = function(id) { return document.getElementById(id); };
   var w = $("bgStars");
   if (!w) return;
   var cols = ["#22d3ee", "#10b981", "#fbbf24", "#c084fc"];
-  for (var i = 0; i < 22; i++) {
+  for (var i = 0, count = window.matchMedia && window.matchMedia("(max-width: 700px)").matches ? 8 : 14; i < count; i++) {
     var d = document.createElement("div");
     d.className = "star-dot";
     d.style.left = (Math.random() * 98) + "%";
