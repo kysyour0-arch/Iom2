@@ -1133,7 +1133,7 @@ $("bFMod").onclick = async function() {
     $("apiS").textContent = "✅ Backend AI działa. Model: " + (d.model || "Google Gemini");
     tst("Połączenie z AI działa");
   } catch (e) { $("apiS").textContent = "❌ " + e.message; }
-};ndow.onerror = function(m, s, l) {
+};window.onerror = function(m, s, l) {
   var b = document.getElementById("jsErr");
   if (b) { b.style.display = "block"; b.textContent = "Błąd JS (L" + l + "): " + m; }
 };
@@ -1940,7 +1940,7 @@ async function fetchTO(url, opts, ms) {
 }
 
 function getAIEndpoint() {
-  return String(localStorage.getItem("iom_ai_endpoint") || "").trim().replace(/\/$/, "");
+  return String(localStorage.getItem("iom_ai_endpoint") || "https://iom-ai.iom2.workers.dev").trim().replace(/\/$/, "");
 }
 function aiReady() { return !!getAIEndpoint(); }
 async function cFB(b, pm, _unusedKey, onStatus) {
@@ -1958,26 +1958,32 @@ async function cFB(b, pm, _unusedKey, onStatus) {
     }).filter(Boolean);
     return { role: msg.role === "model" ? "assistant" : "user", content: content };
   });
-  if (onStatus) onStatus("Łączenie z asystentem IOM AI…");
-  var response = await fetchTO(endpoint + "/api/chat", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ model: pm || "gemini-3.8-flash", instructions: system, input: messages, max_output_tokens: 1200 })
-  }, 60000);
-  var data = await response.json().catch(function() { return {}; });
-  if (!response.ok) throw new Error((data && data.error) || ("Backend AI HTTP " + response.status));
-  var answer = data.output_text || "";
-  if (!answer && Array.isArray(data.output)) {
-    answer = data.output.reduce(function(all, item) {
-      return all + (item.content || []).map(function(c) { return c.text || ""; }).join("");
-    }, "");
+  if (onStatus) onStatus("Potwierdź weryfikację bezpieczeństwa…");
+  var turnstileToken = await getIomTurnstileToken();
+  try {
+    if (onStatus) onStatus("Łączenie z asystentem IOM AI…");
+    var response = await fetchTO(endpoint + "/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: pm || "gemini-3.8-flash", instructions: system, input: messages, max_output_tokens: 1200, turnstileToken: turnstileToken })
+    }, 60000);
+    var data = await response.json().catch(function() { return {}; });
+    if (!response.ok) throw new Error((data && data.error) || ("Backend AI HTTP " + response.status));
+    var answer = data.output_text || "";
+    if (!answer && Array.isArray(data.output)) {
+      answer = data.output.reduce(function(all, item) {
+        return all + (item.content || []).map(function(c) { return c.text || ""; }).join("");
+      }, "");
+    }
+    if (!answer.trim()) throw new Error("Model zwrócił pustą odpowiedź.");
+    return {
+      data: { candidates: [{ content: { parts: [{ text: answer }] } }] },
+      used: data.model || pm || "Google Gemini",
+      fb: ""
+    };
+  } finally {
+    resetIomTurnstile();
   }
-  if (!answer.trim()) throw new Error("Model zwrócił pustą odpowiedź.");
-  return {
-    data: { candidates: [{ content: { parts: [{ text: answer }] } }] },
-    used: data.model || pm || "Google Gemini",
-    fb: ""
-  };
 }
 
 function buildSearchQuery(q, p) {
