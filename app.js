@@ -1050,7 +1050,7 @@ async function runA() {
 // Init & Bindings
 $("aiEndpoint").value = getAIEndpoint(); $("tavK").value = st.tavilyKey; $("modS").value = st.model; $("noFB").checked = st.noFallback; $("uWeb").checked = st.useWeb; $("rawJson").value = st.lastJson;
 
-$("aiEndpoint").onchange = function() { localStorage.setItem("iom_ai_endpoint", $("aiEndpoint").value.trim().replace(/\\/$/, "")); refH(); };
+$("aiEndpoint").onchange = function() { localStorage.setItem("iom_ai_endpoint", $("aiEndpoint").value.trim().replace(/\/$/, "")); refH(); };
 $("tavK").oninput = function() { sv("iom_tavily_key", $("tavK").value.replace(/\s+/g, "")); };
 $("modS").onchange = function() { sv("iom_model", $("modS").value); refH(); };
 $("noFB").onchange = function() { sv("iom_no_fb", $("noFB").checked ? "1" : "0"); };
@@ -2112,7 +2112,7 @@ async function runA() {
 // Init & Bindings
 $("aiEndpoint").value = getAIEndpoint(); $("tavK").value = st.tavilyKey; $("modS").value = st.model; $("noFB").checked = st.noFallback; $("uWeb").checked = st.useWeb; $("rawJson").value = st.lastJson;
 
-$("aiEndpoint").onchange = function() { localStorage.setItem("iom_ai_endpoint", $("aiEndpoint").value.trim().replace(/\\/$/, "")); refH(); };
+$("aiEndpoint").onchange = function() { localStorage.setItem("iom_ai_endpoint", $("aiEndpoint").value.trim().replace(/\/$/, "")); refH(); };
 $("tavK").oninput = function() { sv("iom_tavily_key", $("tavK").value.replace(/\s+/g, "")); };
 $("modS").onchange = function() { sv("iom_model", $("modS").value); refH(); };
 $("noFB").onchange = function() { sv("iom_no_fb", $("noFB").checked ? "1" : "0"); };
