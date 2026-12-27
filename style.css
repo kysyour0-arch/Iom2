@@ -1340,3 +1340,53 @@ button:disabled { filter:grayscale(.45); opacity:.58; }
   .card:hover { transform:none; }
   button:hover:not(:disabled) { transform:none; }
 }
+
+
+/* ==================== GUIDE IOM 1.0 — WIKI ==================== */
+.wiki-shell { overflow:hidden; }
+.wiki-search { display:flex; gap:8px; margin:14px 0 10px; }
+.wiki-search input { min-width:0; flex:1; }
+.wiki-search button { flex:0 0 auto; }
+.wiki-actions { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px; }
+.wiki-actions button { min-height:36px; padding:7px 10px; font-size:10px; }
+.wiki-status { padding:9px 11px; margin:8px 0 14px; border:1px solid rgba(232,196,126,.2); border-radius:10px; color:#d7c49f; background:rgba(232,196,126,.055); font-size:10px; line-height:1.5; }
+.wiki-status.error { color:#ffb5a9; border-color:rgba(239,68,68,.35); background:rgba(127,29,29,.12); }
+.wiki-heading { margin:18px 0 10px; color:#f0d39b; font-size:12px; letter-spacing:.06em; text-transform:uppercase; }
+.wiki-category-grid,.wiki-featured,.wiki-results { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.wiki-result { display:flex; flex-direction:column; align-items:flex-start; gap:5px; min-width:0; min-height:58px; padding:11px; text-align:left; color:#eee4d3; border:1px solid rgba(194,164,104,.2); border-radius:12px; background:linear-gradient(145deg,rgba(49,39,34,.72),rgba(17,17,25,.92)); }
+.wiki-result strong { font-size:11px; line-height:1.4; overflow-wrap:anywhere; }
+.wiki-result span { color:#aaa39a; font-size:9px; line-height:1.45; }
+.wiki-result:hover { border-color:rgba(232,196,126,.55); box-shadow:0 0 16px rgba(232,196,126,.08); }
+.wiki-article { color:#ded6ca; font-size:12px; line-height:1.7; overflow-wrap:anywhere; }
+.wiki-article-title { margin:8px 0 14px; padding-bottom:10px; color:#f0d39b; font-size:19px; line-height:1.3; border-bottom:1px solid rgba(194,164,104,.25); }
+.wiki-content h2,.wiki-content h3,.wiki-content h4 { margin:20px 0 9px; color:#f0d39b; line-height:1.35; }
+.wiki-content h2 { font-size:16px; border-bottom:1px solid rgba(194,164,104,.2); padding-bottom:6px; }
+.wiki-content h3 { font-size:14px; }
+.wiki-content p { margin:8px 0 12px; }
+.wiki-content a { color:#9bd9e6; text-decoration:none; border-bottom:1px dotted rgba(155,217,230,.45); }
+.wiki-content a:hover { color:#ffe3a7; }
+.wiki-content ul,.wiki-content ol { padding-left:22px; }
+.wiki-content li { margin:4px 0; }
+.wiki-content table { display:block; max-width:100%; overflow-x:auto; border-collapse:collapse; font-size:10px; }
+.wiki-content th,.wiki-content td { padding:7px 9px; border:1px solid rgba(194,164,104,.22); }
+.wiki-content th { color:#f0d39b; background:rgba(130,91,44,.2); }
+.wiki-content img { max-width:100%; height:auto; border-radius:9px; }
+.wiki-content .thumb,.wiki-content .thumbinner { max-width:100%; }
+.wiki-content .mw-parser-output > *:first-child { margin-top:0; }
+.wiki-content .toc { padding:12px; border:1px solid rgba(194,164,104,.2); border-radius:12px; background:rgba(15,17,25,.7); }
+.wiki-content .toc a { border:0; }
+.wiki-content blockquote { margin:10px 0; padding:8px 12px; border-left:2px solid #b49a68; background:rgba(194,164,104,.07); }
+.wiki-content code,.wiki-content pre { max-width:100%; overflow:auto; padding:3px 5px; border-radius:5px; background:rgba(0,0,0,.3); }
+.wiki-content .infobox { float:none!important; width:100%!important; max-width:100%; margin:10px 0; border:1px solid rgba(194,164,104,.25); border-radius:10px; background:rgba(20,20,28,.8); }
+.wiki-content .infobox th { text-align:left; }
+.wiki-content .gallery { display:flex; flex-wrap:wrap; gap:8px; }
+.wiki-content .gallerybox { max-width:48%; }
+.wiki-content .gallerybox img { max-width:100%; }
+.wiki-content .wikitable { width:100%; }
+.wiki-content .references { font-size:10px; }
+.wiki-content .mw-empty-elt { display:none; }
+@media(max-width:390px) {
+  .wiki-category-grid,.wiki-featured,.wiki-results { grid-template-columns:1fr; }
+  .wiki-search { flex-wrap:wrap; }
+  .wiki-search button { flex:1 0 100%; }
+}
