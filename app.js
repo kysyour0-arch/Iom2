@@ -9,6 +9,34 @@ window.addEventListener("unhandledrejection", function(e) {
 
 var $ = function(id) { return document.getElementById(id); };
 
+// Niezależne, delegowane zdarzenia czatu — działają nawet jeśli późniejsza
+// inicjalizacja pozostałych modułów aplikacji zgłosi błąd.
+document.addEventListener("click", function(event) {
+  var sendButton = event.target.closest && event.target.closest("#aiChatSend");
+  var clearButton = event.target.closest && event.target.closest("#aiChatClear");
+  if (sendButton) {
+    event.preventDefault();
+    if (typeof sendIomChat === "function") sendIomChat();
+  }
+  if (clearButton) {
+    event.preventDefault();
+    if (typeof iomChatHistory !== "undefined") iomChatHistory = [];
+    if (typeof saveIomChat === "function") saveIomChat();
+    if (typeof renderIomChat === "function") renderIomChat();
+    var chatStatus = $("aiChatStatus");
+    if (chatStatus) {
+      chatStatus.textContent = "Historia czatu została wyczyszczona.";
+      chatStatus.classList.remove("error");
+    }
+  }
+});
+document.addEventListener("keydown", function(event) {
+  if (event.target && event.target.id === "aiChatInput" && event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    if (typeof sendIomChat === "function") sendIomChat();
+  }
+});
+
 (function initStars() {
   var w = $("bgStars");
   if (!w) return;
@@ -1197,20 +1225,7 @@ $("rawJson").addEventListener("paste", function(e) { var t = e.clipboardData && 
 var rT = null; $("rawJson").addEventListener("input", function() { clearTimeout(rT); rT = setTimeout(function() { var v = $("rawJson").value.trim(); if (!v) { appJ("", false); return; } var t = parsJ(v); if (t && !t.error) appJ(v, true); }, 300); });
 $("bCpM").onclick = async function() { if (lRep) try { await navigator.clipboard.writeText(lRep); tst("📋 Skopiowano plan!"); } catch (e) {} };
 $("bAsk").onclick = function(e) { sparks(e); runA(); };
-$("aiChatSend").onclick = function() { sendIomChat(); };
-$("aiChatClear").onclick = function() {
-  iomChatHistory = [];
-  saveIomChat();
-  renderIomChat();
-  $("aiChatStatus").textContent = "Historia czatu została wyczyszczona.";
-  $("aiChatStatus").classList.remove("error");
-};
-$("aiChatInput").addEventListener("keydown", function(event) {
-  if (event.key === "Enter" && !event.shiftKey) {
-    event.preventDefault();
-    sendIomChat();
-  }
-});
+// Zdarzenia czatu są obsługiwane globalnie, niezależnie od inicjalizacji modułów.
 renderIomChat();
 $("bRstG").onclick = function() { var p = parsJ($("rawJson").value); if (p && !p.error) { ensG(p, true); renG(p); tst("↺ Auto-cel"); } };
 $("bGenG").onclick = async function() {
