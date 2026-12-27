@@ -1,27 +1,27 @@
-# IOM 2.0 — uruchomienie backendu AI
+# IOM 2.0 — uruchomienie backendu AI (Google Gemini)
 
-Aplikacja front-end pozostaje na GitHub Pages. Cloudflare Worker pośredniczy w wywołaniach OpenAI; klucz API nie trafia do repozytorium ani do przeglądarki.
+Aplikacja front-end pozostaje na GitHub Pages. Cloudflare Worker pośredniczy w wywołaniach Google Gemini; klucz API nie trafia do repozytorium ani do przeglądarki.
 
-## 1. Utwórz Worker
-1. Zaloguj się do Cloudflare i otwórz Workers & Pages.
-2. Utwórz Worker o nazwie `iom-ai`.
-3. Wklej zawartość pliku `worker/index.js` do edytora Workera i wdroż.
-4. W ustawieniach Workera dodaj sekret `OPENAI_API_KEY` z kluczem z OpenAI API.
-5. Ustaw zmienne `APP_ORIGIN=https://kysyour0-arch.github.io` oraz `OPENAI_MODEL=gpt-6.3-astra`.
-6. Jeśli domena GitHub Pages repozytorium jest inna, ustaw APP_ORIGIN na dokładny origin strony (bez ścieżki /Iom2).
+## 1. Sekrety Cloudflare
+W Workerze `iom-ai` → Settings → Variables and Secrets dodaj:
+- Secret `GEMINI_API_KEY`: klucz utworzony w Google AI Studio.
+- Zachowaj istniejący Secret `TURNSTILE_SECRET_KEY`; jest wymagany do ochrony endpointu.
+
+Opcjonalna zmienna:
+- `GEMINI_MODEL` = `gemini-3.8-flash` (domyślnie używany, jeśli zmienna nie istnieje).
 
 ## 2. Podłącz aplikację
 1. Otwórz IOM 2.0 → Opcje.
-2. W polu backendu wpisz adres Workera, np. `https://iom-ai.<twoja-subdomena>.workers.dev`.
-3. Wybierz model i kliknij „Testuj AI”.
+2. Adres backendu: `https://iom-ai.iom2.workers.dev`.
+3. Wybierz `Gemini 3.8 Flash` i kliknij „Testuj AI”.
 4. Odśwież aplikację. W razie starej wersji PWA zamknij ją i otwórz ponownie.
 
-## 3. Sekrety i koszty
-- Nie wpisuj klucza OpenAI do ustawień IOM ani do plików repozytorium.
-- API OpenAI jest rozliczane oddzielnie od abonamentu ChatGPT; ustaw limity wydatków w panelu OpenAI.
-- Przed publicznym udostępnieniem dodaj Cloudflare Rate Limiting / Turnstile lub autoryzację użytkowników. CORS ogranicza przeglądarki, ale sam nie jest uwierzytelnieniem i nie blokuje wywołań spoza przeglądarki.
-- Worker przyjmuje tylko określone modele, ogranicza rozmiar żądania i ustawia `store:false`.
+## 3. Bezpieczeństwo i limity
+- Nie wpisuj klucza Gemini do ustawień IOM ani do plików repozytorium.
+- Darmowy limit zależy od wybranego modelu, projektu i aktualnych limitów Google AI Studio; nie jest nielimitowany i może ulec zmianie.
+- Przy darmowym poziomie Google może wykorzystywać prompty i odpowiedzi do ulepszania swoich produktów. Nie wysyłaj danych poufnych.
+- Worker weryfikuje Cloudflare Turnstile, ogranicza rozmiar i liczbę wiadomości oraz trzyma klucz wyłącznie po stronie serwera.
 
 ## 4. Test
-- `GET /health` powinno zwrócić `{"ok":true,...}`.
+- `GET /health` powinno zwrócić `ok:true`, dostawcę Google Gemini, nazwę modelu i informację, czy sekret jest skonfigurowany.
 - `POST /api/chat` jest wywoływany przez aplikację.
