@@ -2101,12 +2101,15 @@ $("bGenG").onclick = async function() {
 };
 $("bTW").onclick = async function() { try { var r = await wTav("Idle Obelisk Miner v2.2.66", $("tavK").value); $("apiS").textContent = "✅ OK (" + r.u.length + " wyników)"; } catch (e) { $("apiS").textContent = "❌ " + e.message; } };
 $("bFMod").onclick = async function() {
-  var k = $("apiK").value.trim(); if (!k) return;
+  var endpoint = getAIEndpoint();
+  if (!endpoint) return $("apiS").textContent = "Wpisz adres backendu AI.";
   try {
-    var r = await fetchTO("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(k), {}, 10000), d = await r.json();
-    var ms = (d.models || []).filter(function(m) { return (m.supportedGenerationMethods || []).indexOf("generateContent") !== -1 && m.name.indexOf("gemini") !== -1; }).map(function(m) { return m.name.replace("models/", ""); });
-    if (ms.length) { $("modS").innerHTML = ""; ms.forEach(function(id) { var o = document.createElement("option"); o.value = id; o.textContent = id; $("modS").appendChild(o); }); $("modS").value = ms.indexOf("gemini-4-hydrogen") !== -1 ? "gemini-4-hydrogen" : ms[0]; sv("iom_model", $("modS").value); refH(); $("apiS").textContent = "Załadowano " + ms.length; }
-  } catch (e) { $("apiS").textContent = "Błąd: " + e.message; }
+    var r = await fetchTO(endpoint + "/health", {}, 10000);
+    var d = await r.json();
+    if (!r.ok || !d.ok) throw new Error(d.error || ("HTTP " + r.status));
+    $("apiS").textContent = "✅ Backend AI działa. Model: " + (d.model || "OpenAI");
+    tst("Połączenie z AI działa");
+  } catch (e) { $("apiS").textContent = "❌ " + e.message; }
 };
 
 var mm = "in";
