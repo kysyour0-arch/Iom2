@@ -1349,8 +1349,9 @@ async function wikiLoadHome(force) {
     iomWiki.loading = false;
   }
 }
-async function wikiSearch(query) {
+async function wikiSearch(query, addHistory) {
   query = String(query || "").trim();
+  if (addHistory !== false) iomWiki.history.push({ view: $("wikiArticleView").hidden ? ($("wikiResultsView").hidden ? "home" : "results") : "article", title: $("wikiResultsTitle").textContent, query: iomWiki.lastSearch });
   if (!query) { wikiStatus("Wpisz nazwę artykułu lub kategorii."); return; }
   iomWiki.lastSearch = query;
   wikiStatus("Szukam w Wiki: " + query + "…");
@@ -1364,7 +1365,9 @@ async function wikiSearch(query) {
     wikiStatus("Wyszukiwanie nie powiodło się: " + error.message, true);
   }
 }
-async function wikiOpenCategory(category) {
+async function wikiOpenCategory(category, addHistory) {
+  if (addHistory !== false) iomWiki.history.push({ view: $("wikiArticleView").hidden ? ($("wikiResultsView").hidden ? "home" : "results") : "article", title: $("wikiResultsTitle").textContent, query: iomWiki.lastSearch, category: category });
+  $("wikiBackBtn").disabled = iomWiki.history.length === 0;
   wikiStatus("Wczytuję kategorię: " + category + "…");
   try {
     var data = await wikiApi({ action:"query", list:"categorymembers", cmtitle:"Category:" + category, cmlimit:"50", cmtype:"page|subcat" }, 12000);
@@ -1451,8 +1454,10 @@ function wikiBack() {
   if (!previous) { wikiShowHome(); return; }
   $("wikiBackBtn").disabled = iomWiki.history.length === 0;
   if (previous.view === "article") wikiOpenArticle(previous.title, false);
-  else if (previous.view === "results") {
-    wikiSearch(previous.query || "");
+  else if (previous.view === "results" && previous.category) {
+    wikiOpenCategory(previous.category, false);
+  } else if (previous.view === "results" && previous.query) {
+    wikiSearch(previous.query, false);
   } else wikiShowHome();
 }
 function wikiInit() {
