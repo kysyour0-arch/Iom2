@@ -1212,6 +1212,13 @@ async function sendIomChat() {
   }
 }
 
+// Otwórz asystenta z gotowym poleceniem opartym na aktualnym zapisie.
+$("iomAskAi").onclick = function() {
+  goT("t-ai");
+  $("aiChatInput").value = "Przeanalizuj mój aktualny zapis JSON. Wskaż 3 najważniejsze wąskie gardła, najlepsze następne ulepszenia i uzasadnij kolejność działań. Nie zgaduj danych, których nie ma w zapisie.";
+  $("aiChatInput").focus();
+};
+
 // Init & Bindings
 $("aiEndpoint").value = getAIEndpoint(); $("tavK").value = st.tavilyKey; $("modS").value = st.model; $("noFB").checked = st.noFallback; $("uWeb").checked = st.useWeb; $("rawJson").value = st.lastJson;
 // Przy starcie odtwarzamy pełny zapis i od razu odbudowujemy wszystkie widoki aplikacji.
