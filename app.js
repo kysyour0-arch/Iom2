@@ -316,7 +316,7 @@ function renStars(p) {
 function syncSkillFromJson(p) {
   if (!p || p.error || !p.skArr || !p.skArr.length) return false;
   SKILL_NODES.forEach(function(n) {
-    if (p.skArr[n.id] !== undefined) st.skillTree.nodes[n.id] = p.skArr[n.id] > 0 ? 1 : 0;
+    st.skillTree.nodes[n.id] = Number(p.skArr[n.id] || 0) > 0 ? 1 : 0;
   });
   st.skillTree.sp = "";
   sv("iom_skill_tree", JSON.stringify(st.skillTree));
