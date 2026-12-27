@@ -1,5 +1,6 @@
 const APP_HOST = "kysyour0-arch.github.io";
 const LOCAL_HOSTS = ["localhost", "127.0.0.1"];
+const DEFAULT_MODEL = "gemini-3.8-flash";
 
 function isAllowedOrigin(origin) {
   if (!origin) return true;
@@ -9,7 +10,6 @@ function isAllowedOrigin(origin) {
       (parsed.protocol === "http:" && LOCAL_HOSTS.includes(parsed.hostname));
   } catch { return false; }
 }
-
 const corsHeaders = (origin) => {
   const okOrigin = origin && isAllowedOrigin(origin);
   return {
@@ -19,14 +19,20 @@ const corsHeaders = (origin) => {
     "Vary": "Origin"
   };
 };
-
 function json(data, status, headers) {
   return new Response(JSON.stringify(data), {
     status: status || 200,
     headers: Object.assign({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }, headers || {})
   });
 }
-
+function toGeminiPart(part) {
+  if (part.type === "input_text" && typeof part.text === "string") return { text: part.text };
+  if (part.type === "input_image" && typeof part.image_url === "string") {
+    const match = part.image_url.match(/^data:([^;,]+);base64,([A-Za-z0-9+/=]+)$/);
+    if (match) return { inlineData: { mimeType: match[1], data: match[2] } };
+  }
+  return null;
+}
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -34,12 +40,13 @@ export default {
     const cors = corsHeaders(origin);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (!isAllowedOrigin(origin)) return json({ error: "Origin not allowed." }, 403, cors);
+    const model = env.GEMINI_MODEL || DEFAULT_MODEL;
     if (url.pathname === "/health" && request.method === "GET") {
-      return json({ ok: true, model: env.OPENAI_MODEL || "gpt-6.3-astra" }, 200, cors);
+      return json({ ok: true, provider: "Google Gemini", model, configured: !!env.GEMINI_API_KEY }, 200, cors);
     }
     if (url.pathname !== "/api/chat" || request.method !== "POST") return json({ error: "Not found." }, 404, cors);
     if (!env.TURNSTILE_SECRET_KEY) return json({ error: "Backend wymaga konfiguracji Cloudflare Turnstile." }, 503, cors);
-    if (!env.OPENAI_API_KEY) return json({ error: "Backend nie ma skonfigurowanego OPENAI_API_KEY." }, 503, cors);
+    if (!env.GEMINI_API_KEY) return json({ error: "Backend nie ma skonfigurowanego GEMINI_API_KEY." }, 503, cors);
     const length = Number(request.headers.get("Content-Length") || 0);
     if (length > 1_500_000) return json({ error: "Żądanie jest zbyt duże." }, 413, cors);
     let payload;
@@ -57,37 +64,36 @@ export default {
         !allowedHosts.includes(String(verification.hostname || "").toLowerCase())) {
       return json({ error: "Weryfikacja antybotowa nie powiodła się (token, akcja lub domena)." }, 403, cors);
     }
-    const model = String(payload.model || env.OPENAI_MODEL || "gpt-6.3-astra");
-    const allowedModels = ["gpt-6.3-astra"];
-    if (!allowedModels.includes(model)) return json({ error: "Niedozwolony model." }, 400, cors);
     const input = Array.isArray(payload.input) ? payload.input : [];
     if (!input.length || input.length > 12) return json({ error: "Nieprawidłowa liczba wiadomości." }, 400, cors);
+    const contents = input.map(msg => ({
+      role: msg.role === "assistant" ? "model" : "user",
+      parts: (Array.isArray(msg.content) ? msg.content : []).map(toGeminiPart).filter(Boolean)
+    })).filter(msg => msg.parts.length);
+    if (!contents.length) return json({ error: "Brak treści wiadomości." }, 400, cors);
     const body = {
-      model,
-      instructions: String(payload.instructions || "").slice(0, 12000),
-      input,
-      max_output_tokens: Math.min(Math.max(Number(payload.max_output_tokens) || 1200, 100), 3000),
-      store: false
+      systemInstruction: { parts: [{ text: String(payload.instructions || "").slice(0, 12000) }] },
+      contents,
+      generationConfig: { maxOutputTokens: Math.min(Math.max(Number(payload.max_output_tokens) || 1200, 100), 3000), temperature: 0.7 }
     };
     let upstream;
     try {
-      upstream = await fetch("https://api.openai.com/v1/responses", {
+      upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
         method: "POST",
-        headers: { "Authorization": "Bearer " + env.OPENAI_API_KEY, "Content-Type": "application/json" },
+        headers: { "x-goog-api-key": env.GEMINI_API_KEY, "Content-Type": "application/json" },
         body: JSON.stringify(body)
       });
     } catch {
-      return json({ error: "Nie udało się połączyć z OpenAI." }, 502, cors);
+      return json({ error: "Nie udało się połączyć z Google Gemini." }, 502, cors);
     }
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      const message = data && data.error && data.error.message ? data.error.message : "OpenAI API zwróciło błąd.";
+      const message = data && data.error && data.error.message ? data.error.message : "Gemini API zwróciło błąd.";
       return json({ error: message }, upstream.status >= 400 && upstream.status < 500 ? upstream.status : 502, cors);
     }
-    let outputText = data.output_text || "";
-    if (!outputText && Array.isArray(data.output)) {
-      outputText = data.output.map(item => (item.content || []).map(part => part.text || "").join("")).join("\n");
-    }
-    return json({ output_text: outputText, model: data.model || model }, 200, cors);
+    const outputText = (((data.candidates || [])[0] || {}).content || {}).parts || [];
+    const answer = outputText.map(part => part.text || "").join("");
+    if (!answer.trim()) return json({ error: "Gemini nie zwróciło tekstowej odpowiedzi." }, 502, cors);
+    return json({ output_text: answer, model: data.modelVersion || model }, 200, cors);
   }
 };
