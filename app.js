@@ -1199,7 +1199,9 @@ $("bClM2").onclick = function() { if (confirm("Wyczyścić pamięć rozmów?")) 
         if (match) {
           var page = decodeURIComponent(match[1].replace(/_/g," "));
           link.addEventListener("click", function(ev) {
-            ev.preventDefault(); openArticle(page, true);
+            ev.preventDefault();
+            if (page.indexOf("Category:") === 0) openCategory(page.replace(/^Category:/, ""));
+            else openArticle(page, true);
           });
         } else if (/^https?:/.test(href)) {
           link.target = "_blank"; link.rel = "noopener noreferrer";
