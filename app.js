@@ -1,6 +1,16 @@
-window.onerror = function(m, s, l) {
+window.onerror = function(m, s, l, c, error) {
   var b = document.getElementById("jsErr");
-  if (b) { b.style.display = "block"; b.textContent = "Błąd JS (L" + l + "): " + m; }
+  if (!b) return false;
+  var message = String(m || "Nieznany błąd JavaScript");
+  var source = s ? String(s).split("/").pop().split("?")[0] : "";
+  var location = source ? source + ":" + (l || 0) + ":" + (c || 0) : "skrypt zewnętrzny / przeglądarka";
+  if (message === "Script error." && (!s || !l)) {
+    message = "Błąd skryptu zewnętrznego (szczegóły ukryte przez przeglądarkę).";
+  }
+  b.style.display = "block";
+  b.textContent = "Błąd JS (" + location + "): " + message;
+  if (error && error.stack) console.error("IOM JavaScript error:", error.stack);
+  return false;
 };
 window.addEventListener("unhandledrejection", function(e) {
   var b = document.getElementById("jsErr");
@@ -1201,9 +1211,14 @@ async function sendIomChat() {
     saveIomChat();
     renderIomChat();
   } catch (error) {
-    iomChatHistory.push({ role: "assistant", text: "Nie udało się uzyskać odpowiedzi: " + error.message });
-    status.textContent = "Wystąpił błąd podczas łączenia z AI.";
+    var failure = String(error && error.message || error || "Nieznany błąd");
+    var overloaded = /429|high demand|overload|resource exhausted|currently experiencing/i.test(failure);
+    iomChatHistory.push({ role: "assistant", text: overloaded
+      ? "Model AI jest chwilowo przeciążony. Backend spróbuje użyć modelu zapasowego; jeśli oba modele są niedostępne, ponów próbę za chwilę. Szczegóły: " + failure
+      : "Nie udało się uzyskać odpowiedzi: " + failure });
+    status.textContent = overloaded ? "Model jest przeciążony — spróbuj ponownie za chwilę." : "Błąd połączenia z AI. Twoje pytanie pozostaje w polu wiadomości.";
     status.classList.add("error");
+    input.value = question;
     saveIomChat();
     renderIomChat();
   } finally {
