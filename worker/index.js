@@ -114,8 +114,10 @@ export default {
       }
 
       if (upstream.ok) break;
-      if ([502, 503, 504].includes(upstream.status) && index < modelAttempts.length - 1) {
-        console.warn("Gemini temporary upstream error; trying fallback", { model: attempt.name, status: upstream.status });
+      // Quota/rate-limit and temporary provider errors should not terminate the chat:
+      // try the configured fallback model instead of returning Google's raw overload message.
+      if ([429, 500, 502, 503, 504].includes(upstream.status) && index < modelAttempts.length - 1) {
+        console.warn("Gemini temporary/rate-limit error; trying fallback", { model: attempt.name, status: upstream.status });
         upstream = null;
         continue;
       }
@@ -132,7 +134,11 @@ export default {
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
       const message = data && data.error && data.error.message ? data.error.message : "Gemini API zwróciło błąd.";
-      return json({ error: message }, upstream.status >= 400 && upstream.status < 500 ? upstream.status : 502, cors);
+      const status = upstream.status === 429 ? 503 : (upstream.status >= 400 && upstream.status < 500 ? upstream.status : 502);
+      const friendly = upstream.status === 429
+        ? "Google Gemini ograniczyło chwilowo liczbę zapytań lub jest przeciążone. Model zapasowy też nie odpowiedział. Spróbuj ponownie za 30–60 sekund."
+        : message;
+      return json({ error: friendly, provider_status: upstream.status, model: usedModel }, status, cors);
     }
     const outputText = (((data.candidates || [])[0] || {}).content || {}).parts || [];
     const answer = outputText.map(part => part.text || "").join("");
