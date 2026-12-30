@@ -1171,26 +1171,32 @@ function saveIomChat() {
 
 async function sendIomChat() {
   var input = $("aiChatInput"), send = $("aiChatSend"), status = $("aiChatStatus");
+  if (!input || !send || !status || send.disabled) return;
   var question = input.value.trim();
-  if (!question || send.disabled) return;
+  if (!question) return;
   if (!aiReady()) {
     status.textContent = "Brak skonfigurowanego adresu backendu AI. Sprawdź zakładkę Opcje.";
     status.classList.add("error");
     return;
   }
+
+  // Snapshot only completed conversation turns. A failed question is removed from
+  // history so pressing Retry never sends the same user message twice.
   var previous = iomChatHistory.slice(-10);
   iomChatHistory.push({ role: "user", text: question });
   input.value = "";
   renderIomChat();
   saveIomChat();
   send.disabled = true;
+  send.textContent = "Łączenie…";
   status.classList.remove("error");
   status.textContent = "Przygotowuję odpowiedź…";
+
   var p = parsJ($("rawJson").value);
-  var context = "Jesteś asystentem IOM 2.0 dla gry Idle Obelisk Miner. Odpowiadaj po polsku, konkretnie i krok po kroku. Nie zmyślaj danych ani mechanik. Jeśli czegoś nie wiesz, powiedz to wprost.\n\n" +
-    "KONTEKST GRACZA:\n" +
-    (p && !p.error ? ("ZAPIS GRY: " + JSON.stringify(Object.assign({}, p, { skArr: undefined })) + "\n") : "Nie wczytano aktualnego JSON gry.\n") +
-    (st.runGoal && st.runGoal.title ? ("CEL RUNU: " + st.runGoal.title + "\n") : "") +
+  var context = "Jesteś asystentem IOM 2.0 dla gry Idle Obelisk Miner. Odpowiadaj po polsku, konkretnie i krok po kroku. Nie zmyślaj danych ani mechanik. Jeśli czegoś nie wiesz, powiedz to wprost.\\n\\n" +
+    "KONTEKST GRACZA:\\n" +
+    (p && !p.error ? ("ZAPIS GRY: " + JSON.stringify(Object.assign({}, p, { skArr: undefined })) + "\\n") : "Nie wczytano aktualnego JSON gry.\\n") +
+    (st.runGoal && st.runGoal.title ? ("CEL RUNU: " + st.runGoal.title + "\\n") : "") +
     skillText();
   var contents = previous.map(function(item) {
     return { role: item.role === "assistant" ? "model" : "user", parts: [{ text: item.text }] };
@@ -1198,13 +1204,13 @@ async function sendIomChat() {
   contents.push({ role: "user", parts: [{ text: question }] });
   try {
     var result = await cFB({
-      system_instruction: { parts: [{ text: SYS + "\n\n" + context }] },
+      system_instruction: { parts: [{ text: SYS + "\\n\\n" + context }] },
       contents: contents
     }, $("modS").value, "", function(message) {
       status.textContent = message;
     });
     var answer = (((result.data || {}).candidates || [])[0] || {}).content;
-    answer = answer && answer.parts ? answer.parts.map(function(part) { return part.text || ""; }).join("\n").trim() : "";
+    answer = answer && answer.parts ? answer.parts.map(function(part) { return part.text || ""; }).join("\\n").trim() : "";
     if (!answer) throw new Error("Asystent zwrócił pustą odpowiedź.");
     iomChatHistory.push({ role: "assistant", text: answer });
     status.textContent = "Odpowiedź gotowa · " + (result.used || "Gemini");
@@ -1212,17 +1218,22 @@ async function sendIomChat() {
     renderIomChat();
   } catch (error) {
     var failure = String(error && error.message || error || "Nieznany błąd");
-    var overloaded = /429|high demand|overload|resource exhausted|currently experiencing/i.test(failure);
-    iomChatHistory.push({ role: "assistant", text: overloaded
-      ? "Model AI jest chwilowo przeciążony. Backend spróbuje użyć modelu zapasowego; jeśli oba modele są niedostępne, ponów próbę za chwilę. Szczegóły: " + failure
-      : "Nie udało się uzyskać odpowiedzi: " + failure });
-    status.textContent = overloaded ? "Model jest przeciążony — spróbuj ponownie za chwilę." : "Błąd połączenia z AI. Twoje pytanie pozostaje w polu wiadomości.";
-    status.classList.add("error");
+    var overloaded = /429|high demand|overload|resource exhausted|currently experiencing|przeciążon/i.test(failure);
+    // Keep the question in the input, not in history, so a retry is a clean retry.
+    if (iomChatHistory.length && iomChatHistory[iomChatHistory.length - 1].role === "user" &&
+        iomChatHistory[iomChatHistory.length - 1].text === question) {
+      iomChatHistory.pop();
+    }
     input.value = question;
+    status.textContent = overloaded
+      ? "Gemini jest chwilowo przeciążone. Odczekaj 30–60 sekund i ponów próbę."
+      : "Nie udało się połączyć z AI. Twoje pytanie pozostało w polu — możesz ponowić próbę.";
+    status.classList.add("error");
     saveIomChat();
     renderIomChat();
   } finally {
     send.disabled = false;
+    send.textContent = "Wyślij wiadomość →";
     input.focus();
   }
 }
